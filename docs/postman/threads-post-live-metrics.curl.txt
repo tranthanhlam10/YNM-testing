@@ -1,0 +1,17 @@
+curl --request POST https://www.threads.com/graphql/query \
+  --header 'accept: */*' \
+  --header 'accept-language: en-US,en;q=0.9' \
+  --header 'content-type: application/x-www-form-urlencoded' \
+  --header 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:153.0) Gecko/20100101 Firefox/153.0' \
+  --header 'x-ig-app-id: 238260118697367' \
+  --data-urlencode method=post \
+  --data-urlencode pretty=true \
+  --data-urlencode format=json \
+  --data-urlencode server_timestamps=true \
+  --data-urlencode locale=user \
+  --data-urlencode fb_api_req_friendly_name=PostLiveMetricsQuery \
+  --data-urlencode client_doc_id=8887270491324440160825700506 \
+  --data-urlencode enable_canonical_naming=false \
+  --data-urlencode enable_canonical_variable_overrides=false \
+  --data-urlencode enable_canonical_naming_ambiguous_type_prefixing=false \
+  --data-urlencode 'variables={"post_ids":["4008254625665792092","4007836283250585934","4008212758509344726","4008151466170864228","4007674021691863193","4006976337475015122","4007636199103524677","4008228998819806853","4007972364642069961","4007618253590411321","4007857795668393105","4008359793861563354","4008347817839510755","4008228025632679128","4007830114855874057","4008253481895445126","4008398176088411321","4008047506562971871","4006983535638576256","4007719604439868185"],"fetch_additional_count":"true"}'
