@@ -8,7 +8,7 @@ const ENVIRONMENTS = {
   staging: { method: 'https', domain: 'rabbitmq-staging.younetmedia.com',    userName: 'lamtt', password: 'vYoWn4KCmDYpvuFiqovWbF' },
 };
 
-const TARGET_QUEUE = "eca_shopee_product_item_unify_crawling";
+const TARGET_QUEUE = "testing.cl.x.posts_from_reply_by_cookie_crawling_sources";
 const BATCH_SIZE    = 200;
 const CONCURRENCY   = 5;
 

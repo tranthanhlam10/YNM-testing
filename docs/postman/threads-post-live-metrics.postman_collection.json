@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Threads Post Live Metrics",
+    "description": "PostLiveMetricsQuery for the 20 Threads post IDs in the supplied request. Original crawler sets useAuthorization=true; add the actual authorization in Postman if required.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PostLiveMetricsQuery (20 posts)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*",
+            "type": "text"
+          },
+          {
+            "key": "accept-language",
+            "value": "en-US,en;q=0.9",
+            "type": "text"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded",
+            "type": "text"
+          },
+          {
+            "key": "user-agent",
+            "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:153.0) Gecko/20100101 Firefox/153.0",
+            "type": "text"
+          },
+          {
+            "key": "x-ig-app-id",
+            "value": "238260118697367",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "method",
+              "value": "post",
+              "type": "text"
+            },
+            {
+              "key": "pretty",
+              "value": "true",
+              "type": "text"
+            },
+            {
+              "key": "format",
+              "value": "json",
+              "type": "text"
+            },
+            {
+              "key": "server_timestamps",
+              "value": "true",
+              "type": "text"
+            },
+            {
+              "key": "locale",
+              "value": "user",
+              "type": "text"
+            },
+            {
+              "key": "fb_api_req_friendly_name",
+              "value": "PostLiveMetricsQuery",
+              "type": "text"
+            },
+            {
+              "key": "client_doc_id",
+              "value": "8887270491324440160825700506",
+              "type": "text"
+            },
+            {
+              "key": "enable_canonical_naming",
+              "value": "false",
+              "type": "text"
+            },
+            {
+              "key": "enable_canonical_variable_overrides",
+              "value": "false",
+              "type": "text"
+            },
+            {
+              "key": "enable_canonical_naming_ambiguous_type_prefixing",
+              "value": "false",
+              "type": "text"
+            },
+            {
+              "key": "variables",
+              "value": "{\"post_ids\":[\"4008254625665792092\",\"4007836283250585934\",\"4008212758509344726\",\"4008151466170864228\",\"4007674021691863193\",\"4006976337475015122\",\"4007636199103524677\",\"4008228998819806853\",\"4007972364642069961\",\"4007618253590411321\",\"4007857795668393105\",\"4008359793861563354\",\"4008347817839510755\",\"4008228025632679128\",\"4007830114855874057\",\"4008253481895445126\",\"4008398176088411321\",\"4008047506562971871\",\"4006983535638576256\",\"4007719604439868185\"],\"fetch_additional_count\":\"true\"}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "https://www.threads.com/graphql/query",
+        "description": "Body and headers reconstructed from the supplied batch. Authorization is not present in the source file."
+      },
+      "response": []
+    }
+  ]
+}
