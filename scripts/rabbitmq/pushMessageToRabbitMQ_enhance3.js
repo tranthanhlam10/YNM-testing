@@ -5,10 +5,9 @@ import axios from 'axios';
 // ⚙️  CONFIG — chỉnh 4 dòng này mỗi lần chạy
 // ============================================================
 const ACTIVE_ENV   = 'testing';                                           // 👈 'testing' | 'staging'
-const TARGET_QUEUE =
-  "testing.cl.tt.posts_from_crisis_keyword_by_mobile_api_crawling_sources"; // 👈 queue
+const TARGET_QUEUE = "cl.eca.product_item_vouchers_finish_sources"; // 👈 queue
 const MESSAGE_LIMIT = 23000;                                              // 👈 số message tối đa
-const JSON_FILE = "TestData/data_test_tiktok_4.json"; // 👈 file input
+const JSON_FILE = "Data_get_from_rabbitMQ_by_scripts/updater.json"; // 👈 file input
 // ============================================================
 
 const ENVIRONMENTS = {

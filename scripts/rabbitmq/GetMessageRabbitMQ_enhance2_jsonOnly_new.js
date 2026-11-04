@@ -5,8 +5,8 @@ import { promises as fs } from 'fs';
 // ⚙️  CONFIG — chỉnh 3 dòng này mỗi lần chạy
 // ============================================================
 const ACTIVE_ENV   = 'testing';                                              // 👈 'testing' | 'staging'
-const TARGET_QUEUE = "testing.cl.tr.posts_finished_sources"; // 👈 queue
-const MSG_COUNT    = 1065;                                                   // 👈 số message cần lấy
+const TARGET_QUEUE = "eca_tiktok_product_item_mobile_crawling"; // 👈 queue
+const MSG_COUNT    = 500;                                                   // 👈 số message cần lấy
 // ============================================================
 
 const ENVIRONMENTS = {
