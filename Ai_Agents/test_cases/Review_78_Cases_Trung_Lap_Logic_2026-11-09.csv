@@ -1,0 +1,79 @@
+﻿TEST CASE ID,KẾT LUẬN REVIEW,LÝ DO / CÁCH SỬA
+TC_MOBILE_001,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_002,Sửa sau khi gộp,Thêm biến thể record hợp lệ trước start từ 056; kiểm cả 0/NULL sau start và chưa có record sau start.
+TC_MOBILE_003,Sửa chú thích,Hai giá 80k/200k cho cả min-max và average cùng 140k. Không gắn xung đột công thức vào kết luận của fixture này; mục tiêu là ngày kích hoạt.
+TC_MOBILE_004,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_005,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_006,Sửa setup,"Ghi rõ chạy DAG VN, TH giữ cấu hình baseline; việc Dev hỗ trợ nhiều country không tự mâu thuẫn scope VN."
+TC_MOBILE_007,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_008,Sửa sau khi gộp,"Nhận assertion avg_price=175k, avg_discount=20% ở cấp PIW từ 027; cùng fixture và lượt chạy."
+TC_MOBILE_009,Sửa sau khi gộp,"Nhận biến thể nhiều luồng từ 058. Ghi rõ variant_id, crawled_date và updated_date; không đồng nhất nhiều lần crawl với nhiều version cùng khóa."
+TC_MOBILE_010,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_011,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_012,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_013,Sửa dữ liệu,"Tên nói NULL hoặc 0 nhưng data chỉ NULL. Thêm lượt original=0, giữ cùng expected."
+TC_MOBILE_014,Sửa steps,Expected yêu cầu giữ dòng cực trị đã chọn khi tính lại nhưng steps chưa chạy lại do buff. Bổ sung lần rerun và so giá niêm yết.
+TC_MOBILE_015,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_016,Sửa fixture,"Bảy giá đối xứng quanh 100k: bỏ giá 100k vẫn ra 100k. Dùng dãy bất đối xứng, chỉ rõ bảy ngày lịch và tập ngày được chọn."
+TC_MOBILE_017,Sửa fixture,Bảy ngày gần nhất đều 100k nên dùng một hoặc sáu ngày cũng ra 100k. Đổi bảy giá khác nhau để nhận ra lấy thiếu ngày.
+TC_MOBILE_018,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_019,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_020,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_021,Sửa bắt buộc,Một giá thật 100k khiến suy dây chuyền vẫn đúng số. Dùng ngày thật hết hạn khỏi cửa sổ 90 ngày để tạo output khác biệt.
+TC_MOBILE_022,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_023,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_024,Sửa setup,"Ghi platform hoặc dùng lũy kế không chẵn tròn để tránh rule Shopee loại 1000. Ví dụ baseline=1011, hôm nay=1061/1051 vẫn delta=40."
+TC_MOBILE_025,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_026,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_027,Gộp vào 008,"Cùng ba giá 80/100/200k, cùng original 100/130/250k; chuyển assertion cấp PIW vào 008, không cần chạy lại fixture."
+TC_MOBILE_028,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_029,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_030,Gộp vào 036,"Cùng dateRun 03/11, cùng kiểm PIM tháng 10 loại 01–02/11. Giữ data sold/giá cụ thể của 030 trong 036."
+TC_MOBILE_031,Sửa bắt buộc,Phải đặt ngày miss trước sáu ngày mobile hợp lệ và chứng minh 90 ngày trước miss không có giá. Nếu miss sau một ngày giá thật thì sẽ là INFERRED.
+TC_MOBILE_032,Sửa fixture,"Thiếu D−1 để phân biệt dùng ngày liền trước hay nhảy qua miss. Dùng D−1=101, D=1001 miss, D+1=1101: đúng N≈1.10, nhảy sai N≈10.90."
+TC_MOBILE_033,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_034,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_035,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_036,Sửa sau khi gộp,"Nhận fixture 030, expected PIM=1.000.000 khi chỉ seed 31/10 sold10 giá100k; kiểm 01–02/11 được override nhưng không cộng PIM."
+TC_MOBILE_037,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_038,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_039,Sửa sau khi gộp,"Nhận đủ sáu *_old, bốn cột price_1/2 sell_price_1/2 NULL từ 068; ghi rõ giá gốc mobile để biết expected price."
+TC_MOBILE_040,Sửa phạm vi,"Chỉ test idempotency khi thực sự chạy lại xử lý cùng data: force rerun, chứng minh đã đọc/skip. Không cho phép thoát do DONE được tính PASS idempotency."
+TC_MOBILE_041,Sửa phạm vi,Tách quan sát rerun Mobile của Dev khỏi tính lại tuần do buff theo BR-12; hai nguyên nhân chạy lại không mặc nhiên cùng rule.
+TC_MOBILE_042,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_043,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_044,Sửa bắt buộc,Fixture chỉ có một chữ số thập phân không test làm tròn hai chữ số; steps nói ba giá nhưng data có hai. Dùng INFERRED của 3 ngày 100000/100000/100001 →100000.333…; chốt thứ tự rounding/cast.
+TC_MOBILE_045,Sửa steps,Expected chạy thật sau dry run chưa có hành động tương ứng. Bổ sung chạy thật cùng dateRun và kiểm job riêng cùng CH write.
+TC_MOBILE_046,Sửa tên và injection,Tên giữa batch nhưng steps dừng sau batch hoàn tất. Nếu test sau checkpoint thì đổi tên; nếu giữa batch phải xác định điểm dừng và bảo đảm không mất dữ liệu khi replay.
+TC_MOBILE_047,Sửa setup,Dùng history chưa override cho baseline; enable=false không tự khôi phục giá web ở những row đã override.
+TC_MOBILE_048,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_049,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_050,Sửa đơn vị đếm,501 PI không nhất thiết bằng 501 history row. Nếu muốn assert inserted+skipped=501 phải seed đúng một logical history row/PI/ngày và cô lập các ngày khác.
+TC_MOBILE_051,Giữ; bổ sung bằng chứng,"Integration Shopee có nguồn riêng, không trùng test công thức; phải so payload nguồn/variant history thực tế, không chỉ seed lại giá synthetic."
+TC_MOBILE_052,Giữ; bổ sung bằng chứng,Integration Lazada có mapping nguồn riêng; ghi giá sau voucher nguồn và đối chiếu CH trước tính ngày.
+TC_MOBILE_053,Giữ; bổ sung bằng chứng,"Integration TikTok phát hiện thiếu giá SKU chưa chọn; không mặc định job phải từ chối khi thiếu SKU, BR-05 vẫn tính trên giá hợp lệ nhận được."
+TC_MOBILE_054,Tách assertion độc lập,"Sửa GMV và giữ abnormal là hai sửa lỗi Dev độc lập. Cần kết quả riêng cho mỗi assertion hoặc tách case, không PASS cả hai chỉ bằng một kiểm tra."
+TC_MOBILE_055,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_056,Gộp vào 002,Cùng hành vi chờ first valid kể từ start; thêm biến thể có giá trước start trong 002. 005 re-add vẫn giữ riêng do thay vòng hiệu lực.
+TC_MOBILE_057,Sửa expected,BA nói không tự tính lại PIW/PIM chỉ vì đổi list; không cấm mọi thay đổi history do crawler/Detect hợp lệ. Cô lập buff và late data khi test.
+TC_MOBILE_058,Gộp vào 009,"BR-05 có nhiều luồng thật, không dư yêu cầu. Có thể giữ như một biến thể nguồn của 009; cần chứng minh hai nguồn khác nhau, không chỉ đặt tên cho row synthetic."
+TC_MOBILE_059,Chờ chốt oracle,BA BR-10 còn TBD giá niêm yết ngày INFERRED. Đây là coverage cần có nhưng chưa đủ expected để execute PASS/FAIL giá gốc/discount.
+TC_MOBILE_060,Sửa/tách dữ liệu,"Chuỗi 950→0→1000→970→980 trộn ba rule, 1000 vừa số tròn vừa nghi buff. Dùng ba fixture độc lập; đối chứng phải có cùng quy tắc và ngày giá hợp lệ."
+TC_MOBILE_061,Giữ; sửa quan sát,"Rule all-miss khác rule bỏ một ngày miss ở 031. Khi chưa chốt có doc hay không, cần evidence rule/log để phân biệt không đánh abnormal với không có output."
+TC_MOBILE_062,Sửa boundary,"Thêm đối chứng ratio=10 không bật và ratio>10 bật; seed đủ ngày liền kề theo khung xét, không để rule sold tự bật abnormal."
+TC_MOBILE_063,Sửa setup,"Ghi dateRun=14/12/2026; dữ liệu hiện có chỉ 5/7 ngày, nếu test boundary ≥4 thì cần thêm đúng4 và đúng3. Không trùng 038 readjustable=false."
+TC_MOBILE_064,Giữ,Không thấy trùng trực tiếp hoặc sai logic trong nội dung đã đọc; vẫn áp dụng Need Confirm nếu case có nêu.
+TC_MOBILE_065,Sửa expected,Dev bảng ví dụ 03/11/2026 có buffFrom=18/10. Không ghi mơ hồ buffFrom đầu tuần cuối tháng nếu tester hiểu thành25/10.
+TC_MOBILE_066,Tách lượt và kết quả,"Ngày01 thứHai và tháng2 là hai boundary lịch; ghi hai bộ data/expected và kết quả riêng, không một status che lỗi một lượt."
+TC_MOBILE_067,Sửa bắt buộc,"Chỉ khác giá web có thể bị mobile override về cùng giá, che việc chọn nhầm version. Seed khác total_sold/last_total_sold và *_old; cùng crawled_date, khác updated_date."
+TC_MOBILE_068,Gộp vào 039,Cùng hành vi override lần đầu; phần mới là assertion cột chi tiết nên bổ sung vào039.
+TC_MOBILE_069,Giữ; làm rõ rerun,NULL web gốc là boundary riêng; phải force xử lý để tránh job DONE thoát trước khi kiểm được bảo toàn NULL.
+TC_MOBILE_070,Sửa phạm vi,Chỉ giữ kiểm chặn dateRun DONE; phần force rerun cùng giá thuộc040 và dữ liệu về muộn thuộc041. Không gộp ba cơ chế vào một status.
+TC_MOBILE_071,Giữ; phân loại,"Đây là đặc tính/rủi ro Dev có tài liệu, không chứng minh tự thân đạt BA BR-12. Chỉ seed version lịch sử, không cần test crawler thật; cần chỉ rõ dateRun kế tiếp bao gồm ngày đó."
+TC_MOBILE_072,Sửa bắt buộc,5 PI thường xong trước 1 phút. Cần failure hook/delay được kiểm soát để thật sự timeout sau checkpoint. Không dùng câu đúng một lần vì retry có thể replay; kiểm không mất dòng và kết quả cuối/idempotency.
+TC_MOBILE_073,Tách phép đo,"Chạy monthly không chứng minh deadline WS thứHai. Đo monthly với timeout cấu hình và weekly với mốc10h riêng; timeout60 phút là config vận hành, không tự gọi SLA nghiệp vụ."
+TC_MOBILE_074,Giữ; sửa dữ liệu,"Không trùng055 vốn kiểm CH/Solr; case này smoke các nơi tiêu thụ. Ghi rõ field sell_price vs avg_sell_price, kỳ/filter và định dạng làm tròn."
+TC_MOBILE_075,Tách phạm vi,"Gift và Restricted Industries độc lập về fixture, quyền, kết quả; cần tách kết quả. Xác định keyword và kỳ ngành bị khóa cụ thể."
+TC_MOBILE_076,Giữ; chờ runbook,Recovery thủ công sau partial read failure khác049. Cần lệnh chạy PI/kỳ; yêu cầu lưu bằng chứng QA không tự biến thành yêu cầu hệ thống lưu lịch sử cảnh báo.
+TC_MOBILE_077,Viết lại bắt buộc,"Đang lẫn hai lần crawl và hai version cùng logical record. Dev mục5.2 nói theo ngày nhưng SQL mục8 LIMIT 1 BY variant_item_id,crawled_date. Phân biệt cùng crawled_date/khác updated_date; chưa đủ căn cứ dùng min từ cả version đã thay thế."
+TC_MOBILE_078,Sửa bắt buộc,"Ghi rõ ngày miss đứng trước hai ngày giá thật, không để D3 sau D1/D2 rồi gọi miss. Ví dụ01/10 miss,02/10=100k,03/10=200k; lịch sử trước01/10 trống90 ngày nhưng PI đã kích hoạt lâu hơn."
