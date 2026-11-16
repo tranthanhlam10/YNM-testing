@@ -5,7 +5,7 @@ import { promises as fs } from 'fs';
 // ⚙️  CONFIG — chỉnh 3 dòng này mỗi lần chạy
 // ============================================================
 const ACTIVE_ENV   = 'testing';                                              // 👈 'testing' | 'staging'
-const TARGET_QUEUE = "eca_tiktok_product_item_mobile_crawling"; // 👈 queue
+const TARGET_QUEUE = "cl.eca.product_item_vouchers_finish_sources"; // 👈 queue
 const MSG_COUNT    = 500;                                                   // 👈 số message cần lấy
 // ============================================================
 

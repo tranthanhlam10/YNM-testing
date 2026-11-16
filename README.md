@@ -6,12 +6,14 @@ Workspace này tập hợp script hỗ trợ QA, tài liệu nghiệp vụ, test
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `scripts/` | Script vận hành theo nhóm RabbitMQ, verification, helper, utility và Solr |
+| `qa/` | Test plan, test case, test reports, checklists, môi trường, analysis, template và skill phục vụ QA |
+| `docs/` | Tài liệu kiến trúc pipeline, troubleshooting, cheatsheet, tham khảo platform và hướng dẫn dùng chung |
+| `scripts/` | Script vận hành theo nhóm RabbitMQ, verification, helper, utility, Solr, clickhouse, redis, k8s và generators |
 | `tests/` | Test tự động có thể chạy độc lập |
+| `tools/` | Tool/skill độc lập có source code và test riêng (Jira logger, review bugs, AI skills) |
 | `fixtures/` | Dữ liệu mẫu nhỏ được quản lý bằng Git |
-| `qa/` | Test plan, test case, analysis, template và skill phục vụ QA |
-| `docs/` | Tài liệu tham khảo theo platform và hướng dẫn dùng chung |
-| `tools/` | Tool/skill độc lập có source code và test riêng |
+| `reports/` | Output kết quả sinh ra từ các script verification / audit |
+| `logs/` | File log tạm thời sinh ra trong quá trình chạy script local (đã gitignore) |
 | `config/` | Cấu hình mẫu đã được loại bỏ thông tin nhạy cảm |
 | `playground/` | Code học tập hoặc thử nghiệm, không thuộc luồng vận hành |
 

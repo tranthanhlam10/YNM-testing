@@ -17,3 +17,9 @@ failed_message_*.txt
 error_response.json
 solr_data.json
 decoded_ids.csv
+
+# Logs & Generated outputs
+logs/*
+!logs/.gitkeep
+reports/*
+!reports/.gitkeep

@@ -1,0 +1,235 @@
+﻿TEST CASE ID,MODULE/FEATURE,TEST NAME,PRE-CONDITION,TEST STEPS,TEST DATA,EXPECTED RESULT
+TC_MOBILE_001,Danh sách PI và hiệu lực,[High] [Negative] PI Việt Nam ngoài danh sách giữ cách tính giá cũ,Có PI Việt Nam không nằm trong Mobile Price PI List; cùng ngày có giá web và giá variant mobile để phân biệt hai cách tính.,"1. Chụp danh sách PI và hai nguồn giá của ngày test.
+2. Chạy kỳ WS chứa ngày test.
+3. Đọc giá ngày và PIW của PI đó.",dateRun=2026-10-12; ngày=2026-10-08; giá web=220.000; giá mobile=80.000/200.000; số bán=10,"PI dùng giá ngày 220.000 và GMV ngày 2.200.000 theo logic cũ; job không đổi history của PI này, price_source vẫn NULL."
+TC_MOBILE_002,Danh sách PI và hiệu lực,[High] [Edge] PI vừa thêm nhưng chưa có giá mobile hợp lệ vẫn dùng giá cũ,PI bắt đầu thuộc danh sách ngày 08/10; trước đó chưa có record mobile hợp lệ kể từ ngày này.,"1. Seed lịch sử web và giá mobile chỉ bằng 0/trống cho 08–09/10.
+2. Chạy WS ngày 12/10.
+3. Đối chiếu giá và sold/GMV của 08–09/10.","start=2026-10-08; first-valid=2026-10-10; web 08/10=120.000, 09/10=130.000; sold mỗi ngày=10","08/10 dùng 120.000, 09/10 dùng 130.000; cả hai ngày vẫn cộng sold/GMV. (Need Confirm: Dev hiện đánh NONE khi PI trong list chưa có mobile.)"
+TC_MOBILE_003,Danh sách PI và hiệu lực,[High] [Positive] Ngày có giá mobile hợp lệ đầu tiên chuyển sang giá mobile,PI đã vào danh sách ngày 08/10; ngày 10/10 là record mobile hợp lệ đầu tiên kể từ khi thêm.,"1. Ghi giá web và hai giá variant của 10/10.
+2. Chạy WS ngày 12/10.
+3. Đối chiếu giá ngày và GMV 10/10.",start=2026-10-08; ngày=2026-10-10; mobile=80.000/200.000; web=220.000; sold=10,Từ 10/10 giá ngày là 140.000 và GMV ngày 1.400.000; không lấy giá web 220.000. (Need Confirm: Dev đang tính trung bình mọi variant.)
+TC_MOBILE_004,Danh sách PI và hiệu lực,"[High] [Edge] Ngày kết thúc còn dùng mobile, ngày kế tiếp quay về giá cũ","PI từng có mobile hợp lệ, thuộc danh sách đến hết 08/10 và đã bị bớt khỏi danh sách sau ngày này.","1. Seed hai ngày 08 và 09/10 với giá web/mobile khác nhau.
+2. Chạy WS ngày 12/10.
+3. Đối chiếu giá của từng ngày trong PIW.","end=2026-10-08; 08/10 mobile=100.000, web=150.000; 09/10 mobile=90.000, web=160.000; sold=10/ngày",08/10 dùng 100.000; 09/10 dùng 160.000; kỳ cộng cả hai ngày theo đúng giá riêng. (Need Confirm: Dev list hiện tại chưa lưu end date.)
+TC_MOBILE_005,Danh sách PI và hiệu lực,[High] [Edge] Bớt rồi thêm lại PI không tái dùng record mobile cũ để kích hoạt,"PI đã từng có mobile hợp lệ, bị bớt, rồi có ngày bắt đầu áp dụng mới; chưa có giá mobile kể từ lần thêm lại.","1. Seed các khoảng hiệu lực và record mobile cũ trước lần thêm lại.
+2. Chạy kỳ chứa ngày thêm lại.
+3. Đối chiếu giá ngày trước record mới đầu tiên.",lần 1 end=2026-10-05; lần 2 start=2026-10-08; mobile cũ=2026-10-04; mobile mới=2026-10-10; web 08/10=120.000,08–09/10 dùng logic giá web; từ 10/10 mới dùng mobile. (Need Confirm: BR-01/Dev cần chốt lịch sử hiệu lực khi re-add.)
+TC_MOBILE_006,Danh sách PI và hiệu lực,[High] [Negative] PI Thái Lan không áp giá mobile của feature Việt Nam,Có PI Thái Lan với lịch sử web/mobile và kỳ WS; cấu hình nước ngoài được giữ theo phạm vi BA.,"1. Chụp kết quả PIW và history trước chạy.
+2. Chạy job cho kỳ kiểm thử theo cấu hình áp dụng.
+3. So sánh PIW và các dòng history sau chạy.",domain=th; web=150.000; mobile=100.000; dateRun=2026-10-12,PI Thái Lan giữ giá/PIW theo logic hiện hành; không có bản override do 08-F01. (Need Confirm: Dev DAG hỗ trợ các nước khác qua biến enable.)
+TC_MOBILE_007,Giá mobile thực tế,[High] [Positive] Một variant hợp lệ quyết định giá ngày,PI đã bắt đầu dùng mobile; trong ngày chỉ có một variant có giá sau voucher hợp lệ.,"1. Seed variant history và giá web khác giá mobile.
+2. Chạy WS chứa ngày đó.
+3. Đọc giá ngày và GMV.",ngày=2026-10-08; mobile=95.000; giá gốc=120.000; web=150.000; sold=10,Giá ngày=95.000; giá niêm yết ngày=120.000; GMV ngày=950.000; không trừ voucher thêm lần nữa.
+TC_MOBILE_008,Giá mobile thực tế,[High] [Edge] Nhiều variant lấy trung điểm min/max thay vì trung bình tất cả,PI đã dùng mobile; ba variant cùng ngày có giá sau voucher khác nhau.,"1. Seed ba variant và giá gốc tương ứng.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu giá ngày, giá niêm yết ngày và GMV.",ngày=2026-10-08; sell=80.000/100.000/200.000; original=100.000/130.000/250.000; sold=40,"Giá ngày=140.000; giá niêm yết=175.000; GMV=5.600.000. (Need Confirm: Dev spec đang tính trung bình mọi variant, lần lượt 126.666,67 và 160.000.)"
+TC_MOBILE_009,Giá mobile thực tế,[High] [Edge] Min/max lấy từ nhiều lần crawl mobile trong cùng ngày,Cùng PI có hai record mobile trong ngày; variant ở record thứ nhất và thứ hai đều có giá hợp lệ.,"1. Seed hai lần crawl ở hai thời điểm và chụp toàn bộ raw/history.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu giá ngày với mọi giá của cả hai lần.",ngày=2026-10-08; lần 1=90.000/110.000; lần 2=85.000/105.000; sold=40,Giá ngày=(85.000+110.000)/2=97.500; GMV=3.900.000. (Need Confirm: Dev chỉ lấy version mới nhất cho mỗi PI/variant/ngày.)
+TC_MOBILE_010,Giá mobile thực tế,[High] [Edge] Một lần crawl thiếu variant vẫn dùng các giá đã crawl được,PI có ba variant; lần crawl hiện tại chỉ trả giá hợp lệ của hai variant và không có record giá thứ ba trong ngày.,"1. Seed record mobile thiếu một variant.
+2. Chạy WS chứa ngày test.
+3. Kiểm số dòng variant nguồn và giá ngày.",ngày=2026-10-08; giá nhận=90.000/110.000; variant C không có row; sold=10,Giá ngày=100.000; GMV=1.000.000; không tự bù giá của variant C từ ngày khác.
+TC_MOBILE_011,Giá mobile thực tế,[High] [Negative] Giá variant bằng 0 hoặc trống bị loại khỏi min/max,"PI đã dùng mobile; trong cùng ngày có một giá 0, một giá NULL và hai giá hợp lệ.","1. Seed bốn dòng giá variant.
+2. Chạy WS chứa ngày test.
+3. Đọc giá ngày và các giá được tính.",ngày=2026-10-08; sell=0/NULL/80.000/120.000; sold=10,"Chỉ dùng 80.000 và 120.000; giá ngày=100.000, GMV=1.000.000; 0/NULL không kéo min xuống 0."
+TC_MOBILE_012,Giá mobile thực tế,[High] [Negative] Ngày chỉ có giá 0 hoặc trống không được xem là ACTUAL,PI đã có giá mobile hợp lệ trước ngày test; ngày test có record mobile nhưng mọi variant đều giá 0 hoặc NULL.,"1. Seed giá hợp lệ ngày trước và giá 0/NULL ngày test.
+2. Chạy WS chứa ngày test.
+3. Đọc nguồn giá ngày test.",ngày=2026-10-08; sell ngày test=0/NULL; 07/10 có giá thật=100.000,08/10 được xử lý như ngày không có record mobile hợp lệ và dùng giá suy ra 100.000; không ghi MOBILE_ACTUAL.
+TC_MOBILE_013,Giá mobile thực tế,[Medium] [Edge] Giá gốc của variant cực trị trống hoặc 0 được thay bằng giá bán,PI đã dùng mobile; giá gốc của dòng tạo min hoặc max không hợp lệ.,"1. Seed các dòng variant và giá gốc.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu giá niêm yết ngày và % giảm.",ngày=2026-10-08; min sell/original=90.000/100.000; max sell/original=200.000/NULL; giữa=120.000/150.000,"Giá ngày=145.000; giá gốc max thay bằng 200.000 nên giá niêm yết=(100.000+200.000)/2=150.000; discount≈3,33%. (Need Confirm: Dev đang lấy trung bình mọi giá gốc.)"
+TC_MOBILE_014,Giá mobile thực tế,[Medium] [Edge] Nhiều dòng đồng giá cực trị không làm đổi giá ngày,PI có hai dòng cùng giá thấp nhất nhưng giá gốc khác nhau; có một dòng giá cao nhất.,"1. Seed ba dòng variant của ngày test.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu giá ngày và giá gốc được chọn.",ngày=2026-10-08; min A=80.000/original100.000; min B=80.000/original110.000; max=200.000/original250.000,"Giá ngày luôn=140.000; giá niêm yết được lấy từ một trong hai dòng min và dòng max, tức 175.000 hoặc 180.000; giá đã chọn phải được giữ khi tính lại tuần. (Need Confirm: Dev average toàn bộ.)"
+TC_MOBILE_015,Giá suy ra và ngày miss,[High] [Positive] Thiếu giá hôm nay thì lấy trung bình các ngày crawl thật đang có,"PI đã bắt đầu dùng mobile; ngày test không có giá hợp lệ, 90 ngày trước có ít hơn 7 ngày giá thật.","1. Seed các ngày giá thật và để ngày test không có giá.
+2. Chạy WS chứa ngày test.
+3. Đọc giá suy ra và PIW.","ngày=2026-10-08; giá thật 06/10=100.000, 07/10=120.000; sold 08/10=10",Giá suy ra 08/10=110.000; GMV ngày=1.100.000; ngày này vẫn cộng sold. Giá suy ra không ghi đè các giá crawl thật.
+TC_MOBILE_016,Giá suy ra và ngày miss,[High] [Edge] Đúng 7 ngày có giá thật thì dùng đủ 7 ngày,PI đã dùng mobile; ngày test thiếu giá và có đúng bảy ngày có giá mobile thật trong 90 ngày trước.,"1. Seed bảy ngày có giá và ngày test trống.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu tập ngày đầu vào và giá suy ra.",ngày=2026-10-08; 7 giá ngày thật=70.000/80.000/90.000/100.000/110.000/120.000/130.000,"Giá suy ra=100.000; mỗi ngày đóng góp một lần, không tính theo số variant/record của từng ngày."
+TC_MOBILE_017,Giá suy ra và ngày miss,[High] [Edge] Có hơn 7 ngày giá thật thì chỉ lấy 7 ngày gần nhất,PI đã dùng mobile; ngày test thiếu giá và có tám ngày giá thật trong 90 ngày trước.,"1. Seed tám ngày theo thứ tự và để ngày test trống.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu ngày bị loại và giá suy ra.",ngày=2026-10-08; giá ngày cũ nhất=1.000.000; 7 ngày gần nhất đều=100.000,Giá suy ra=100.000; ngày cũ nhất không tham gia dù giá rất cao.
+TC_MOBILE_018,Giá suy ra và ngày miss,[High] [Edge] Một ngày nhiều variant chỉ có một trọng số khi suy giá,"Ngày test thiếu giá; hai ngày gần nhất có giá thật, một ngày có nhiều variant.","1. Seed giá variant của từng ngày.
+2. Chạy WS chứa ngày test.
+3. So giá suy ra với trung bình hai giá ngày.",ngày test=2026-10-08; 06/10 sell=80.000/200.000 (giá ngày=140.000); 07/10 sell=100.000,"Giá suy ra=(140.000+100.000)/2=120.000; không trung bình trực tiếp ba dòng variant thành 126.666,67."
+TC_MOBILE_019,Giá suy ra và ngày miss,[High] [Edge] Giá thật ở đúng mốc D−90 được dùng để suy giá,"PI đã dùng mobile; ngày test thiếu giá, chỉ có một ngày giá thật trong cửa sổ 90 ngày.","1. Seed một giá thật đúng D−90.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu nguồn và giá ngày.",D=2026-10-10; ngày giá thật=2026-07-12; giá=90.000; sold D=10,D dùng giá suy ra 90.000 và cộng sold/GMV; mốc D−90 được tính trong cửa sổ.
+TC_MOBILE_020,Giá suy ra và ngày miss,[High] [Edge] Giá thật chỉ ở D−91 không còn được dùng,PI đã bắt đầu dùng mobile từ trước; ngày test không có giá và 90 ngày gần nhất hoàn toàn trống.,"1. Seed một giá thật tại D−91.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu ngày miss và sold/GMV.","D=2026-10-10; giá thật gần nhất=2026-07-11, giá=90.000; sold D=10",D là ngày miss; 10 sản phẩm và GMV của ngày đó không cộng vào kỳ; không lấy giá D−91.
+TC_MOBILE_021,Giá suy ra và ngày miss,[High] [Negative] Giá suy ra của hôm trước không được dùng tiếp làm đầu vào,PI đã dùng mobile; có nhiều ngày liên tiếp không crawl được giá và chỉ một giá thật trong 90 ngày.,"1. Seed ngày giá thật và hai ngày thiếu giá liên tiếp.
+2. Chạy WS chứa hai ngày thiếu giá.
+3. Kiểm nguồn ngày dùng để tính từng giá suy ra.",giá thật 06/10=100.000; 07/10 và 08/10 không có giá thật,Cả 07/10 và 08/10 đều suy từ giá thật 06/10 =100.000; giá suy ra 07/10 không được tính như một ngày có record thật.
+TC_MOBILE_022,Giá suy ra và ngày miss,[High] [Negative] Ngày miss không cộng sold và GMV nhưng ngày có giá sau đó vẫn tính,"PI đã dùng mobile từ trước; ngày 08/10 không có giá trong 90 ngày, ngày 09/10 có giá thật trở lại.","1. Seed history sold và giá cho hai ngày.
+2. Chạy WS ngày 12/10.
+3. Đối chiếu sold/GMV từng ngày và PIW.","08/10 sold=20, không giá trong 90 ngày; 09/10 sold=10, mobile=100.000",08/10 đóng góp sold=0/GMV=0 vào kỳ; 09/10 đóng góp sold=10/GMV=1.000.000. Ngày có giá lại không bị kẹt trạng thái miss.
+TC_MOBILE_023,Giá suy ra và ngày miss,[High] [Edge] Kỳ toàn ngày miss vẫn có kết quả zero theo BA,"PI đã bắt đầu dùng mobile từ kỳ trước; mọi ngày trong kỳ đang xét không có giá trong 90 ngày, nhưng có lịch sử số bán.","1. Seed cả tuần toàn ngày miss và số bán từ crawl thường.
+2. Chạy WS ngày 12/10.
+3. Kiểm PIW và thông báo PI thiếu số.",tuần=2026-10-04..10; sold thường=10/ngày; không có giá mobile từ trước 2026-07-06,"Theo BA: PIW có sold=0, gmv=0; sell_price/avg_sell_price/avg_price/avg_discount trống. (Need Confirm: Dev spec nói không tạo doc; cách gửi cảnh báo phụ thuộc quyết định này.)"
+TC_MOBILE_024,Tính WS/MS và abnormal,"[High] [Positive] Số bán ngày lấy từ crawl thường, giá lấy từ mobile",PI đã dùng mobile; cùng ngày có hai record crawl thường mang lũy kế khác nhau và một record mobile chỉ mang giá.,"1. Seed lũy kế hôm trước, hai record hôm nay và giá mobile.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu số bán, giá ngày và GMV.","hôm trước min sold=1.000; hôm nay PI_BY_SHOP=1.050 giá120.000, PI_BY_CATE=1.040 giá118.000; mobile=90.000/110.000",Số bán ngày=1.040−1.000=40; giá ngày=100.000; GMV=4.000.000; record mobile không tạo thêm số bán.
+TC_MOBILE_025,Tính WS/MS và abnormal,[High] [Edge] sell_price kỳ khác avg_sell_price khi số bán hai ngày lệch nhau,PI trong danh sách có đúng hai ngày trong kỳ có history và giá mobile hợp lệ; số bán hai ngày khác nhau.,"1. Seed hai ngày có giá/số bán và cô lập ảnh hưởng các ngày còn lại.
+2. Chạy WS chứa hai ngày.
+3. Đọc sold, gmv, sell_price và avg_sell_price.","D1 sold=10, giá ngày=100.000; D2 sold=1, giá ngày=200.000; các ngày khác không có history","sold=11; gmv=1.200.000; sell_price≈109.090,91; avg_sell_price=150.000. (Need Confirm: bước làm tròn cuối theo NC-10.)"
+TC_MOBILE_026,Tính WS/MS và abnormal,[Medium] [Edge] Ngày có giá nhưng bán 0 vẫn tham gia avg_sell_price,PI có đúng hai ngày trong kỳ có history/giá hợp lệ; một ngày số bán bằng 0 sau rule làm sạch hiện hành.,"1. Seed hai ngày giá và sold.
+2. Chạy kỳ WS chứa hai ngày.
+3. So sold/gmv với avg_sell_price.","D1 giá=100.000, sold=10; D2 giá=200.000, sold=0; ngày khác không có history",sold=10 và gmv=1.000.000; sell_price=100.000; avg_sell_price=150.000 vì D2 vẫn là ngày có giá.
+TC_MOBILE_027,Tính WS/MS và abnormal,[Medium] [Positive] avg_price lấy giá gốc của hai dòng min/max,PI có ba variant hợp lệ cùng ngày; giá gốc của dòng giữa khác biệt để phát hiện lấy nhầm trung bình toàn bộ.,"1. Seed ba variant.
+2. Chạy WS chứa ngày test.
+3. Đọc avg_price và avg_discount của kỳ chỉ có ngày giá này.",sell=80.000/100.000/200.000; original=100.000/130.000/250.000; các ngày khác không tham gia avg,avg_price=175.000 và avg_discount=20%; dòng giữa 130.000 không được tính. (Need Confirm: Dev spec lấy trung bình mọi giá gốc.)
+TC_MOBILE_028,Tính WS/MS và abnormal,[Medium] [Edge] avg_discount là trung bình phần trăm từng ngày,Kỳ có đúng hai ngày đủ giá bán và giá niêm yết; các ngày còn lại không tham gia giá trung bình.,"1. Seed giá bán/gốc của hai ngày.
+2. Chạy WS chứa hai ngày.
+3. Tự tính từng % ngày rồi so avg_discount.",D1 sell=50.000/original100.000 (50%); D2 sell=180.000/original200.000 (10%),avg_discount=30%; không dùng công thức (avg_price−avg_sell_price)/avg_price.
+TC_MOBILE_029,Tính WS/MS và abnormal,[Medium] [Edge] Giá bán cao hơn giá niêm yết cho discount bằng 0,PI có ngày giá bán sau voucher lớn hơn giá niêm yết hợp lệ do dữ liệu nguồn.,"1. Seed giá bán/gốc của ngày test.
+2. Chạy WS chứa ngày test.
+3. Đối chiếu phần trăm giảm giá ngày và avg_discount.",giá ngày=120.000; giá niêm yết=100.000; các ngày khác không tham gia avg,% giảm giá ngày=0 và avg_discount=0; không ghi tỷ lệ âm.
+TC_MOBILE_030,Tính WS/MS và abnormal,[High] [Edge] Monthly Sale chỉ cộng ngày của tháng lịch được chốt,Có lịch sử PI trong tháng 10 và ngày 01–02/11; Mobile Override chạy ngày 03/11.,"1. Seed số bán/giá 31/10, 01/11 và 02/11.
+2. Chạy dateRun 03/11.
+3. Đọc PIM tháng 10 và history hai ngày tháng 11.",dateRun=2026-11-03; 31/10 sold=10 giá100.000; 01/11 sold=20 giá200.000; 02/11 sold=30 giá300.000,PIM tháng 10 chỉ cộng 31/10 (và các ngày tháng 10 khác nếu seed); 01–02/11 không lọt vào PIM tháng 10 dù Dev override đến 02/11.
+TC_MOBILE_031,Tính WS/MS và abnormal,[High] [Edge] Rule abnormal theo giá bỏ ngày miss khỏi khung xét,PI có đủ history để chạy rule abnormal; một ngày trong khung là miss và có giá web cực cao.,"1. Seed giá mobile các ngày hợp lệ và một ngày miss có giá web cực cao.
+2. Chạy WS.
+3. Đọc abnormal và giá được đưa vào rule giá.",6 ngày hợp lệ giá 100.000; 1 ngày miss có web=2.000.000; không có điều kiện abnormal khác,Ngày miss không tham gia max/min hoặc trung bình giá cho abnormal; cờ không bị bật chỉ vì giá web của ngày miss.
+TC_MOBILE_032,Tính WS/MS và abnormal,[High] [Edge] Rule abnormal theo số bán vẫn dùng ngày miss làm ngày liền trước,PI có ngày D là miss nhưng vẫn có lũy kế crawl thường; D+1 có giá mobile và chạy rule số bán.,"1. Seed lũy kế D và D+1 cùng trạng thái giá.
+2. Chạy WS chứa D+1.
+3. Đọc tỷ lệ N và cờ abnormal.",D miss: lũy kế=1.000; D+1 có giá: lũy kế=1.100; ngưỡng hiện hành áp theo 1.000,"Không xét abnormal cho D; N của D+1=1.100/1.000=1,1, dùng D làm ngày liền trước theo lịch; không nhảy về D−1."
+TC_MOBILE_033,Tính WS/MS và abnormal,[High] [Negative] Sau kỳ tính xong thông báo PI thuộc list nhưng thiếu PIW/PIM,Có ít nhất một PI thuộc danh sách trong kỳ nhưng không có doc PIW/PIM sau job; có kênh nhận cảnh báo test.,"1. Chuẩn bị PI thiếu doc và một PI đã có doc.
+2. Chạy WS hoặc MS xong.
+3. Đọc thông báo Slack/sink và đối chiếu doc.",PI thiếu=shopee_<ID_TEST>; kỳ tuần=202649 hoặc tháng=202612; PI khác có doc,Thông báo sau kỳ có một dòng cho PI thiếu với product_item_id và period dạng week YYYYWW/month YYYYMM; PI có doc không bị báo; job không bị chặn. (Need Confirm: Dev spec chưa mô tả Slack.)
+TC_MOBILE_034,Lịch chạy và khóa tháng,[Medium] [Negative] Ngày không phải thứ Hai hoặc ngày 03 thì không tính kỳ,"DAG đã deploy, có thể chạy theo dateRun test; không có job DONE cùng dateRun.","1. Chụp count history và PIW/PIM trước chạy.
+2. Chạy DAG với ngày không có kỳ.
+3. Đọc log Mobile/Detect/Calculate và count sau chạy.","dateRun=2026-11-04 (thứ Tư, ngày 04)","Ba job thoát theo lịch, không tạo giá override hay PIW/PIM mới; log nêu ngày này không phải đầu tuần hoặc ngày 03."
+TC_MOBILE_035,Lịch chạy và khóa tháng,[High] [Positive] Thứ Hai xử lý đúng khoảng Mobile và tính tuần CN–T7,Có dữ liệu history của hai tuần gần dateRun và job chưa DONE.,"1. Seed dữ liệu vào các ngày ranh giới.
+2. Chạy DAG dateRun thứ Hai.
+3. Đọc khoảng Mobile/Detect trong log và shard PIW.",dateRun=2026-10-19; Mobile=2026-10-04..18; WS=2026-10-11..17,Mobile chạy trước Detect và Calculate; PIW chỉ cộng CN 11/10 tới T7 17/10; ngày 18/10 không vào PIW kỳ này.
+TC_MOBILE_036,Lịch chạy và khóa tháng,[High] [Edge] Ngày 03 xử lý Mobile đến ngày 02 nhưng MS chỉ tính tháng trước,Có history cuối tháng 10 và đầu tháng 11; chạy ngày 03 chưa có job DONE.,"1. Seed giá/số bán hai phía ranh giới tháng.
+2. Chạy DAG dateRun 03/11.
+3. So log khoảng Mobile và shard PIM.",dateRun=2026-11-03; Mobile=2026-10-01..2026-11-02; PIM=2026-10-01..31,Khoảng Mobile bao trọn dữ liệu Detect cần đọc; PIM chỉ có tháng 10; 01–02/11 được override nhưng không vào PIM tháng 10.
+TC_MOBILE_037,Lịch chạy và khóa tháng,[Medium] [Edge] Ngày 03 trùng thứ Hai chạy cả weekly và monthly,Có dữ liệu cho tuần cuối tháng 04/2027 và cả tháng 04/2027; DAG chạy dateRun chung.,"1. Seed hai kỳ và chụp job status trước chạy.
+2. Chạy DAG dateRun 03/05/2027.
+3. Đọc log, job id, PIW và PIM.",dateRun=2027-05-03; WS=2027-04-25..2027-05-01; MS=2027-04-01..30,"Mobile Override chạy một lần trước downstream; cả PIW tuần và PIM tháng được tính đúng kỳ, không bỏ hoặc cộng trùng ngày do hai lịch trùng nhau."
+TC_MOBILE_038,Lịch chạy và khóa tháng,[High] [Edge] Detect không sửa ngày thuộc tháng đã khóa khi tuần vắt tháng,Tháng trước đã chốt MS; tuần trước vắt qua ranh giới tháng; có record số buff trước và sau mốc khóa.,"1. Seed lịch sử/lũy kế hai bên mốc đầu tháng và chụp version trước.
+2. Chạy dateRun có tuần vắt tháng.
+3. So history, log buffFrom/readjustable và Solr tuần trước.",dateRun=2026-10-12; buffFrom=2026-10-01; prevWeek=2026-09-27..10-03; readjustable=false,"Ngày 27–30/09 chỉ được đọc làm mốc, không bị đổi abnormal/last_total_sold; tuần trước bị khóa không ghi/xóa doc Solr. (Theo Dev mục 6.4.)"
+TC_MOBILE_039,ClickHouse và chạy lại,[High] [Positive] Override lần đầu tạo version mới và giữ giá web gốc,PI thuộc danh sách có một dòng product_item_histories web và giá mobile hợp lệ cùng ngày; migration cột đã chạy.,"1. Chụp tất cả version history trước chạy.
+2. Chạy Mobile Override thật cho kỳ chứa ngày test.
+3. Đọc mọi version và bản latest của PI/ngày.","web sell_price=150.000, price=180.000; mobile sell=100.000; ngày=2026-10-08","Theo Dev: latest có price_source=MOBILE_ACTUAL, sell_price=100.000, *_old giữ giá web lần đầu; số bán/các cột khác không đổi. (Need Confirm: BA yêu cầu giá crawl về không bị ghi đè trong history đang đọc.)"
+TC_MOBILE_040,ClickHouse và chạy lại,[High] [Positive] Chạy lại khi loại giá và giá không đổi không sinh version mới,Mobile Override đã DONE cho một dateRun; có cơ chế test để chạy lại cùng dữ liệu mà không xóa lịch sử nguồn.,"1. Chụp số version, giá latest và jobs trước chạy lại.
+2. Chạy lại cùng dateRun theo runbook Dev.
+3. Đối chiếu version/latest và thống kê skipped.",dateRun=2026-10-12; cùng variant/history và cấu hình như lượt đầu,"Không có version history mới khi giá/loại không đổi; nếu job đã DONE thì thoát ngay hoặc khi force rerun, skipped tăng đúng. Không đổi *_old."
+TC_MOBILE_041,ClickHouse và chạy lại,[High] [Edge] Variant về muộn đổi INFERRED thành ACTUAL nhưng giữ giá web gốc,Lượt đầu của ngày test đã suy giá vì thiếu mobile; sau đó có record variant thật cho ngày đó.,"1. Chụp latest và *_old sau lượt đầu.
+2. Thêm variant history về muộn, chạy lại theo runbook.
+3. Đọc version/latest, giá và PIW sau chạy.",ngày=2026-10-08; lượt đầu inferred=100.000; variant về muộn sell=120.000; web gốc=150.000,"Theo Dev latest đổi MOBILE_INFERRED→MOBILE_ACTUAL và giá=120.000, *_old vẫn 150.000; không copy giá inferred vào *_old. (Need Confirm: BA BR-12 yêu cầu giữ giá ngày đã chốt khi tính lại tuần.)"
+TC_MOBILE_042,ClickHouse và chạy lại,[Medium] [Negative] Ngày không có PI history không tạo dòng mới chỉ từ giá variant,PI trong danh sách có variant history nhưng không có product_item_histories ở ngày test.,"1. Chụp số dòng history cho PI/ngày.
+2. Chạy Mobile Override thật.
+3. Đọc số dòng history/latest và log batch.",ngày=2026-10-08; variant sell=100.000; product_item_histories=0 dòng,Theo Dev không insert product_item_histories mới cho ngày này; không tự tạo số bán/GMV từ record mobile.
+TC_MOBILE_043,ClickHouse và chạy lại,[High] [Edge] Ngày gần 00:00 Việt Nam được gán đúng ngày nghiệp vụ,Có variant và PI history sát hai phía 00:00 giờ Việt Nam; ClickHouse lưu timestamp UTC.,"1. Seed hai record với timestamp UTC sát mốc.
+2. Chạy Mobile Override cho kỳ chứa các ngày đó.
+3. So ngày VN, giá ACTUAL và PIW.",16:59 UTC 07/10 = 23:59 VN 07/10; 17:01 UTC 07/10 = 00:01 VN 08/10; giá=90.000/110.000,"90.000 thuộc ngày 07/10, 110.000 thuộc ngày 08/10; không gộp thành một ngày hoặc lấy nhầm trong lookback."
+TC_MOBILE_044,ClickHouse và chạy lại,[Medium] [Edge] Giá lẻ được làm tròn nhất quán trước khi tính GMV,Có fixture tạo giá ngày có phần thập phân và số bán dương; truy vấn được CH và Solr.,"1. Seed ba giá variant tạo kết quả lẻ.
+2. Chạy Mobile/WS.
+3. So giá latest, GMV và PIW/Solr với oracle đã chốt.","sell=33.333/33.334; sold=3; giá BA min/max=33.333,5","Giá ngày theo BA=33.333,5; GMV theo phép nhân trước ép kiểu=100.000,5. (Need Confirm: BA/Dev chốt bước làm tròn/ép kiểu để xác định GMV lưu và Solr theo NC-10.)"
+TC_MOBILE_045,Vận hành và lỗi,[High] [Positive] Dry run tính và ghi log nhưng không ghi ClickHouse,Có PI/histories đủ để Mobile Override sẽ insert khi chạy thật; job dry run chưa chạy.,"1. Chụp history version và jobs trước chạy.
+2. Bật dry_run và chạy dateRun có kỳ.
+3. Đọc log, job id và history sau chạy.",dateRun=2026-10-12; mobile_price_override_dry_run=true,Log có wouldInsert/bySource và tối đa 10 patch mẫu; job id có hậu tố DRY_RUN; không có version CH mới. Chạy thật cùng dateRun vẫn tạo job riêng được.
+TC_MOBILE_046,Vận hành và lỗi,[High] [Positive] Pod dừng giữa batch được retry và tiếp tục từ tiến độ đã lưu,Có ít nhất hai batch hoặc hai ngày xử lý; Airflow retry và MySQL jobs đã sẵn sàng.,"1. Chạy job rồi dừng pod sau một batch đã hoàn tất.
+2. Đọc dateIndex/piOffset đã lưu.
+3. Cho Airflow retry và đối chiếu mọi PI/ngày sau DONE.",batch_size=2; 5 PI; dừng sau batch đầu; dateRun=2026-10-12,"Lần retry tiếp tục từ ngày/offset đã lưu; mỗi PI/ngày có đúng latest giá expected, không bỏ sót hoặc tạo version trùng không cần thiết."
+TC_MOBILE_047,Vận hành và lỗi,[Medium] [Negative] Tắt enable thì Mobile Override không ghi dữ liệu,DAG vẫn chạy và có lịch sử nguồn đủ; cấu hình enable ở môi trường test có thể đổi/khôi phục.,"1. Chụp history/PIW trước chạy.
+2. Đặt enable=false rồi chạy dateRun có kỳ.
+3. Đọc task status và dữ liệu sau chạy; khôi phục config.",mobile_price_override_enable=false; dateRun=2026-10-12,Mobile task kết thúc không ghi CH; Detect/Calculate đi theo luồng hiện hành theo thiết kế Dev; không có giá mobile mới được áp do job tắt.
+TC_MOBILE_048,Vận hành và lỗi,[High] [Negative] Lỗi đọc Mobile Price PI List không bị hiểu thành danh sách rỗng,Có PI cần override; môi trường test cho phép mô phỏng lỗi quyền/timeout MySQL danh sách.,"1. Chụp list và history trước chạy.
+2. Gây lỗi đọc list, chạy DAG.
+3. Đọc trạng thái Airflow, log và PIW/CH.",MySQL eca_crawler.product_item_vouchers: từ chối quyền SELECT trong lượt test,Job báo lỗi và không âm thầm tính các PI theo list rỗng/giá web; Detect/Calculate không chạy tiếp khi upstream fail theo DAG; Airflow có lỗi/retry quan sát được.
+TC_MOBILE_049,Vận hành và lỗi,[High] [Negative] Lỗi đọc giá của một PI không biến thành ngày miss,Có PI-A bị lỗi truy vấn mobile và PI-B đọc được; test hook hoặc failure injection riêng cho PI-A đã được Dev cung cấp.,"1. Gây lỗi đọc giá của PI-A trong cùng batch với PI-B.
+2. Chạy kỳ WS.
+3. Đối chiếu PIW/PIM của hai PI, retry và cảnh báo.",PI-A=shopee_<ID_A> lỗi đọc; PI-B=lazada_<ID_B> có giá mobile hợp lệ,"Theo BA: không ghi PIW/PIM cho PI-A, PI-B vẫn được ghi; có cảnh báo Slack nêu PI-A và kỳ; không tự retry riêng PI-A. (Need Confirm: Dev spec chưa mô tả partial success/Slack.)"
+TC_MOBILE_050,Vận hành và lỗi,[Medium] [Edge] Hơn một batch PI không bỏ sót hoặc xử lý trùng,Có 501 PI test đủ list/history; batch_size=500; có thể đọc thống kê job.,"1. Seed 501 PI và chụp tập ID.
+2. Chạy Mobile Override cho một ngày.
+3. Đối chiếu offset, số PI và latest rows.",batch_size=500; PI list=501; ngày=2026-10-08,"Có hai batch 500+1, piOffset đi hết 501; mỗi PI/ngày được xét đúng một lần; inserted+skipped khớp số dòng đủ điều kiện."
+TC_MOBILE_051,Tích hợp 3 sàn và regression,[High] [Positive] Shopee lấy giá sau voucher từ các variant đã lưu,Có PI Shopee trong list; các message PI_VARIATION đã qua Transform/Pusher và tạo variant history cho cùng PI/ngày.,"1. Chụp variant_item_histories và product_item_histories của PI.
+2. Chạy Mobile/WS chứa ngày có hai variant.
+3. Đối chiếu giá variant với giá ngày/PIW.",platform=shopee; variant A sell_price_1=90.000; B=110.000; giá web=150.000; sold=10,"Cả hai variant thuộc đúng product_item_id; giá ngày BA=100.000, GMV=1.000.000; không trừ voucher thêm. (Need Confirm: sell_price_1 đúng là giá sau voucher.)"
+TC_MOBILE_052,Tích hợp 3 sàn và regression,[High] [Positive] Lazada dùng đủ giá sau voucher của các SKU trong một PI,Có PI Lazada trong list và variant history chứa nhiều SKU từ luồng mobile.,"1. Chụp số SKU và giá sau voucher của PI.
+2. Chạy Mobile/WS chứa ngày đó.
+3. Đối chiếu giá ngày/PIW với các SKU nguồn.",platform=lazada; SKU 101 sell=80.000; SKU 102 sell=100.000; SKU 103 sell=200.000; sold=10,"Giá ngày BA=(80.000+200.000)/2=140.000, GMV=1.400.000; SKU giữa không làm đổi giá ngày. (Need Confirm: Dev average mọi SKU.)"
+TC_MOBILE_053,Tích hợp 3 sàn và regression,[High] [Edge] TikTok phải có giá sau voucher riêng của mọi SKU trước khi tính,PI TikTok trong list có nhiều SKU; có raw/transform output và variant history để đối chiếu.,"1. Đối chiếu từng SKU từ response/Transform sang variant_item_histories.
+2. Chạy Mobile/WS.
+3. So giá ngày/PIW và số SKU đủ giá.","platform=tiktok; SKU A=80.000, B=100.000, C=200.000 sau voucher; selected_sku_id=B","Cả A/B/C có giá sau voucher đúng tại variant history; giá ngày BA=140.000, không chỉ dùng SKU B=100.000. (Need Confirm: nguồn TikTok có giá đúng cho SKU chưa chọn.)"
+TC_MOBILE_054,Tích hợp 3 sàn và regression,[High] [Positive] Detect tính lại GMV và giữ cờ abnormal khi sửa tuần,Tuần trước readjustable=true; Detect phải sửa last_total_sold của PI đã có giá mobile và tuần đã được đánh abnormal.,"1. Chụp history và doc PIW trước Detect.
+2. Seed điều kiện buff rồi chạy Detect/Calculate theo DAG.
+3. Đối chiếu delta_sold, gmv và abnormal trên CH/Solr.",sell_price mobile=100.000; delta_sold sau sửa=20; PIW cũ abnormal=1; readjustable=true,"GMV sau sửa=2.000.000 và sell_price kỳ tính từ sold/GMV mới; Solr giữ abnormal=1 khi rule vẫn đánh bất thường, không ghi đè về 0."
+TC_MOBILE_055,Tích hợp 3 sàn và regression,[Medium] [Positive] Kết quả PIW/PIM mới lên Solr nhưng daily_gmv giữ cách tính riêng,Có PI trong list với giá mobile khác web; kết quả PIW/PIM được sync sang Solr; product_item_daily đã có daily_gmv.,"1. Chụp CH PIW/PIM, Solr và product_item_daily trước chạy.
+2. Chạy Mobile/WS/MS cho kỳ đủ điều kiện.
+3. Đối chiếu từng field kỳ và daily_gmv.",mobile=100.000; web=150.000; sold ngày=10; PI trong list,Solr PIW/PIM phản ánh sold/GMV/giá đã chốt từ job; product_item_daily.daily_gmv vẫn theo script riêng và không bị rewrite bởi 08-F01.
+TC_MOBILE_056,Danh sách PI và hiệu lực,[High] [Edge] Giá mobile trước ngày bắt đầu không kích hoạt chế độ mobile,PI có record mobile hợp lệ trước ngày bắt đầu áp dụng; sau ngày bắt đầu chưa có record hợp lệ.,"1. Seed ngày bắt đầu và các record mobile trước/sau mốc.
+2. Chạy kỳ chứa ba ngày test.
+3. Đối chiếu giá ngày và nguồn giá.",start=08/10; mobile 07/10=80.000; mobile 10/10=100.000; web 08–09/10=150.000,08–09/10 vẫn dùng giá web 150.000; chỉ từ 10/10 mới dùng mobile 100.000. Record 07/10 không kích hoạt hoặc làm nguồn suy giá. (Need Confirm: Dev list hiện tại không lưu start date.)
+TC_MOBILE_057,Danh sách PI và hiệu lực,[High] [Negative] Đổi danh sách PI không tự tính lại kỳ đã chốt,PIW tuần cũ đã tính xong trước khi PI được thêm hoặc bớt khỏi danh sách.,"1. Chụp PIW và history của kỳ đã chốt.
+2. Thêm hoặc bớt PI khỏi list tại ngày hiện tại.
+3. Chạy kỳ mới; so lại kỳ cũ và kỳ mới.",PIW cũ=tuần 04–10/10; đổi list=12/10; mobile và web có giá khác nhau,PIW kỳ cũ và history đã chốt không tự đổi chỉ vì thao tác list; kỳ mới áp đúng ngày hiệu lực. (Need Confirm: Dev cần có lịch sử start/end.)
+TC_MOBILE_058,Giá mobile thực tế,[High] [Edge] Gộp giá variant từ hai loại record mobile trong cùng ngày,"Một PI có record từ hai nhánh details mobile trong cùng ngày, mỗi nhánh chứa giá hợp lệ khác nhau.","1. Seed hai loại record vào variant history cùng PI/ngày.
+2. Chạy Mobile Override.
+3. So tập giá đầu vào và giá ngày.","record nhánh variant: 80.000, 100.000; record nhánh voucher: 200.000; sold=10",Giá ngày theo BA=(80.000+200.000)/2=140.000; GMV=1.400.000. Không bỏ một nhánh hoặc trung bình ba giá. (Need Confirm: Dev đang average mọi variant.)
+TC_MOBILE_059,Giá suy ra và ngày miss,[High] [Edge] Ngày suy giá lấy giá niêm yết từ crawl thường,PI đã dùng mobile; ngày test không có giá mobile; crawl thường có giá niêm yết ngày test.,"1. Seed giá mobile thật ngày trước và giá gốc crawl thường ngày test.
+2. Chạy kỳ.
+3. So giá bán suy ra, giá niêm yết ngày, avg_price và avg_discount.",07/10 mobile sell=100.000/original=120.000; 08/10 không mobile; web original=150.000,"Giá bán suy ra 08/10=100.000. Giá niêm yết 08/10, avg_price và avg_discount theo rule BA sau khi chốt BR-10. (Need Confirm: BA còn TBD; Dev hiện suy cả giá niêm yết từ ngày mobile trước.)"
+TC_MOBILE_060,Tính WS/MS và abnormal,[High] [Edge] Làm sạch số bán không đổi khi bật giá mobile,"Có PI trong list và PI đối chứng ngoài list với cùng chuỗi lũy kế; chuỗi có số 0, số tròn Shopee và số buff.","1. Seed cùng lịch sử lũy kế cho hai PI, chỉ khác giá/list.
+2. Chạy Detect và WS.
+3. So số bán ngày đã làm sạch và cờ invalid.",Shopee: 950 → 0 → 1.000 → 970 → 980; giá mobile=100.000,"Quy tắc loại số 0, số tròn và buff cho PI trong list giống PI đối chứng; chỉ giá dùng tính GMV thay đổi. Ngày miss vẫn bị loại theo BR-07."
+TC_MOBILE_061,Tính WS/MS và abnormal,[High] [Edge] Kỳ toàn ngày miss không chạy rule abnormal theo giá,PI đã kích hoạt mobile từ trước; cả kỳ không có giá thật hoặc giá suy ra; web history có giá cực trị.,"1. Seed history đủ ngày nhưng không có mobile trong 90 ngày.
+2. Chạy kỳ.
+3. Xem cờ abnormal và log rule giá.","7 ngày miss; web sell=100.000 ở 6 ngày, 20.000.000 ở 1 ngày",Không đánh abnormal theo giá từ các giá web của ngày miss; kỳ không có ngày giá hợp lệ nên rule giá không được xét. Kết quả PIW toàn miss theo quyết định NC-03.
+TC_MOBILE_062,Tính WS/MS và abnormal,[High] [Positive] Giá mobile vượt ngưỡng làm bật abnormal dù giá web ổn định,PI có đủ ngày hợp lệ để chạy rule giá; giá web các ngày không vượt ngưỡng; giá mobile có một ngày cực trị.,"1. Seed 7 ngày web ổn định và 7 giá ngày mobile.
+2. Chạy WS.
+3. So abnormal_count và abnormal với tỷ lệ giá mobile.","web=100.000/ngày; mobile=100.000 ở 6 ngày, 1.100.000 ở 1 ngày; ratio=11",Rule giá dùng giá mobile; ratio 11 > 10 nên PIW abnormal=1 và abnormal_count tăng theo rule hiện hành. Không dùng web ổn định để bỏ cờ.
+TC_MOBILE_063,Lịch chạy và khóa tháng,[High] [Edge] Tuần vắt tháng có đa số ngày tháng mới vẫn được chỉnh,"Tháng cũ đã khóa; tuần trước vắt tháng, ít nhất 4/7 ngày thuộc tháng mới.","1. Seed tuần vắt tháng và lỗi số buff sau ngày 01.
+2. Chạy Detect ở dateRun phù hợp.
+3. So history trước/sau mốc và Solr tuần trước.",prevWeek=29/11–05/12/2026; buffFrom=01/12; 5/7 ngày thuộc tháng mới; readjustable=true,"29–30/11 chỉ đọc làm mốc, không bị sửa; các ngày 01–05/12 được chỉnh theo rule; Solr tuần trước được cập nhật vì readjustable=true."
+TC_MOBILE_064,Lịch chạy và khóa tháng,[High] [Negative] Tuần trước nằm trọn tháng đã khóa không bị Detect sửa,MS tháng trước đã chốt; toàn bộ tuần trước thuộc tháng đó và có dữ liệu có thể kích hoạt buff.,"1. Chụp history và PIW của tuần đã khóa.
+2. Chạy DAG đầu tháng.
+3. So history, cờ abnormal và Solr tuần trước.",dateRun=09/11/2026; prevWeek=25–31/10; tháng 10 đã chốt,Detect không sửa last_total_sold/is_abnormal và không ghi/xóa Solr của tuần 25–31/10; tuần vừa qua vẫn xử lý.
+TC_MOBILE_065,Lịch chạy và khóa tháng,[High] [Edge] Ngày 03 chốt tháng vẫn xử lý tuần cuối tháng,Ngày 03 chưa có job DONE; tuần cuối tháng có số buff cần Detect sửa trước khi MS chốt.,"1. Seed buff ở tuần cuối tháng.
+2. Chạy DAG ngày 03.
+3. So tuần cuối, PIM tháng và thứ tự job.",dateRun=03/11/2026; tháng chốt=10/2026; tuần cuối tháng có last_total_sold cần sửa,Detect xử lý tuần cuối tháng với readjustable=true/buffFrom đầu tuần; PIM tháng 10 dùng số sau sửa; Mobile đã hoàn tất trước Detect.
+TC_MOBILE_066,Lịch chạy và khóa tháng,[Medium] [Edge] Ngày 01 là thứ Hai chỉ chạy tuần và tháng 2 đủ ngày,Có thể chạy dateRun giả lập; không có job DONE cùng dateRun.,"1. Chạy dateRun 01/02/2027.
+2. Chạy dateRun 03/03/2027 trên fixture tháng 2.
+3. So khoảng Mobile và kỳ PIW/PIM.","01/02/2027=thứ Hai; 03/03/2027=ngày chốt tháng 02, 28 ngày","01/02 chỉ chạy weekly, không tạo PIM tháng 1; 03/03 chạy monthly tháng 2 đúng 01–28/02, Mobile xử lý đến 02/03."
+TC_MOBILE_067,ClickHouse và chạy lại,[High] [Edge] Dùng version mới nhất khi ClickHouse chưa merge,Cùng PI/crawled_date có nhiều version product_item_histories với updated_date khác nhau; CH chưa merge.,"1. Seed hai version có giá/số bán khác nhau.
+2. Chạy Override và Calculate.
+3. So latest history và PIW với version mới.","crawled_date=08/10; version cũ updated=09:00, sell=150.000; version mới updated=10:00, sell=120.000",Mỗi PI/ngày chỉ dùng version updated_date mới nhất trước khi override; không đếm hai version thành hai ngày hoặc nhân đôi sold/GMV.
+TC_MOBILE_068,ClickHouse và chạy lại,[High] [Positive] Override giữ đủ cột giá gốc và xóa giá variant web,History web của PI có đủ sáu cột giá và các cột số bán/cờ trước override.,"1. Chụp toàn bộ cột history trước chạy.
+2. Chạy Override lần đầu.
+3. So latest version từng cột.",price/price_1/price_2=180/170/160 nghìn; sell_price/sell_price_1/sell_price_2=150/140/130 nghìn; mobile=100 nghìn,"Sáu trường *_old bằng giá web tương ứng; latest sell_price/price theo mobile; price_1/2 và sell_price_1/2 NULL theo Dev; total_sold, last_total_sold, is_abnormal và cột không liên quan giữ nguyên. (Need Confirm: BA muốn lưu Derived Mobile Price riêng.)"
+TC_MOBILE_069,ClickHouse và chạy lại,[Medium] [Edge] Giá web gốc NULL không bị thay bằng giá mobile trong *_old,History web ban đầu có giá bán NULL; override và force rerun đều có thể chạy.,"1. Seed web sell_price=NULL và mobile sell hợp lệ.
+2. Chạy Override.
+3. Thêm version mobile mới rồi force rerun, so sell_price_old.",web sell_price=NULL; mobile lượt 1=100.000; mobile lượt 2=120.000,sell_price_old vẫn NULL sau cả hai lượt; không copy giá mobile 100.000/120.000 thành web gốc.
+TC_MOBILE_070,ClickHouse và chạy lại,[High] [Edge] Job DONE chặn lần chạy lại nhưng force rerun xử lý dữ liệu mới,Job dateRun đã DONE; sau đó có variant history mới làm giá ngày thay đổi.,"1. Chạy lại cùng dateRun bình thường.
+2. So job/log và history.
+3. Chạy với START_FROM_SCRATCH trong môi trường test; so history.",dateRun=12/10; giá cũ=100.000; variant mới khiến giá=120.000,"Lần chạy thường thoát do DONE, không ghi version; force rerun xét lại ngày và ghi version khi giá đổi, giữ *_old từ lần đầu. (Need Confirm: BA BR-12 yêu cầu giữ giá đã chốt khi tính lại tuần.)"
+TC_MOBILE_071,ClickHouse và chạy lại,[High] [Edge] Crawler ghi version web sau override được xử lý ở lượt Mobile kế tiếp,Một ngày đã có version MOBILE_ACTUAL; crawler sau đó ghi version mới hơn với price_source=NULL.,"1. Chạy Override và chụp latest.
+2. Seed version web mới hơn từ crawler.
+3. Chạy Mobile cho cùng ngày ở lượt kế; so latest và *_old.",ngày=08/10; mobile=100.000; web mới=160.000; updated_date web > mobile cũ,"Trước lượt Mobile kế, latest là web; sau lượt Mobile kế, latest lại dùng 100.000/MOBILE_ACTUAL. Giá web gốc trong *_old phản ánh version web mới theo Dev; đối soát kỳ tính trong khoảng giữa hai lượt. (Need Confirm: BA cần chốt cách lưu không ghi đè.)"
+TC_MOBILE_072,Vận hành và lỗi,[High] [Edge] Hết timeout Airflow retry từ offset đã lưu,Job có nhiều batch; execution timeout và retry cấu hình ở môi trường test.,"1. Đặt timeout ngắn để mô phỏng kill sau batch đầu.
+2. Quan sát jobs/Airflow và trạng thái downstream.
+3. Cho retry hoàn tất rồi so output.",batch_size=2; 5 PI; timeout test=1 phút; dateRun chưa DONE,"Khi timeout, Mobile task fail và Detect/Calculate chưa chạy; retry tiếp tục từ dateIndex/piOffset đã lưu; cuối cùng đủ PI/ngày đúng một lần."
+TC_MOBILE_073,Vận hành và lỗi,[Medium] [Edge] Quy mô 6.000 PI hoàn tất trước timeout vận hành,Môi trường gần production có dữ liệu history thực tế cho khoảng 2.000 PI mỗi sàn và cấu hình batch/timeout mục tiêu.,"1. Chạy dry run rồi chạy thật kỳ monthly đủ dữ liệu.
+2. Ghi thời gian, số batch, inserted/skipped và lỗi.
+3. So mốc deadline WS và timeout.",Shopee/Lazada/TikTok ~2.000 PI/sàn; batch_size=500; timeout=60 phút; kỳ monthly có thể tới 33 ngày,"Job xử lý đủ PI/ngày, không timeout quá 60 phút và không bỏ sót batch; WS sẵn sàng trước mốc 10:00 thứ Hai theo BA. Ghi số đo thực tế, không suy từ dry run."
+TC_MOBILE_074,Tích hợp 3 sàn và regression,"[Medium] [Positive] Market Insight, Product Management và export dùng kết quả PIW/PIM mới",Một PI trong list có PIW/PIM mới đã lên Solr; người test có quyền xem hai màn hình và Data Export.,"1. Chụp PIW/PIM trong Solr.
+2. Xem PI trên Market Insight và Product Management.
+3. Export cùng kỳ và so sold/GMV/giá.",PI test có mobile=100.000 khác web=150.000; kỳ có sold=10,"Các bề mặt dùng PIW/PIM hiển thị/export cùng sold, GMV và giá với Solr đã chốt; không lấy giá web 150.000 cho kỳ mobile."
+TC_MOBILE_075,Tích hợp 3 sàn và regression,[Medium] [Negative] Cờ gift và Restricted Industries không đổi vì Mobile Override,Có PI gift và PI thuộc ngành bị khóa trong kỳ; snapshot trạng thái trước khi bật override.,"1. Chụp gift và trạng thái ngành của PIW/PIM trước chạy.
+2. Bật override cho PI và chạy cùng dữ liệu.
+3. So cờ/trạng thái và khả năng sync.",gift PI có title chứa từ khóa gift; PI ngành bị khóa có mobile/web khác giá,Logic giá mobile không tự đổi cờ gift hoặc mở khóa sync của Restricted Industries; các rule cũ vẫn áp riêng cho hai PI.
+TC_MOBILE_076,Vận hành và lỗi,[High] [Positive] Tính lại ad hoc PI lỗi đọc giá sau khi sửa nguồn,Lượt tính kỳ trước có PI-A lỗi đọc giá và không có PIW/PIM; PI-B thành công; member đã khắc phục nguồn giá PI-A.,"1. Chụp cảnh báo Slack và trạng thái PI-A/PI-B.
+2. Chạy ad hoc đúng PI-A và kỳ.
+3. So PIW/PIM, cảnh báo và dữ liệu PI-B.",PI-A lỗi đọc ở lượt đầu; kỳ tuần YYYYWW hoặc tháng YYYYMM; PI-B đã có doc,PI-A có PIW/PIM đúng sau ad hoc; PI-B không bị tính sai/nhân bản; bằng chứng lỗi đầu được giữ để truy vết. (Need Confirm: Dev cần cung cấp lệnh ad hoc và xử lý cảnh báo.)
+TC_MOBILE_077,Giá mobile thực tế,[High] [Edge] Cùng variant có hai version giá trong một ngày,"Một variant có hai row cùng ngày, giá và updated_date khác nhau; một variant khác có giá cố định.","1. Seed hai version của variant A và một row variant B.
+2. Chạy Mobile Override.
+3. So tập giá ngày và output.","A 09:00=80.000, A 10:00=120.000; B=200.000; cùng ngày VN","Theo BA gộp mọi record: giá ngày=(80.000+200.000)/2=140.000. Nếu Dev chỉ dùng latest A thì ra 160.000; đánh Need Confirm theo NC-01, chưa PASS khi chưa chốt cách dùng version."
+TC_MOBILE_078,Tính WS/MS và abnormal,[High] [Positive] PIM tính đủ sold GMV và giá trung bình từ ngày có giá,"PI có hai ngày giá mobile hợp lệ trong tháng, một ngày miss và các ngày khác không có history.","1. Seed số bán/giá cho hai ngày hợp lệ và ngày miss.
+2. Chạy monthly ngày 03.
+3. So từng field PIM với bảng tính tay.","D1 sold=10, sell=100.000, original=125.000; D2 sold=1, sell=200.000, original=250.000; D3 miss sold=50","PIM sold=11, gmv=1.200.000, sell_price≈109.090,91, avg_sell_price=150.000, avg_price=187.500, avg_discount=20%; D3 không tham gia. (Need Confirm: bước làm tròn NC-10.)"
