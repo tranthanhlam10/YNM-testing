@@ -5,7 +5,7 @@ import { promises as fs } from 'fs';
 // ⚙️  CONFIG — chỉnh 3 dòng này mỗi lần chạy
 // ============================================================
 const ACTIVE_ENV   = 'testing';                                              // 👈 'testing' | 'staging'
-const TARGET_QUEUE = "cl.eca.product_item_vouchers_finish_sources"; // 👈 queue
+const TARGET_QUEUE = "testing.cl.posts_2_mongo_yt_posts_LamTT"; // 👈 queue
 const MSG_COUNT    = 500;                                                   // 👈 số message cần lấy
 // ============================================================
 
