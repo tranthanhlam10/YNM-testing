@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Field Tech Spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f5f5;
+    --paper-2: #ececec;
+    --card: #ffffff;
+    --ink: #2d3142;
+    --muted: #4f5d75;
+    --soft: #5a6580;
+    --rule: rgba(45,49,66,0.12);
+    --rule-solid: #bfc0c0;
+    --accent: #bf4520;
+    --accent-tint: rgba(191,69,32,0.08);
+    --link: #2e5aa8;
+    --ok: #2f6f4f;
+    --ok-tint: rgba(47,111,79,0.10);
+    --warn: #8a5a00;
+    --warn-tint: rgba(184,145,90,0.16);
+    --serif: 'Noto Serif', Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--sans); font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: 0.86em; background: rgba(45,49,66,0.06); padding: 0.08em 0.36em; border-radius: 3px; }
+  pre { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; overflow-x: auto; margin: 0; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1440px; margin: 0 auto; padding: 0 16px; }
+  nav.toc { display: none; }
+  main { min-width: 0; padding-bottom: 96px; }
+  @media (min-width: 1100px) {
+    .layout { grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding: 0 32px; }
+    nav.toc { display: block; position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 48px 0 24px; }
+  }
+  nav.toc .eyebrow { margin-bottom: 12px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  nav.toc li { counter-increment: s; }
+  nav.toc a { display: flex; gap: 10px; padding: 5px 0; color: var(--muted); font-size: 14px; line-height: 1.35; border-left: 2px solid transparent; padding-left: 10px; margin-left: -12px; }
+  nav.toc a::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--soft); padding-top: 2px; }
+  nav.toc a:hover { color: var(--ink); text-decoration: none; }
+  nav.toc a.active { color: var(--ink); border-left-color: var(--accent); }
+  nav.toc a.ba { color: var(--accent); }
+
+  .eyebrow { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft); }
+  header.hero { padding: 56px 0 32px; border-bottom: 1px solid var(--rule); }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; letter-spacing: -0.015em; margin: 10px 0 14px; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; font-family: var(--mono); font-size: 12px; color: var(--soft); }
+
+  .verdict { margin-top: 28px; display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 760px) { .verdict { grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; } }
+  .stat { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+  .stat .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); }
+  .stat .v { font-family: var(--serif); font-size: 28px; line-height: 1.2; margin-top: 4px; }
+  .stat .s { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .stat.lead { border-color: var(--ok); background: var(--ok-tint); }
+  .stat.lead .v { font-size: 22px; color: var(--ok); }
+  .stat.hot { border-color: var(--accent); background: var(--accent-tint); }
+  .stat.hot .v { color: var(--accent); }
+
+  section { padding: 56px 0 8px; scroll-margin-top: 8px; }
+  section > .eyebrow { display: block; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.2; margin: 6px 0 14px; }
+  h3 { font-family: var(--sans); font-size: 17px; font-weight: 600; margin: 28px 0 10px; }
+  p { margin: 0 0 12px; max-width: 820px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; max-width: 840px; }
+  li { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 820px) { .grid-2 { grid-template-columns: 1.1fr 0.9fr; } }
+  .grid-4 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 820px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; min-width: 0; }
+  .card h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .card .tag { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--rule-solid); border-radius: 2px; padding: 1px 6px; color: var(--soft); margin-bottom: 8px; }
+  .card.first { border-color: var(--accent); }
+  .card.first .tag { color: var(--accent); border-color: rgba(191,69,32,0.5); }
+  .card ul { padding-left: 18px; font-size: 14.5px; }
+
+  .ship { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 20px; font-family: var(--mono); font-size: 13px; }
+  .ship .pill { background: #fff; border: 1px solid var(--rule-solid); border-radius: 4px; padding: 6px 10px; }
+  .ship .pill.f { border-color: var(--accent); color: var(--accent); }
+  .ship .arrow { color: var(--soft); }
+  .ship .par { display: flex; flex-direction: column; gap: 6px; }
+
+  .table-wrap { width: 100%; overflow-x: auto; margin: 8px 0 16px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  th { font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); background: #fafafa; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: var(--mono); color: var(--soft); white-space: nowrap; }
+
+  .badge { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 3px; white-space: nowrap; border: 1px solid transparent; }
+  .b-ok { color: var(--ok); background: var(--ok-tint); }
+  .b-tbd { color: var(--warn); background: var(--warn-tint); }
+  .b-hot { color: var(--accent); background: var(--accent-tint); }
+  .b-off { color: var(--soft); background: rgba(45,49,66,0.06); }
+
+  .diagram { margin: 12px 0 8px; }
+  .diagram-container { width: 100%; overflow-x: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; }
+  .diagram svg { display: block; width: 100%; }
+  .diagram.arch svg { min-width: 1000px; }
+  .diagram.seq svg { min-width: 1000px; }
+  figcaption { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 15px; margin-top: 8px; }
+
+  .callout { border-left: 3px solid var(--rule-solid); background: #fff; padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; max-width: 860px; font-size: 15px; }
+  .callout.hot { border-left-color: var(--accent); background: var(--accent-tint); }
+  .callout.warn { border-left-color: #b8915a; background: var(--warn-tint); }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-tint); }
+  .callout > strong:first-child { display: block; margin-bottom: 2px; }
+
+  .steps { counter-reset: st; list-style: none; padding: 0; }
+  .steps > li { counter-increment: st; position: relative; padding-left: 40px; margin: 10px 0; }
+  .steps > li::before { content: counter(st); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border: 1px solid var(--rule-solid); border-radius: 4px; background: #fff; font-family: var(--mono); font-size: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .steps.abc > li::before { content: counter(st, lower-alpha); }
+
+  .formula { font-family: var(--mono); font-size: 14px; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; display: inline-block; max-width: 100%; overflow-x: auto; }
+  .formula b { color: var(--accent); font-weight: 600; }
+
+  .ba-section { position: relative; }
+  .ba-section h2 { color: var(--ink); }
+  .ac-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+  .ac-list code { background: var(--accent-tint); color: var(--accent); }
+
+  .b-spec { color: var(--link); background: rgba(46,90,168,0.10); }
+  .b-tech { color: var(--warn); background: var(--warn-tint); }
+  .card.kind-spec { border-left: 3px solid var(--link); }
+  .card.kind-tech { border-left: 3px solid #b8915a; }
+  .issue { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px; margin: 14px 0; scroll-margin-top: 12px; }
+  .issue.spec { border-left: 3px solid var(--link); }
+  .issue.tech { border-left: 3px solid #b8915a; }
+  .issue header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
+  .issue header h4 { margin: 0; font-size: 16px; font-weight: 600; flex: 1 1 320px; }
+  .issue .qn { font-family: var(--mono); font-size: 12px; width: 26px; height: 26px; border: 1px solid var(--rule-solid); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+  .issue dl { display: grid; grid-template-columns: 1fr; gap: 2px 16px; margin: 0; font-size: 14.5px; }
+  @media (min-width: 760px) { .issue dl { grid-template-columns: 150px minmax(0, 1fr); } }
+  .issue dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); padding-top: 6px; }
+  .issue dd { margin: 0 0 6px; padding-top: 3px; }
+  .issue .ask { margin-top: 12px; background: var(--accent-tint); border-radius: 4px; padding: 10px 14px; font-size: 14.5px; }
+  .issue .ask ol { margin: 6px 0 0; }
+  .issue .ask em { color: var(--muted); }
+  .kind-tech code, .kind-spec code { white-space: nowrap; }
+  h4.sub { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+  .card .table-wrap table { font-size: 13.5px; }
+  .ep { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 20px; margin: 14px 0; scroll-margin-top: 12px; }
+  .ep header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+  .ep .path { font-size: 14px; font-weight: 600; background: none; padding: 0; color: var(--ink); word-break: break-all; }
+  .ep .m { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 3px; border: 1px solid; }
+  .ep .m.get { color: var(--ok); border-color: rgba(47,111,79,0.4); background: var(--ok-tint); }
+  .ep .m.post { color: var(--link); border-color: rgba(46,90,168,0.4); background: rgba(46,90,168,0.08); }
+  .ep .m.patch { color: var(--warn); border-color: rgba(138,90,0,0.4); background: var(--warn-tint); }
+  .ep .io { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; margin: 10px 0; }
+  @media (min-width: 900px) { .ep .io { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+  .ep .io > div { display: flex; flex-direction: column; min-width: 0; }
+  .ep .io pre { font-size: 12.5px; background: #fafafa; flex: 1; }
+  .ep .io-h { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+  .ep ol, .ep ul { margin-bottom: 8px; padding-left: 22px; }
+  footer { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--soft); }
+  footer code { font-size: 12px; }
+
+  @media print {
+    nav.toc { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Mục lục">
+    <div class="eyebrow">07-dynamic-field</div>
+    <ol>
+      <li><a href="#context">Bối cảnh &amp; phạm vi</a></li>
+      <li><a href="#arch">Kiến trúc tổng</a></li>
+      <li><a href="#tdu">4 TDU &amp; thứ tự ship</a></li>
+      <li><a href="#data">Data model</a></li>
+      <li><a href="#write">Luồng ghi &amp; lịch sử</a></li>
+      <li><a href="#bulk">Hàng loạt &amp; job nền</a></li>
+      <li><a href="#api">API surface</a></li>
+      <li><a href="#sync">Report Sync &amp; WS/MS</a></li>
+      <li><a href="#nfr">NFR &amp; rủi ro</a></li>
+      <li><a href="#ba" class="ba">BA đã chốt</a></li>
+      <li><a href="#qc">Điều kiện QC &amp; TBD Dev</a></li>
+      <li><a href="#next">Cần chốt sau buổi này</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">EcomHeat · 07-F01 · Technical spec walkthrough</div>
+      <h1>Dynamic Field on Product Management &amp; Sync</h1>
+      <p class="lede">Tóm tắt thiết kế kỹ thuật 4 TDU, các quyết định đã chốt với BA, và việc còn lại của BA / Data Team trước khi nghiệm thu.</p>
+      <div class="meta">
+        <span>Layout: TDU</span>
+        <span>Tech review: delta vòng 10 · 30/11/2026</span>
+        <span>Status spec: Draft</span>
+        <span>07-F02 (Phase 1): chưa có FRD — ngoài phạm vi</span>
+      </div>
+      <div class="verdict">
+        <div class="stat lead"><div class="k">Sẵn sàng implement</div><div class="v">Có, kèm điều kiện</div><div class="s">0 blocker implement · 0 GAP · 0 CRITICAL</div></div>
+        <div class="stat"><div class="k">Coverage FRD</div><div class="v">130 / 0 / 0</div><div class="s">COVERED / PARTIAL / MISSING</div></div>
+        <div class="stat"><div class="k">TDU</div><div class="v">4</div><div class="s">foundation ship trước</div></div>
+        <div class="stat"><div class="k">Câu hỏi BA / PM</div><div class="v">10 / 10</div><div class="s">đã chốt · còn sửa câu chữ FRD (10 AC)</div></div>
+        <div class="stat hot"><div class="k">Điều kiện QC</div><div class="v">1</div><div class="s">Data Team E1 / E1b / E2</div></div>
+      </div>
+      <div class="callout hot" style="margin-top:20px"><strong>Thay đổi 30/11/2026 — BA chốt đủ 10 câu</strong>
+        <ul class="small" style="margin:6px 0 0">
+          <li><strong>Dynamic field = field mapping:</strong> mọi lệch code ↔ FRD theo luật mapping hiện có. Ngoại lệ: bộ lọc Number nhận số thập phân (làm thêm), Analysis Report chép value (làm thêm), mode mới áp cổng lock (B7). Chi tiết mục <a href="#ba">10</a>.</li>
+          <li><strong>Lịch sử thao tác ở audit log Mongo</strong> sẵn có của PI, không chống trùng. Bỏ thiết kế MySQL 2 pha. Mục <a href="#data">04</a>, <a href="#write">05</a>.</li>
+          <li><strong>Job nền chỉ ghi Solr PI đổi value</strong>, khớp đường API. Mục <a href="#bulk">06</a>.</li>
+          <li><strong>Tên UI:</strong> Segmentation (FRD 1.3) — <code>Sync Only Segmentation</code>. Tên kỹ thuật giữ "dynamic field".</li>
+        </ul>
+        Coverage giữ 130 / 0 / 0, 5 Candidate vòng 9 đã sửa.</div>
+    </header>
+
+    <!-- 1 -->
+    <section id="context">
+      <span class="eyebrow">01 · Bối cảnh</span>
+      <h2>Vì sao cần dynamic field</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Vấn đề hiện tại</h4>
+          <ul>
+            <li>ECI Data (~11 người) dùng <strong>nhóm label</strong> cho thuộc tính đơn trị của PI — riêng Pack Size ~900 label.</li>
+            <li>Hệ thống không chặn PI gắn &gt; 1 label cùng nhóm. QC mất ~nửa ngày / nhóm, vẫn sót.</li>
+            <li>Label không ép kiểu → không lọc theo khoảng giá trị được.</li>
+            <li>Xuất report phải convert label thành cột: ~200 PI lỗi / category / đợt, truy lỗi 1–2 giờ / đợt.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Giải pháp 07-F01</h4>
+          <ul>
+            <li>Field có kiểu <strong>Number</strong> / <strong>Text</strong>, mỗi PI tối đa <strong>1 value / field</strong>.</li>
+            <li>Ghi từng PI hoặc hàng loạt ≤ 50.000 PI; lượt ≥ 1.000 PI chạy job nền.</li>
+            <li>Mở field mới = thêm 1 dòng DB, <strong>không cần release</strong>.</li>
+            <li>Value đi xuống PIW / PIM qua Sync Mode mới, <code>Sync All Fields</code>, Analysis Report approve và job WS/MS.</li>
+            <li>Trên UI gọi là <strong>Segmentation</strong> (FRD 1.3); tên kỹ thuật giữ "dynamic field".</li>
+          </ul>
+        </div>
+      </div>
+      <h3>4 field go-live (VN — quốc gia khác có thể dùng field khác)</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Field</th><th>Kiểu</th><th>Lưu trên Solr</th></tr></thead>
+        <tbody>
+          <tr><td>Pack Size</td><td>Number</td><td><code>dynamic_field_number_&lt;code&gt;</code> · <code>double</code> (15 chữ số có nghĩa)</td></tr>
+          <tr><td>Base Size</td><td>Number</td><td><code>dynamic_field_number_&lt;code&gt;</code></td></tr>
+          <tr><td>Bundle</td><td>Number</td><td><code>dynamic_field_number_&lt;code&gt;</code></td></tr>
+          <tr><td>Pack Type</td><td>Text</td><td><code>dynamic_field_text_&lt;code&gt;</code> · field type mới, không phân biệt hoa thường · ≤ 255 ký tự</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Phạm vi kỹ thuật</h3>
+      <div class="grid-2">
+        <div class="card"><span class="tag">In · Phase 0</span>
+          <ul>
+            <li>Định nghĩa field + seed 4 field go-live.</li>
+            <li>Lọc: khoảng số, chứa chuỗi, chưa có value.</li>
+            <li>Ghi từng PI, <code>Set</code> / <code>Clear</code> hàng loạt, job nền ≥ 1.000 PI.</li>
+            <li>Lịch sử thao tác + popup chi tiết PI.</li>
+            <li>Sync Mode <code>Sync Only Segmentation</code>; <code>Sync All Fields</code> ghi thêm value.</li>
+            <li>Analysis Report đã approve chép value (chốt BA C4).</li>
+            <li>Job WS/MS chụp value vào kỳ mới.</li>
+            <li>Chia lại panel <code>Filter By</code> (FRD S8).</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">Out</span>
+          <ul>
+            <li>Màn hình tạo / sửa / xóa field — đội vận hành dùng API nội bộ <code>eca/dynamic-field-definitions</code>, không có UI.</li>
+            <li>Min–max riêng theo field, sort theo dynamic field.</li>
+            <li>Snapshot tuần / tháng trên popup chi tiết PI.</li>
+            <li>Hủy job nền, push realtime.</li>
+            <li>Label Migration, extraction — <strong>07-F02</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="arch">
+      <span class="eyebrow">02 · Kiến trúc</span>
+      <h2>System context</h2>
+      <p>SL-API là điểm vào duy nhất cho mọi lượt ghi value từ UI. Value nằm trên Solr <code>product_items</code>. Định nghĩa field và trạng thái job (<code>trackers</code>) nằm ở MySQL. Lịch sử thao tác nằm ở audit log Mongo, do <code>ynm-ecomheat</code> ghi. PIW / PIM chỉ đổi qua sync hoặc job WS/MS.</p>
+      <figure class="diagram arch">
+        <div class="diagram-container">
+<svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Dynamic field — system context</title>
+  <desc id="arch-desc">ECI Data ghi value qua eca-tool và social-listening-api; API ghi Solr product_items, đẩy lượt lớn và event lịch sử cho worker ynm-ecomheat; worker ghi audit log Mongo; value xuống PIW/PIM qua consumer report sync và job WS/MS.</desc>
+
+  <defs>
+    <marker id="arch-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="arch-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+    <marker id="arch-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+    <marker id="arch-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <line x1="200" y1="248" x2="280" y2="248" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arch-arrow-link)"/>
+  <line x1="360" y1="216" x2="360" y2="136" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M 440,228 H 464 Q 472,228 472,220 V 128 Q 472,120 480,120 H 520" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <line x1="520" y1="88" x2="440" y2="88" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <line x1="440" y1="256" x2="520" y2="256" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arch-arrow-accent)"/>
+  <line x1="640" y1="136" x2="640" y2="216" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <line x1="696" y1="104" x2="780" y2="104" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <line x1="360" y1="280" x2="360" y2="360" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <line x1="440" y1="392" x2="520" y2="392" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <line x1="780" y1="392" x2="696" y2="392" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+  <path d="M 696,248 H 860 Q 868,248 868,256 V 360" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arch-arrow)"/>
+
+  <rect x="224" y="224" width="32" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="240" y="233" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REST</text>
+
+  <rect x="368" y="168" width="60" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="398" y="177" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">FIELD DEF</text>
+
+  <rect x="480" y="164" width="76" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="518" y="173" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BULK + AUDIT</text>
+
+  <rect x="452" y="64" width="56" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="480" y="73" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TRACKERS</text>
+
+  <rect x="458" y="268" width="44" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="480" y="277" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SET+V1</text>
+
+  <rect x="648" y="172" width="60" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="678" y="181" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CHUNK 200</text>
+
+  <rect x="708" y="80" width="60" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="738" y="89" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">AUDIT LOG</text>
+
+  <rect x="368" y="312" width="68" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="402" y="321" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SYNC QUEUE</text>
+
+  <rect x="460" y="368" width="40" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="480" y="377" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">WRITE</text>
+
+  <rect x="722" y="368" width="32" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="738" y="377" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SNAP</text>
+
+  <rect x="876" y="300" width="68" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="910" y="309" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">READ VALUE</text>
+
+  <rect x="40" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="40" y="216" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+  <rect x="48" y="222" width="28" height="12" rx="2" fill="transparent" stroke="rgba(90,101,128,0.40)" stroke-width="0.8"/>
+  <text x="62" y="231" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+  <text x="120" y="254" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">eca-tool</text>
+  <text x="120" y="268" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ECI Data · ~11 users</text>
+
+  <rect x="280" y="216" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="280" y="216" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="288" y="222" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="302" y="231" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+  <text x="360" y="254" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">SL-API</text>
+  <text x="360" y="268" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">social-listening-api</text>
+
+  <rect x="280" y="72" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="280" y="72" width="160" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="288" y="78" width="32" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+  <text x="304" y="87" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MYSQL</text>
+  <text x="360" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">MySQL</text>
+  <text x="360" y="124" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">field def · trackers</text>
+
+  <rect x="520" y="72" width="176" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="520" y="72" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="528" y="78" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="546" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WORKER</text>
+  <text x="608" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ynm-ecomheat</text>
+  <text x="608" y="124" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bulk · audit · AR sync</text>
+
+  <rect x="520" y="216" width="176" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="520" y="216" width="176" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="528" y="222" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+  <text x="542" y="231" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SOLR</text>
+  <text x="608" y="254" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">product_items</text>
+  <text x="608" y="268" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">dynamic_field_number_* · dynamic_field_text_*</text>
+
+  <rect x="780" y="72" width="176" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="780" y="72" width="176" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+  <rect x="788" y="78" width="32" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+  <text x="804" y="87" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MONGO</text>
+  <text x="868" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">audit_log_*</text>
+  <text x="868" y="124" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">headers · values</text>
+
+  <rect x="280" y="360" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="280" y="360" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="288" y="366" width="44" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="310" y="375" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CONSUMER</text>
+  <text x="360" y="398" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ynm-eca sync</text>
+  <text x="360" y="412" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">k8s-job-trigger</text>
+
+  <rect x="520" y="360" width="176" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="520" y="360" width="176" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="528" y="366" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+  <text x="542" y="375" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SOLR</text>
+  <text x="608" y="398" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PIW / PIM</text>
+  <text x="608" y="412" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">weekly · monthly</text>
+
+  <rect x="780" y="360" width="176" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="780" y="360" width="176" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="788" y="366" width="28" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="802" y="375" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">JOB</text>
+  <text x="868" y="398" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">WS/MS calculate</text>
+  <text x="868" y="412" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ynm-eca · new period</text>
+
+  <line x1="32" y1="456" x2="968" y2="456" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+  <text x="32" y="476" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+  <rect x="112" y="466" width="20" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+  <text x="140" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">user / UI</text>
+  <rect x="218" y="466" width="20" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="246" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">app / job</text>
+  <rect x="324" y="466" width="20" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <text x="352" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">data store</text>
+  <line x1="436" y1="472" x2="456" y2="472" stroke="#2e5aa8" stroke-width="1.2"/>
+  <text x="464" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">http</text>
+  <line x1="514" y1="472" x2="534" y2="472" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="542" y="476" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">read</text>
+</svg>
+        </div>
+        <figcaption>Đường cam là đường ghi chính: atomic update kèm <code>_version_: 1</code> và <code>commitWithin=1000</code>. Node cam là nơi lưu lịch sử mới. SL-API đọc thẳng audit log Mongo cho popup chi tiết (không vẽ cạnh). <code>ynm-ecomheat</code> còn gửi message sync khi Analysis Report được approve, vào cùng queue với SL-API (không vẽ cạnh). Sync industry chiều 1 (Data Team) là phụ thuộc ngoài, xem mục 08.</figcaption>
+      </figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Repo</th><th>Vai trò</th><th>TDU</th></tr></thead>
+        <tbody>
+          <tr><td><code>sl-api-migrates</code></td><td>DDL / seed MySQL: bảng định nghĩa field, seed 4 field, migration tạo 2 quyền API nội bộ (gán role sau). Không DDL lịch sử; 5 path màn hình không seed permission.</td><td>foundation</td></tr>
+          <tr><td><code>solr-schemas</code></td><td><code>&lt;dynamicField&gt;</code> trên 4 configset PI / PIW / PIM (+ <code>th_</code>). Không re-index.</td><td>foundation</td></tr>
+          <tr><td><code>social-listening-api</code></td><td>Danh sách field, ghi value, xem trước, bulk, chi tiết (đọc audit log Mongo), bộ lọc; publish event lịch sử; Sync Mode mới.</td><td>product-management · report-sync</td></tr>
+          <tr><td><code>eca-tool</code></td><td>UI Product Management + Report Synchronization.</td><td>product-management · report-sync</td></tr>
+          <tr><td><code>ynm-ecomheat</code></td><td>Worker job nền ≥ 1.000 PI. <code>AuditLogEventWorker</code> (sửa) + <code>AuditLogWriter</code> (mới) ghi audit log Mongo; sửa entity, thêm index. Analysis Report approve gửi thêm dynamic field (<code>report-analyzer.worker.ts</code>).</td><td>product-management · report-sync</td></tr>
+          <tr><td><code>ynm-eca</code></td><td>Consumer report sync (chỉ verify); job WS/MS chụp value.</td><td>report-sync · wsms-snapshot</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 3 -->
+    <section id="tdu">
+      <span class="eyebrow">03 · Delivery</span>
+      <h2>4 TDU &amp; thứ tự ship</h2>
+      <div class="ship" aria-label="Thứ tự ship">
+        <span class="pill f">foundation</span>
+        <span class="arrow">→</span>
+        <span class="par">
+          <span class="pill">product-management</span>
+          <span class="pill">report-sync</span>
+          <span class="pill">wsms-snapshot</span>
+        </span>
+        <span class="muted small" style="font-family:var(--sans)">chạy song song sau foundation</span>
+      </div>
+      <div class="grid-4">
+        <div class="card first"><span class="tag">01 · foundation</span>
+          <h4><code>sl-api-migrates</code> · <code>solr-schemas</code></h4>
+          <ul>
+            <li>Cover: bảng luật value, BR-04, BR-18, BR-21 · US-08.</li>
+            <li>Không còn DDL lịch sử — chuyển sang audit log Mongo (30/11).</li>
+            <li>Deploy: Solr schema → MySQL DDL + seed → các TDU khác.</li>
+            <li>Lý do: API ghi field chưa khớp pattern Solr sẽ lỗi.</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">02 · product-management</span>
+          <h4><code>social-listening-api</code> · <code>eca-tool</code> · <code>ynm-ecomheat</code></h4>
+          <ul>
+            <li>Cover: BR-01 → BR-20 · US-01 → US-05, US-07.</li>
+            <li>Cột, bộ lọc, ghi 1 PI, <code>Set</code> / <code>Clear</code>, job nền, ô <code>Progress</code>, popup chi tiết.</li>
+            <li>Lịch sử: audit log Mongo — sửa <code>AuditLogEventWorker</code>, thêm <code>AuditLogWriter</code>.</li>
+            <li>Release: API đọc → API ghi → worker → bật nhánh ≥ 1.000 PI.</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">03 · report-sync</span>
+          <h4><code>social-listening-api</code> · <code>eca-tool</code> · <code>ynm-eca</code> · <code>ynm-ecomheat</code></h4>
+          <ul>
+            <li>Cover: BR-22 → BR-27 · US-06, US-09 (phần BR-27).</li>
+            <li>Sync Mode mới, cột + lọc <code>Sync Mode</code>, cổng lock 02-F01.</li>
+            <li>Consumer <code>ynm-eca</code> không sửa nếu cùng tên Solr field.</li>
+            <li>Mới 30/11: Analysis Report approve gửi thêm dynamic field (<code>ynm-ecomheat</code>, chốt C4).</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">04 · wsms-snapshot</span>
+          <h4><code>ynm-eca</code> (team Data Pipeline)</h4>
+          <ul>
+            <li>Cover: BR-28 · US-09-AC-04, AC-05. App code trong repo Data Pipeline.</li>
+            <li>BR-29 (Sync industry): phụ thuộc ngoài, Data Team verify — <strong>ngoài</strong> Ready for Dev.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout warn"><strong>Ma trận FRD ↔ TDU</strong>Cột <em>Ready for Dev</em> trong <code>technical-specs/README.md</code> đang là <code>No</code> cho cả 4 TDU — cần Lead approve sau khi review.</div>
+    </section>
+
+    <!-- 4 -->
+    <section id="data">
+      <span class="eyebrow">04 · Data model</span>
+      <h2>Lưu ở đâu, lưu thế nào</h2>
+      <p>Dynamic field chạm 4 nơi lưu. Chỉ <strong>1 bảng MySQL là mới</strong>; Solr thêm khai báo pattern; Mongo và <code>trackers</code> dùng lại, không thêm field — chỉ thêm giá trị mới, sửa entity và index.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Store</th><th>Lưu gì</th><th>Loại thay đổi</th><th>Repo / setup</th></tr></thead>
+        <tbody>
+          <tr><td>MySQL <code>eca_reports</code></td><td><strong>Dynamic Field Definition</strong> — danh sách field (tên, kiểu, thứ tự, tên Solr field)</td><td><span class="badge b-hot">Bảng mới</span></td><td><code>sl-api-migrates</code> · 1 DDL + 1 DML seed (Knex)</td></tr>
+          <tr><td>Solr <code>product_items</code> · PIW / PIM (+ <code>th_</code>)</td><td><strong>Value</strong> của từng field trên từng doc</td><td><span class="badge b-tbd">Thêm pattern + field type</span></td><td><code>solr-schemas</code> · sửa <code>managed-schema.xml</code> 4 configset, reload, không re-index</td></tr>
+          <tr><td>Mongo <code>ecomheat_&lt;env&gt;</code></td><td><strong>Lịch sử thao tác</strong> (BR-19)</td><td><span class="badge b-tbd">Sửa entity + index</span></td><td><code>ynm-ecomheat</code> · sửa entity <code>libs/core</code>, không migrate dữ liệu</td></tr>
+          <tr><td>MySQL <code>monitoring_app_new.trackers</code></td><td><strong>Trạng thái + đếm</strong> job nền</td><td><span class="badge b-off">Dùng lại, không DDL</span></td><td>Giá trị <code>tracker_type</code> mới + key mới trong <code>metadata</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Tên bảng / cột / field type dưới đây là <strong>đề xuất</strong> trong tech spec — tên vật lý chốt khi code, rồi đồng bộ FRD S9 và <code>_context/data-models/</code>.</p>
+
+      <h3>4.1 MySQL — Dynamic Field Definition <span class="badge b-hot">mới</span></h3>
+      <p>Một nguồn duy nhất cho danh sách field ở mọi chỗ (Column picker, bộ lọc, popup, danh sách <code>fields</code> khi sync). Mở field mới = thêm 1 dòng, không release (BR-04).</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cột</th><th>Kiểu</th><th>Ý nghĩa</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td class="num">INT UNSIGNED, auto increment</td><td>Khóa, đồng thời là <strong>thứ tự tạo</strong> — cột hiện theo thứ tự này (BR-03)</td></tr>
+          <tr><td><code>name</code></td><td class="num">VARCHAR(100) NOT NULL</td><td>Tên hiển thị, vd <code>Pack Size</code> — chỉ tiếng Anh (ASCII)</td></tr>
+          <tr><td><code>code</code></td><td class="num">VARCHAR(100) NOT NULL UNIQUE</td><td><strong>Cột mới.</strong> Mã field từ <code>name</code>: chữ thường, ký tự khác <code>a-z0-9</code> → <code>_</code> (<code>Pack Size</code> → <code>pack_size</code>). Tra field đã tồn tại theo index này — trùng (kể cả field đã xóa) thì <strong>chặn tạo</strong></td></tr>
+          <tr><td><code>data_type</code></td><td class="num">ENUM(NUMBER, TEXT)</td><td>Quyết định luật nhận value và pattern Solr</td></tr>
+          <tr><td><code>solr_field</code></td><td class="num">VARCHAR(150) NOT NULL UNIQUE</td><td>Tên field trên Solr, dựng từ kiểu + <code>code</code>: <code>dynamic_field_number_&lt;code&gt;</code> (Number) / <code>dynamic_field_text_&lt;code&gt;</code> (Text). <strong>Không đổi</strong> sau khi tạo</td></tr>
+          <tr><td><code>created_by</code> · <code>created_at</code> · <code>updated_at</code></td><td class="num">—</td><td>Audit</td></tr>
+          <tr><td><code>deleted_at</code> · <code>deleted_by</code></td><td class="num">nullable</td><td>Xóa mềm (BR-21) — giữ dòng để lịch sử và snapshot cũ vẫn tra được tên</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">Không có cột min / max hay độ dài riêng: khoảng 0 – 1.000.000 và trần 255 ký tự dùng chung cho mọi field cùng kiểu.</p>
+      <div class="grid-2">
+        <div class="card"><span class="tag">Seed go-live</span>
+          <div class="table-wrap" style="margin:4px 0 8px"><table>
+            <thead><tr><th>id*</th><th>name</th><th>data_type</th><th>code</th><th>solr_field</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td>Pack Size</td><td>NUMBER</td><td><code>pack_size</code></td><td><code>dynamic_field_number_pack_size</code></td></tr>
+              <tr><td class="num">2</td><td>Base Size</td><td>NUMBER</td><td><code>base_size</code></td><td><code>dynamic_field_number_base_size</code></td></tr>
+              <tr><td class="num">3</td><td>Bundle</td><td>NUMBER</td><td><code>bundle</code></td><td><code>dynamic_field_number_bundle</code></td></tr>
+              <tr><td class="num">4</td><td>Pack Type</td><td>TEXT</td><td><code>pack_type</code></td><td><code>dynamic_field_text_pack_type</code></td></tr>
+            </tbody>
+          </table></div>
+          <p class="small muted" style="margin:0">* Ví dụ khi bảng mới tạo; <code>id</code> thật do DB cấp. <code>code</code> và <code>solr_field</code> ghi cùng lượt insert — giống nhau ở mọi env. Seed idempotent (kiểm tồn tại trước insert).</p>
+        </div>
+        <div class="card"><span class="tag">Setup &amp; vận hành</span>
+          <ol class="small" style="padding-left:18px">
+            <li><strong>Deploy:</strong> <code>migrations/ynm_eca_reports/</code> — 1 file DDL tạo bảng, 1 file DML seed 4 field. Chạy <strong>sau</strong> Solr schema, <strong>trước</strong> API.</li>
+            <li><strong>Mở field mới:</strong> đội vận hành gọi API nội bộ <code>POST eca/dynamic-field-definitions</code> <code>{ name, data_type }</code>. Trùng <code>code</code> (kể cả field đã xóa) → <code>409</code>. Field hiện ở lần nạp kế tiếp.</li>
+            <li><strong>Xóa field:</strong> đếm PI còn value trên Solr (<code>&lt;solr_field&gt;:*</code>) → còn ≥ 1 PI thì dừng → 0 PI thì set <code>deleted_at</code>. Làm trong API nội bộ <code>DELETE eca/dynamic-field-definitions/:id</code>: còn value → <code>409</code> kèm số PI; xóa xong chờ 2 giây đếm lại, có value chen giữa thì hoàn tác.</li>
+            <li><strong>Kiểm:</strong> <code>SHOW CREATE TABLE</code>; <code>ORDER BY id</code> ra đúng 4 field.</li>
+          </ol>
+          <p class="small muted" style="margin:0">Còn mở: <code>name</code> unique khi chưa xóa (MySQL không có partial unique index).</p>
+        </div>
+      </div>
+
+      <h3>4.2 Solr — value trên PI và PIW / PIM</h3>
+      <p>Mỗi dynamic field là <strong>một Solr field riêng</strong>. Không khai báo từng field; khai báo <strong>một lần 2 pattern</strong> — Solr tự nhận mọi tên khớp pattern. Nhờ vậy mở field mới không phải sửa schema.</p>
+<pre><code>&lt;!-- Number: dynamic_field_number_pack_size, dynamic_field_number_base_size, ... --&gt;
+&lt;dynamicField name="dynamic_field_number_*" type="double"          indexed="true" stored="true" docValues="true" multiValued="false"/&gt;
+&lt;!-- Text: dynamic_field_text_pack_type, ... --&gt;
+&lt;dynamicField name="dynamic_field_text_*" type="string_lc_exact" indexed="true" stored="true" multiValued="false"/&gt;
+
+&lt;!-- Field type mới cho Text: cả chuỗi là 1 token, lowercase, KHÔNG bỏ dấu --&gt;
+&lt;fieldType name="string_lc_exact" class="solr.TextField" sortMissingLast="true"&gt;
+  &lt;analyzer&gt;
+    &lt;tokenizer class="solr.KeywordTokenizerFactory"/&gt;
+    &lt;filter class="solr.LowerCaseFilterFactory"/&gt;
+  &lt;/analyzer&gt;
+&lt;/fieldType&gt;</code></pre>
+      <div class="table-wrap" style="margin-top:12px"><table>
+        <thead><tr><th>Thuộc tính</th><th>Vì sao</th></tr></thead>
+        <tbody>
+          <tr><td><code>multiValued="false"</code></td><td>Mỗi PI tối đa 1 value / field — chặn ở tầng dữ liệu (BR-18)</td></tr>
+          <tr><td><code>double</code> cho Number</td><td>Lọc theo khoảng số; 15 chữ số có nghĩa đúng FRD</td></tr>
+          <tr><td><code>string_lc_exact</code> cho Text</td><td>Lọc "chứa chuỗi" không phân biệt hoa thường nhưng <strong>phân biệt dấu</strong> (BR-06). <code>string</code> phân biệt hoa thường; <code>text_vi</code> bỏ dấu (<code>hop</code> khớp <code>hộp</code>) — cả hai sai BR-06</td></tr>
+          <tr><td><code>stored="true"</code></td><td>Index lưu bản lowercase để tìm; hiển thị và so value (BR-10, phân biệt hoa thường) đọc bản gốc trong <code>stored</code></td></tr>
+          <tr><td><code>docValues</code> chỉ cho Number</td><td><code>TextField</code> không hỗ trợ docValues</td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="sub">Ví dụ doc PI trước và sau khi gắn value</h4>
+<pre><code>// trước — PI chưa có dynamic field nào (doc cũ, không re-index)
+{ "id": "pi_123", "title": "Sữa bột ABC 900g", "labels": [...] }
+
+// sau khi gắn Pack Size = 900, Pack Type = "Hộp giấy"
+{ "id": "pi_123", "title": "Sữa bột ABC 900g", "labels": [...],
+  "dynamic_field_number_pack_size": 900.0,
+  "dynamic_field_text_pack_type": "Hộp giấy" }
+
+// gỡ Pack Size → atomic update { "dynamic_field_number_pack_size": { "set": null } } → field biến mất khỏi doc</code></pre>
+      <h4 class="sub">Query lọc tương ứng (API dựng <code>fq</code>)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Điều kiện trên UI</th><th>fq gửi Solr</th></tr></thead>
+        <tbody>
+          <tr><td>Pack Size từ 1 đến 20</td><td><code>dynamic_field_number_pack_size:[1 TO 20]</code> (thiếu một đầu thì <code>*</code>; PI trống tự bị loại)</td></tr>
+          <tr><td>Pack Type chứa "Hộp"</td><td><code>dynamic_field_text_pack_type:*hộp*</code> (trim, lowercase, escape ký tự đặc biệt)</td></tr>
+          <tr><td>Base Size — <code>Only items without a value</code></td><td><code>-dynamic_field_number_base_size:[* TO *]</code></td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="sub">Quy tắc đặt tên Solr field</h4>
+      <ul class="small">
+        <li><strong>Dạng <code>dynamic_field_&lt;kiểu&gt;_&lt;code&gt;</code></strong> — <code>&lt;kiểu&gt;</code> = <code>number</code> / <code>text</code>; <code>&lt;code&gt;</code> = cột <code>code</code>, từ tên field tiếng Anh: chữ thường, ký tự khác <code>a-z0-9</code> → <code>_</code> (<code>Pack Size</code> → <code>dynamic_field_number_pack_size</code>).</li>
+        <li><strong>Chốt lúc tạo, không đổi</strong> — nếu sau này đổi tên hiển thị, field Solr giữ nguyên, không mất dữ liệu. </li>
+        <li><strong>Chặn tạo field trùng <code>code</code></strong> — đã có <code>dynamic_field_number_pack_size</code> thì tạo <code>Pack Size</code> / <code>pack size</code> (Number hay Text) đều bị chặn. Tính cả field đã xóa (snapshot PIW / PIM cũ còn value).</li>
+        <li><strong>Không chứa <code>-</code></strong> — consumer report sync tách mỗi phần tử theo <code>-</code> thành cặp <code>from-to</code>.</li>
+        <li><strong>Cùng tên trên PI và PIW / PIM</strong> — consumer copy <code>doc[name] = PI[name]</code>, không cần map.</li>
+      </ul>
+      <div class="callout"><strong>Setup</strong>Áp 2 pattern + field type cho 4 configset: <code>product_items</code>, <code>th_product_items</code>, <code>product_item_time_range</code>, <code>th_product_item_time_range</code> (áp schema cho cả VN và TH; đợt 1 chỉ release VN). Upload configset lên ZooKeeper rồi reload collection — quy trình <span class="badge b-tbd">TBD</span>. Thay đổi cộng thêm: <strong>không re-index</strong>, doc cũ không có field = trống. Kiểm bằng Schema API <code>GET /schema/dynamicfields</code>. Deploy <strong>đầu tiên</strong>, trước MySQL seed và API.</div>
+      <p class="small muted">Còn mở: <code>product_item_weekly</code> / <code>_monthly</code> có đúng dùng configset <code>product_item_time_range</code> không; configset <code>*_global</code> có cần không; wildcard hay n-gram cho "chứa chuỗi" (sau benchmark).</p>
+
+      <h3 id="no-wildcard">4.3 "Không wildcard" nghĩa là gì</h3>
+      <p>Trong spec có 3 chỗ dùng dấu <code>*</code>, ý nghĩa khác nhau. "Không wildcard" chỉ áp cho chỗ thứ 3.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Chỗ</th><th>Ví dụ</th><th>Dùng?</th></tr></thead>
+        <tbody>
+          <tr><td>Pattern khai báo schema Solr</td><td><code>&lt;dynamicField name="dynamic_field_number_*"&gt;</code></td><td><span class="badge b-ok">Có</span> — để mở field không sửa schema</td></tr>
+          <tr><td>Query lọc "chứa chuỗi"</td><td><code>dynamic_field_text_pack_type:*hộp*</code></td><td><span class="badge b-ok">Có</span> — khớp chuỗi con</td></tr>
+          <tr><td><strong>Danh sách <code>fields</code> gửi đi khi sync</strong> PI → PIW / PIM</td><td><code>fields: ["dynamic_field_*"]</code></td><td><span class="badge b-hot">Không</span> — phải liệt kê tên cụ thể <code>["dynamic_field_number_pack_size","dynamic_field_number_base_size","dynamic_field_number_bundle","dynamic_field_text_pack_type"]</code></td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>Vì sao:</strong> consumer sync chỉ copy các tên có trong danh sách, theo công thức <code>doc[name] = PI[name] ?? null</code>. Solr <strong>không trả</strong> field trống. Nếu dùng wildcard, field đã gỡ trên PI không xuất hiện trong kết quả → consumer không biết field đó tồn tại → không ghi <code>null</code> → PIW / PIM <strong>giữ value cũ</strong>, sai BR-23 ("field trống ghi trống").</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>PI sau khi gỡ Pack Size</th><th>Gửi <code>fields</code></th><th>Record PIW nhận</th><th>Kết quả</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2"><code>{ "id": "pi_123", "dynamic_field_text_pack_type": "Hộp giấy" }</code><br><span class="small muted">(không còn <code>dynamic_field_number_pack_size</code>)</span></td><td><code>["dynamic_field_*"]</code> (wildcard)</td><td>chỉ <code>dynamic_field_text_pack_type</code></td><td><span class="badge b-hot">Sai</span> — <code>dynamic_field_number_pack_size</code> cũ = 900 vẫn nằm trên PIW</td></tr>
+          <tr><td><code>["dynamic_field_number_pack_size", …, "dynamic_field_text_pack_type"]</code> (tên cụ thể)</td><td><code>dynamic_field_number_pack_size = null</code>, <code>dynamic_field_text_pack_type</code></td><td><span class="badge b-ok">Đúng</span> — value cũ bị xóa</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Danh sách tên đọc từ bảng Dynamic Field Definition <strong>một lần mỗi request</strong> (<code>getDynamicFieldSolrNames</code>), chốt lúc gửi; field mở sau đó không thuộc request này.</p>
+
+      <h3>4.4 Mongo — audit log của PI <span class="badge b-hot">không thêm field</span></h3>
+      <p>Dùng chung 2 collection <code>audit_log_headers</code> + <code>audit_log_values</code> mà luồng sửa PI (<code>many-update</code>) đang ghi. Không collection mới, <strong>không thêm field</strong>, không migrate dữ liệu cũ. Chỉ có: 2 giá trị mới của <code>action</code>, bỏ <code>required</code> ở 2 cột value, sửa <code>isChanged</code>, thêm index. <strong>Không chống trùng</strong> — giữ hành vi audit log hiện có (chốt 30/11/2026; chống trùng nếu cần làm ở feature khác).</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Collection</th><th>Field</th><th>Trạng thái</th><th>Giá trị cho dynamic field</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="5"><code>audit_log_headers</code><br><span class="small muted">1 doc / PI / lần đổi</span></td><td><code>record_pk</code></td><td><span class="badge b-off">có sẵn</span></td><td>ID PI</td></tr>
+          <tr><td><code>table</code></td><td><span class="badge b-off">có sẵn</span></td><td><code>'product_item'</code></td></tr>
+          <tr><td><code>user</code></td><td><span class="badge b-off">có sẵn · required</span></td><td>Người thao tác. Job nền lấy <code>trackers.created_by</code>; 07-F02 dùng tài khoản hệ thống</td></tr>
+          <tr><td><code>action</code></td><td><span class="badge b-tbd">giá trị mới</span></td><td><code>set_field</code> / <code>clear_field</code> (hiện chỉ có <code>update</code>)</td></tr>
+          <tr><td><code>created_at</code></td><td><span class="badge b-off">có sẵn</span></td><td>Thời điểm (entity có <code>timestamps</code>)</td></tr>
+          <tr><td rowspan="4"><code>audit_log_values</code><br><span class="small muted">1 doc / field đổi</span></td><td><code>audit_log_id</code></td><td><span class="badge b-off">có sẵn</span></td><td>Trỏ về header</td></tr>
+          <tr><td><code>field_name</code></td><td><span class="badge b-off">có sẵn</span></td><td><code>solr_field</code>, vd <code>dynamic_field_number_pack_size</code>. Tên hiển thị map qua bảng định nghĩa (gồm field đã xóa)</td></tr>
+          <tr><td><code>previous_value</code></td><td><span class="badge b-tbd">sửa: bỏ required</span></td><td>Value trước; <code>null</code> khi gắn lần đầu</td></tr>
+          <tr><td><code>new_value</code></td><td><span class="badge b-tbd">sửa: bỏ required</span></td><td>Value sau; <code>null</code> khi gỡ</td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="sub">Ví dụ: job nền gắn Pack Size = 1.5 cho <code>pi_123</code> (trước đó trống)</h4>
+<pre><code>// audit_log_headers
+{ "_id": "h1", "record_pk": "pi_123", "table": "product_item", "user": 123,
+  "action": "set_field",
+  "created_at": "2026-12-02T09:15:04.210Z" }
+
+// audit_log_values
+{ "audit_log_id": "h1", "field_name": "dynamic_field_number_pack_size",
+  "previous_value": null, "new_value": 1.5 }</code></pre>
+      <p class="small muted">Ví dụ minh họa — <code>_id</code>, <code>user</code>, thời điểm là giá trị giả.</p>
+      <div class="grid-2">
+        <div class="card"><span class="tag">Index thêm</span>
+          <ul class="small">
+            <li><code>audit_log_headers</code> <code>{ record_pk: 1, table: 1, created_at: -1 }</code> — popup chi tiết đọc 200 dòng mới nhất, P95 ≤ 2s.</li>
+            <li><code>audit_log_values</code> <code>{ audit_log_id: 1 }</code> — lấy value theo header.</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">Setup &amp; code</span>
+          <ul class="small">
+            <li>Sửa entity <code>libs/core/src/entities/mongo/audit-log-header.ts</code>, <code>audit-log-value.ts</code>; publish package <code>@ynm/*</code> qua Lerna / CI mới có hiệu lực.</li>
+            <li><code>isChanged</code> xét <code>null</code> trước khi so số (<code>+null</code> = <code>0</code> làm mất dòng gỡ value <code>0</code>).</li>
+            <li>Ghi như hiện tại: insert header → insertMany value → không field nào đổi thì xóa header. Không chống trùng.</li>
+            <li>Index production hiện có, nơi khai index, build nền giờ thấp điểm <span class="badge b-tbd">TBD</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>4.5 MySQL <code>trackers</code> — job nền <span class="badge b-off">không DDL</span></h3>
+      <p>Theo mẫu Sync Request: tập PI đã chốt nằm trong message queue (mỗi message 1 chunk 200 ID), <code>trackers</code> chỉ giữ trạng thái + đếm. Không thêm cột, không thêm giá trị enum <code>status</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cột</th><th>Dùng cho dynamic field</th></tr></thead>
+        <tbody>
+          <tr><td><code>tracker_type</code></td><td>Giá trị mới, đề xuất <code>dynamic_field_set</code> / <code>dynamic_field_clear</code> — phải trùng chuỗi ở SL-API, worker, FE <span class="badge b-tbd">TBD tên</span></td></tr>
+          <tr><td><code>status</code></td><td><code>PROCESSING</code> → <code>DONE</code> / <code>FAILED</code> (giá trị có sẵn, như mapping field — không dùng <code>QUEUED</code>)</td></tr>
+          <tr><td><code>created_by</code></td><td>User chốt job — <strong>bắt buộc</strong>, worker dùng làm <code>user</code> của header lịch sử</td></tr>
+          <tr><td><code>loaded_count</code> · <code>processed_count</code> · <code>failed_count</code></td><td>Tổng PI · PI đã xử lý (OK) · PI lỗi — worker cộng dồn theo chunk</td></tr>
+          <tr><td><code>metadata</code> (JSON)</td><td>Thông tin lượt + đếm phụ, vài trăm byte, <strong>không</strong> chứa danh sách ID</td></tr>
+        </tbody>
+      </table></div>
+<pre><code>// trackers.metadata — ví dụ lượt Set Pack Size = 900 cho 50.000 PI
+{ "action": "set", "field_id": 1, "value": 900,
+  "chunk_total": 250, "chunk_done": 37, "skipped_count": 12 }</code></pre>
+    </section>
+
+    <!-- 5 -->
+    <section id="write">
+      <span class="eyebrow">05 · Thiết kế cốt lõi</span>
+      <h2>Ghi value trước, ghi lịch sử sau</h2>
+      <p>Một thứ tự dùng chung cho cả 3 đường ghi (1 PI, &lt; 1.000 PI, chunk job nền). Lịch sử chỉ ghi cho PI <strong>đã ghi Solr thành công</strong> và có value thật sự đổi (BR-10, BR-19).</p>
+      <ol class="steps">
+        <li>Đọc value hiện tại trên Solr của tập PI → value cũ.</li>
+        <li>Diff với value đích theo <em>So value</em>. Không đổi → không ghi, không lịch sử.</li>
+        <li>Atomic update <code>set</code> lên Solr, <code>commitWithin=1000</code>, mỗi doc kèm <code>_version_: 1</code>.</li>
+        <li>Ghi audit log Mongo cho PI đã ghi thành công — luôn <strong>sau</strong> bước 3:
+          <ul class="small">
+            <li><strong>Đường API</strong> (1 PI, &lt; 1.000 PI): publish 1 message / PI × field vào <code>ecomheat.audit_log_event</code> như <code>many-update</code>; <code>AuditLogEventWorker</code> ghi bất đồng bộ.</li>
+            <li><strong>Job nền</strong>: <code>DynamicFieldBulkWorker</code> gọi thẳng <code>AuditLogWriter</code> trong cùng pod, không qua queue (bước 6, trước bước 7 cộng đếm <code>trackers</code>).</li>
+          </ul>
+        </li>
+      </ol>
+      <figure class="diagram seq">
+        <div class="diagram-container">
+<svg viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="seq-title seq-desc">
+  <title id="seq-title">Write value, then write audit log</title>
+  <desc id="seq-desc">Đường ghi value dynamic field: đọc Solr, diff, atomic update kèm _version_ 1; thành công thì ghi lịch sử vào audit log Mongo qua event (đường API) hoặc ghi thẳng (job nền); 409 thì SKIP, không ghi lịch sử.</desc>
+
+  <defs>
+    <marker id="seq-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="seq-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+    <marker id="seq-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+    <marker id="seq-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f5d75" stroke-width="1.2"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <rect x="96" y="304" width="824" height="276" rx="4" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+  <rect x="96" y="304" width="40" height="16" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+  <text x="116" y="316" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">ALT</text>
+  <text x="156" y="332" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[200 OK]</text>
+  <line x1="104" y1="476" x2="912" y2="476" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="156" y="492" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[409 · PI deleted after read]</text>
+  <line x1="140" y1="96" x2="140" y2="600" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="400" y1="96" x2="400" y2="600" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="640" y1="96" x2="640" y2="600" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="880" y1="96" x2="880" y2="600" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+  <rect x="136" y="128" width="8" height="448" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+  <rect x="636" y="392" width="8" height="40" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+  <line x1="148" y1="152" x2="400" y2="152" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#seq-arrow-link)"/>
+
+  <rect x="236" y="132" width="76" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="274" y="141" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REALTIME GET</text>
+  <line x1="400" y1="188" x2="148" y2="188" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#seq-arrow)"/>
+
+  <rect x="232" y="168" width="84" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="274" y="177" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CURRENT VALUE</text>
+  <path d="M 148,212 H 180 Q 188,212 188,220 V 228 Q 188,236 180,236 H 150" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#seq-arrow)"/>
+
+  <rect x="196" y="218" width="84" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="238" y="227" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DIFF SO VALUE</text>
+  <line x1="148" y1="284" x2="400" y2="284" stroke="#bf4520" stroke-width="1.2" marker-end="url(#seq-arrow-accent)"/>
+
+  <rect x="232" y="264" width="84" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="274" y="273" fill="#bf4520" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ATOMIC SET V1</text>
+  <line x1="400" y1="364" x2="148" y2="364" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#seq-arrow)"/>
+
+  <rect x="262" y="344" width="24" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="274" y="353" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OK</text>
+  <line x1="148" y1="396" x2="636" y2="396" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#seq-arrow-open)"/>
+
+  <rect x="482" y="376" width="76" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="520" y="385" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">API: PUBLISH</text>
+  <line x1="644" y1="428" x2="880" y2="428" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#seq-arrow)"/>
+
+  <rect x="726" y="408" width="68" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="760" y="417" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">INSERT LOG</text>
+  <line x1="148" y1="460" x2="880" y2="460" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#seq-arrow)"/>
+
+  <rect x="482" y="440" width="76" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="520" y="449" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BULK: DIRECT</text>
+  <line x1="400" y1="532" x2="148" y2="532" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#seq-arrow)"/>
+
+  <rect x="260" y="512" width="28" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="274" y="521" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">409</text>
+  <path d="M 148,544 H 180 Q 188,544 188,552 V 560 Q 188,568 180,568 H 150" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#seq-arrow)"/>
+
+  <rect x="196" y="550" width="84" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="238" y="559" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SKIP · NO LOG</text>
+
+  <rect x="60" y="32" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="60" y="32" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="68" y="38" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="86" y="47" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WRITER</text>
+  <text x="140" y="70" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">SL-API / worker</text>
+  <text x="140" y="84" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 PI · &lt;1000 · chunk</text>
+
+  <rect x="320" y="32" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="320" y="32" width="160" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+  <rect x="328" y="38" width="28" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+  <text x="342" y="47" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SOLR</text>
+  <text x="400" y="70" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">product_items</text>
+  <text x="400" y="84" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">commitWithin=1000</text>
+
+  <rect x="560" y="32" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="560" y="32" width="160" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="568" y="38" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+  <text x="586" y="47" fill="#2d3142" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WORKER</text>
+  <text x="640" y="70" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AuditLogEvent</text>
+  <text x="640" y="84" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ynm-ecomheat queue</text>
+
+  <rect x="800" y="32" width="160" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="800" y="32" width="160" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+  <rect x="808" y="38" width="32" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+  <text x="824" y="47" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MONGO</text>
+  <text x="880" y="70" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">audit_log_*</text>
+  <text x="880" y="84" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">headers · values</text>
+</svg>
+        </div>
+        <figcaption>Writer = SL-API (ghi ngay) hoặc worker <code>ynm-ecomheat</code> (chunk). Đường API đi qua event; job nền ghi thẳng. Không chống trùng — giữ hành vi audit log hiện có.</figcaption>
+      </figure>
+      <h3>Message lịch sử</h3>
+<pre><code>{ "new": { "id": "&lt;pi&gt;", "&lt;solr_field&gt;": "&lt;value mới&gt; | null" },
+  "raw": { "id": "&lt;pi&gt;", "&lt;solr_field&gt;": "&lt;value cũ&gt; | null" },
+  "table": "product_item", "user": 123,
+  "action": "set_field | clear_field" }</code></pre>
+      <p class="small muted" style="margin-top:8px"><code>new</code> chỉ có <code>id</code> + đúng 1 dynamic field, không kèm <code>updated_by</code> / <code>updated_at</code>. Cùng shape với event của <code>many-update</code>, chỉ khác giá trị <code>action</code>.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Vì sao <code>_version_: 1</code></h4>
+          <p class="small"><code>product_items</code> có <code>skipUpdateIfMissing=false</code>: atomic update lên id không tồn tại sẽ <strong>tạo doc rác</strong>. Kèm <code>_version_: 1</code> → PI bị xóa giữa lúc đọc và ghi trả <code>409</code>.</p>
+          <ul class="small">
+            <li>1 PI: không phát message, trả <code>400 DYNAMIC_FIELD_PI_UNAVAILABLE</code>.</li>
+            <li>Bulk / chunk: đọc lại bằng realtime get, PI mất → SKIP, không lịch sử; gửi lại phần còn lại tối đa 3 vòng.</li>
+            <li>Chỉ áp cho atomic update dynamic field — không áp cho luồng tạo PI hay <code>Set Label</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Quy tắc <em>So value</em> (diff BR-10)</h4>
+          <ul class="small">
+            <li>NULL-safe: <code>null</code> = <code>null</code>; gỡ = <code>null</code>; Solr không có field = <code>null</code>.</li>
+            <li>Text: so chính xác từng ký tự, phân biệt hoa thường và dấu.</li>
+            <li>Number: so theo giá trị số (Solr <code>double</code>); hiển thị qua helper chung.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout warn"><strong>Rủi ro BA đã chấp nhận khi dùng chung audit log (30/11/2026)</strong>
+        <ul class="small" style="margin:6px 0 0">
+          <li><strong>Thiếu dòng lịch sử</strong> khi lỗi giữa bước ghi Solr và bước ghi lịch sử: publish lỗi (API log <code>error</code> kèm payload, vẫn trả thành công) hoặc pod chết đúng giữa 2 bước. Job nền: Mongo lỗi thì thử lại, không mất. Cùng mức rủi ro với audit log của <code>many-update</code> hôm nay.</li>
+          <li><strong>Trùng dòng lịch sử</strong> — không chống trùng: <code>AuditLogEventWorker</code> ghi xong nhưng chết trước khi ack → event giao lại → thêm 1 dòng giống hệt; job nền thử lại sau lỗi Mongo giữa bước ghi lịch sử → dòng đã ghi bị ghi lại. Chunk giao lại <strong>không</strong> gây trùng (diff đọc lại Solr, PI đã đúng value).</li>
+          <li><strong>Trễ lịch sử</strong> ở đường API: ghi 1 PI kiểm ≤ 10 giây; lượt &lt; 1.000 PI đẩy tới 999 message — độ trễ tới dòng cuối [TBD - cần Dev xác nhận] — benchmark TBD. Job nền có lịch sử cùng lúc với value.</li>
+        </ul>
+      </div>
+      <p class="small muted">Thiết kế cũ 27/11/2026 — bảng MySQL ghi 2 pha <code>pending</code> → <code>committed</code>, sweeper 5 phút, cột <code>prev_value</code> — đã bỏ.</p>
+    </section>
+
+    <!-- 6 -->
+    <section id="bulk">
+      <span class="eyebrow">06 · Hàng loạt</span>
+      <h2>Ghi ngay &lt; 1.000 PI · job nền ≥ 1.000 PI</h2>
+      <p>FE luôn gọi <strong>một</strong> endpoint <code>POST dynamic-field-bulk</code>. Server chốt tập PI rồi tự chọn nhánh theo số PI (BR-16, đúng 1.000 tính vào job nền). Trần một lượt 50.000 PI (BR-11).</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>&lt; 1.000 PI — ghi ngay</th><th>≥ 1.000 PI — job nền</th></tr></thead>
+        <tbody>
+          <tr><td>Chạy ở đâu</td><td>Trong request SL-API</td><td>Worker <code>DynamicFieldBulkWorker</code> (<code>ynm-ecomheat</code>), mỗi message 1 chunk 200 PI</td></tr>
+          <tr><td>Ghi Solr</td><td>1 update request cho mọi PI đổi value</td><td>1 update request / chunk, chỉ PI đổi value</td></tr>
+          <tr><td>Lịch sử</td><td>Publish event → <code>AuditLogEventWorker</code> ghi (trễ — [TBD - cần Dev xác nhận] qua benchmark)</td><td>Worker ghi thẳng qua <code>AuditLogWriter</code> (cùng lúc với value)</td></tr>
+          <tr><td>Response</td><td><code>{ mode: 'sync', ok, skipped, total }</code></td><td><code>{ mode: 'async', tracker_id }</code></td></tr>
+          <tr><td>FE báo kết quả</td><td>Toast ngay: <code>bulk.updated</code> / <code>bulk.updatedSkipped</code> / <code>bulk.updateFailed</code></td><td><code>job.started</code> → ô <code>Progress</code> → toast <code>job.done*</code> / <code>job.failed*</code></td></tr>
+          <tr><td>NFR</td><td>Xác nhận → toast P95 ≤ 5s ở 999 PI</td><td>50.000 PI: P50 ≤ 5 phút · P95 ≤ 15 phút (không tính thời gian chờ hàng đợi)</td></tr>
+          <tr><td>Khi lỗi</td><td>Trả lỗi; có thể một phần PI đã đổi (không all-or-nothing — B1)</td><td>Thử lại không giới hạn; không treo, không trần thời gian (B2, B3)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>6.1 Chốt tập PI (chung cho 2 nhánh)</h3>
+      <ol class="steps">
+        <li>Hook quyền <code>update-any</code> → Joi (shape) → <code>checkHealthQueueRabbit</code> (queue phải sẵn sàng, nếu không trả <code>503</code>).</li>
+        <li>Chốt tập ID <strong>ngay lúc request</strong> (BR-12): tick ID → dùng nguyên danh sách; theo bộ lọc → <code>restricted-product-item-filters</code> rồi đọc ID bằng <code>cursorMark</code>.</li>
+        <li>&gt; 50.000 ID → <code>400 DYNAMIC_FIELD_SCOPE_LIMIT</code>. &lt; 1.000 → 6.2; ≥ 1.000 → 6.3.</li>
+      </ol>
+      <p class="small muted">Không dùng lại mẫu <code>Set Label</code> theo bộ lọc: mẫu đó lưu <strong>câu query</strong> vào <code>trackers.filters</code> nên tập PI đổi theo dữ liệu — trái BR-12. PI khớp bộ lọc đổi trong lúc popup mở (EC-06) không ảnh hưởng tập đã chốt.</p>
+
+      <h3>6.2 Nhánh ghi ngay (&lt; 1.000 PI)</h3>
+      <ol class="steps">
+        <li>Đọc value hiện tại của tập PI trên Solr. PI bị xóa / archive → <strong>SKIP</strong> (EC-05). PI value không đổi (So value) → tính OK, không ghi (BR-10).</li>
+        <li>1 update request Solr cho PI đổi value: <code>set v</code> hoặc <code>set null</code>, <code>commitWithin=1000</code>, mỗi doc kèm <code>_version_: 1</code>. <code>409</code> → đọc lại bằng realtime get, PI mất tính SKIP, gửi lại phần còn lại (tối đa 3 vòng).</li>
+        <li>Publish message lịch sử cho PI đã ghi — 1 lần <code>sendToQueue</code> với mảng, như <code>many-update</code>.</li>
+        <li>Trả <code>{ mode: 'sync', ok, skipped, total }</code> → FE toast.</li>
+      </ol>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Lỗi</th><th>Value</th><th>Lịch sử</th><th>FE</th></tr></thead>
+        <tbody>
+          <tr><td>Solr lỗi ở bước 2 (không phải 409)</td><td>Có thể một phần PI đã đổi — Solr không có transaction nhiều doc. API đọc lại bằng <code>/get?ids=…</code></td><td>Vẫn publish cho PI đã mang value đích → khớp phần đã ghi thật</td><td><code>bulk.updateFailed</code> — con số <code>0</code> có thể sai (BA chấp nhận, câu 4)</td></tr>
+          <tr><td>Publish lỗi ở bước 3</td><td>Đã đổi</td><td>Thiếu dòng; log <code>error</code> kèm payload để phát lại tay</td><td>Vẫn thành công</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>6.3 Nhánh job nền (≥ 1.000 PI) — SL-API tạo job</h3>
+      <p>Theo mẫu Sync Request của Report Synchronization (<code>send-synchronization.js</code>): API chia sẵn mọi chunk, worker không tự publish chunk kế tiếp.</p>
+      <ol class="steps">
+        <li>INSERT <code>trackers</code>: <code>tracker_type</code> mới, <code>status = PROCESSING</code> (như mapping field), <code>created_by</code> (bắt buộc — dùng làm <code>user</code> của lịch sử), <code>loaded_count</code> = tổng PI, <code>metadata = { action, field_id(s), value, chunk_total }</code>. Không lưu danh sách ID.</li>
+        <li>Chia tập ID thành chunk 200 → mỗi chunk 1 message. 50.000 PI = 250 message.</li>
+        <li>Publish toàn bộ vào queue <code>ecomheat.dynamic_field_bulk</code> (exchange <code>ynm-eca</code>, durable quorum, không TTL). Publish lỗi → <strong>xóa tracker</strong>, trả <code>500</code> — không để tracker mồ côi trên ô <code>Progress</code>.</li>
+        <li>Trả <code>{ mode: 'async', tracker_id }</code> → FE toast <code>job.started</code>, gọi <code>fetchProgressMessageData()</code>.</li>
+      </ol>
+<pre><code>// message trong queue — 1 chunk
+{ "tracker_id": 4821, "chunk_no": 37, "product_item_ids": ["pi_7401", "…200 ID…"] }
+// action, field, value KHÔNG nằm trong message — worker đọc từ trackers.metadata</code></pre>
+      <p class="small muted" style="margin-top:8px">Tập PI đã chốt nằm trong queue, không trong MySQL / Redis. Pod chết giữa chunk → message chưa ack được giao lại → không cần scheduler nhặt job đứng yên.</p>
+
+      <h3>6.4 Worker xử lý 1 chunk</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Bước</th><th>Chi tiết</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Đọc tracker</td><td><code>FAILED</code> → ack, bỏ chunk (PI rơi vào <code>[FAIL]</code>).<br>Không có tracker (chunk mồ côi) → log, ack, không ghi.<br><code>PROCESSING</code> → chạy tiếp.<br><code>DONE</code> (DONE sớm) → <strong>vẫn ghi</strong> bước 2–7, không đổi status — bỏ qua sẽ mất ghi thật (BR-12, BR-13).</td></tr>
+          <tr><td class="num">2</td><td>Field còn tồn tại?</td><td>Không: job chưa <code>DONE</code> → <code>FAILED</code> (EC-10), ack. Job đã <code>DONE</code> sớm → ack, không ghi, <strong>giữ</strong> <code>DONE</code> (không lật trạng thái sau khi đã báo toast).</td></tr>
+          <tr><td class="num">3</td><td>Đọc Solr chunk</td><td>Value hiện tại + <code>is_archive</code>. PI không còn / archive → SKIP.</td></tr>
+          <tr><td class="num">4</td><td>Diff</td><td>So value → PI đổi value. Không đổi → tính OK, không lịch sử. Giữ value cũ trong bộ nhớ cho bước 6.</td></tr>
+          <tr><td class="num">5</td><td>Ghi Solr</td><td>Atomic <code>set</code> <strong>chỉ cho PI đổi value</strong> ở bước 4 (như đường API), <code>commitWithin=1000</code>, kèm <code>_version_: 1</code>. Không ghi PI value không đổi: tránh đè value user vừa sửa giữa bước 3 và 5 mà không có dòng lịch sử (BR-19). <code>409</code> → realtime get, PI mất → SKIP, gửi lại phần còn lại, tối đa 3 vòng; vẫn 409 → lỗi hạ tầng.</td></tr>
+          <tr><td class="num">6</td><td>Ghi lịch sử</td><td><code>AuditLogWriter</code> ghi thẳng Mongo: 1 header (<code>user = trackers.created_by</code>, <code>action = set_field | clear_field</code>) + 1 value cho mỗi PI đã đổi. Không chống trùng.</td></tr>
+          <tr><td class="num">7</td><td>Cộng đếm</td><td>UPDATE cộng <strong>nguyên tử</strong> trên <code>trackers</code> (nhiều chunk cùng job chạy song song): <code>processed_count += OK</code> (PI đổi + không đổi), <code>metadata.skipped_count += SKIP</code>, <code>metadata.chunk_done += 1</code>. Khác store với bước 6, không chung transaction.</td></tr>
+          <tr><td class="num">8</td><td>Kết thúc?</td><td><code>chunk_done ≥ chunk_total</code> → <code>DONE</code>.</td></tr>
+          <tr><td class="num">9</td><td>Ack</td><td>Ack message.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>6.5 Vòng đời trạng thái job</h3>
+      <div class="ship" aria-label="Trạng thái job">
+        <span class="pill">PROCESSING</span><span class="arrow">→</span>
+        <span class="par"><span class="pill">DONE</span><span class="pill">FAILED</span></span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Chuyển</th><th>Khi nào</th><th>Ô <code>Progress</code></th></tr></thead>
+        <tbody>
+          <tr><td>→ <code>PROCESSING</code></td><td>API tạo job (như mapping field)</td><td>Hiện như đang chạy, 0 % khi còn chờ (EC-09)</td></tr>
+          <tr><td><code>PROCESSING</code></td><td>Worker xử lý chunk</td><td>Tiến độ tăng theo <code>processed_count</code></td></tr>
+          <tr><td><code>PROCESSING</code> → <code>DONE</code></td><td><code>chunk_done ≥ chunk_total</code> — có thể <strong>sớm</strong> nếu chunk bị giao lại và đếm 2 lần</td><td>Gỡ khỏi ô, toast <code>job.done*</code></td></tr>
+          <tr><td><code>PROCESSING</code> → <code>FAILED</code></td><td>Chỉ khi field bị xóa giữa chừng (EC-10). Lỗi hạ tầng <strong>không</strong> làm <code>FAILED</code></td><td>Gỡ khỏi ô, toast <code>job.failed*</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Không có trạng thái treo, không <code>job.paused</code>, không <code>Failed</code> do quá 60 phút (lệch EC-01, EC-02 — BA chấp nhận, câu 5). Không có <code>Cancel</code> (US-07-AC-05).</p>
+
+      <h3>6.6 Đếm &amp; toast kết quả</h3>
+      <div class="formula">[TOTAL] = loaded_count · [OK] = processed_count · [SKIP] = metadata.skipped_count<br><b>[FAIL] = [TOTAL] − [OK] − [SKIP]</b> &nbsp;(FE kẹp ≥ 0; không dùng <code>failed_count</code>)</div>
+      <div class="table-wrap" style="margin-top:12px"><table>
+        <thead><tr><th>Trạng thái cuối</th><th><code>[SKIP]</code> = 0</th><th><code>[SKIP]</code> &gt; 0</th></tr></thead>
+        <tbody>
+          <tr><td><code>DONE</code></td><td><code>job.doneSet</code> / <code>job.doneClear</code></td><td><code>job.doneSkipped*</code></td></tr>
+          <tr><td><code>FAILED</code></td><td><code>job.failed</code></td><td><code>job.failedSkipped</code></td></tr>
+        </tbody>
+      </table></div>
+      <ul class="small">
+        <li>FE poll <code>GET /eca/trackers</code> 30 giây / lần — toast trễ tối đa 30 giây (1 chu kỳ poll). Poll <code>PROCESSING</code> như cũ, thêm 2 <code>tracker_type</code> dynamic field.</li>
+        <li>Job biến mất khỏi danh sách poll → <code>GET /eca/trackers/:id</code> đọc trạng thái + đếm cuối → chọn key theo bảng trên. Hiện chưa có toast lỗi cho tracker — phải thêm.</li>
+        <li>Job <code>FAILED</code>: chunk tới sau bị ack, không cộng → PI của chunk đó tự rơi vào <code>[FAIL]</code>.</li>
+        <li>Chunk giao lại → <code>[OK]</code> có thể vượt thật → <code>[FAIL]</code> âm → FE kẹp về 0.</li>
+      </ul>
+
+      <h3>6.7 Chạy song song &amp; hàng đợi (EC-09)</h3>
+      <ul>
+        <li>Trần = số <strong>chunk</strong> xử lý cùng lúc = <code>prefetchCount</code> × số pod worker. Khởi điểm <strong>11</strong> (khớp benchmark 11 job, FRD S4). Cấu hình: <code>workers/src/env.yaml</code> → <code>rabbitmq.channels.DynamicFieldBulk.prefetchCount</code>.</li>
+        <li>Queue FIFO theo chunk; API publish liền mọi chunk của một job → chunk của job mới nằm <strong>sau toàn bộ</strong> chunk job trước.</li>
+        <li>Ví dụ: job A 50.000 PI (250 chunk) bấm trước, job B 2.000 PI (10 chunk) bấm sau → B giữ <code>PROCESSING</code>, hiện 0 %, tới khi worker xử lý gần hết 250 chunk của A. Hợp lệ với NFR vì P50 / P95 không tính thời gian chờ.</li>
+        <li>Vượt trần: không báo lỗi, không trần thời gian chờ. Không chặn theo số job <code>PROCESSING</code>.</li>
+      </ul>
+
+      <h3>6.8 Lỗi &amp; thử lại — hệ quả từng ca</h3>
+      <p class="small">Theo pattern consumer Report Sync (<code>ynm-eca</code> <code>job-consumer.ts</code>). Lỗi hạ tầng → giữ message, chờ <code>failedIdleTimeout</code> (Report Sync: 10 giây — giá trị TBD), chạy lại từ con trỏ trong chunk, không giới hạn số lần.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Ca lỗi</th><th>Value</th><th>Lịch sử</th><th>Đếm / trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>Solr / MySQL / mạng lỗi tạm</td><td>Ghi lại, idempotent</td><td>Đủ (giữ kết quả diff)</td><td>Giữ <code>PROCESSING</code>; chiếm 1 slot prefetch → chunk sau chờ</td></tr>
+          <tr><td>Mongo lỗi ở bước 6</td><td>Đã ghi</td><td>Thử lại → <strong>có thể trùng dòng</strong> (chấp nhận)</td><td>Như trên</td></tr>
+          <tr><td>Exception khác</td><td>Reject + requeue → chạy lại cả chunk</td><td>Không ghi lại cho PI đã đúng value</td><td>Có thể cộng 2 lần</td></tr>
+          <tr><td>Pod chết giữa bước 5 và 6</td><td>Đã ghi</td><td><strong>Thiếu dòng</strong> cho PI đó — lần chạy lại thấy đã đúng value (chấp nhận)</td><td>Chunk chạy lại</td></tr>
+          <tr><td>Pod chết giữa bước 6 và 7</td><td>Đã ghi</td><td>Đủ, không trùng</td><td>Cộng thêm 1 lần → có thể <code>DONE</code> sớm</td></tr>
+          <tr><td>Giữ message quá <code>consumer_timeout</code> (RabbitMQ mặc định 30 phút)</td><td colspan="2">Broker đóng channel → message giao lại → chạy lại chunk</td><td>Cấu hình broker TBD</td></tr>
+          <tr><td>PI bị xóa giữa bước 3 và 5</td><td><code>409</code>, không doc rác</td><td>Không ghi</td><td>Tính SKIP</td></tr>
+          <tr><td>Field bị xóa (EC-10)</td><td>Giữ phần đã ghi</td><td>Giữ phần đã ghi</td><td><code>FAILED</code>; chunk còn lại ack, vào <code>[FAIL]</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn"><strong>Lệch FRD — BA đã chấp nhận 30/11 (câu 4, câu 5 ở mục <a href="#ba">10</a>); BA sửa EC-01, EC-02, EC-03, US-07-AC-03</strong>
+        <ul class="small" style="margin:6px 0 0">
+          <li>EC-03: lượt &lt; 1.000 PI không all-or-nothing.</li>
+          <li>EC-01, EC-02: không treo, không giãn cách 1 → 5 → 15 phút, không 2 trần 60 phút — job có thể kẹt không giới hạn thời gian mà ô <code>Progress</code> không báo.</li>
+          <li>BR-16, US-07-AC-03: chunk giao lại đếm 2 lần → toast có thể hiện trước khi ghi xong; value và lịch sử vẫn đủ khi chunk cuối chạy xong.</li>
+        </ul>
+      </div>
+
+      <h3>6.9 Kiểm thử trên staging</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Ca</th><th>Cách kiểm</th><th>Kỳ vọng</th></tr></thead>
+        <tbody>
+          <tr><td>Lượt thường</td><td>Job 1.000 · 10.000 · 50.000 PI</td><td><code>PROCESSING → DONE</code>; OK + FAIL + SKIP = tổng; mỗi PI đổi value có 1 header; nạp lại ≤ 1s thấy value</td></tr>
+          <tr><td>Skip</td><td>Archive ≥ 1 PI sau khi chốt</td><td>PI đó SKIP, job không <code>Failed</code></td></tr>
+          <tr><td>Lỗi hạ tầng</td><td>Chặn Solr sau ≥ 1 chunk commit, rồi mở lại</td><td>Job vẫn <code>PROCESSING</code>, chạy tiếp tới <code>DONE</code></td></tr>
+          <tr><td>Chunk giao lại</td><td>Kill pod giữa bước 6 và 7; giữa 5 và 6</td><td>Không thêm dòng lịch sử; đếm có thể vượt tổng / thiếu dòng cho PI đã ghi (đã chấp nhận)</td></tr>
+          <tr><td>Field bị xóa</td><td>Xóa field khi job đang chạy</td><td><code>FAILED</code>; <code>[FAIL]</code> = <code>loaded_count</code> − <code>processed_count</code> − <code>skipped_count</code></td></tr>
+          <tr><td>Song song</td><td>11 job cùng lúc, <code>prefetchCount</code> 11</td><td>Job sau chờ (<code>PROCESSING</code>), 0 %; đo P50 / P95 job 50.000 PI và tải Solr với <code>commitWithin=1000</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Còn mở: cỡ chunk sau benchmark; <code>failedIdleTimeout</code>; hành vi ack khi handler throw; kênh alert theo <code>tracker_id</code>.</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="api">
+      <span class="eyebrow">07 · social-listening-api</span>
+      <h2>API surface</h2>
+      <p>5 path mới + 2 path có sẵn được mở rộng. Response mẫu dưới đây theo <em>API sketch</em> trong <code>social-listening-api.md</code> §4 — giá trị là minh họa, tên field chốt khi code.</p>
+      <div class="grid-2">
+        <div class="card"><span class="tag">Quyền</span>
+          <p class="small" style="margin:0">5 path mới không dùng CASL theo path mà dùng hook <code>authorize-dynamic-field-permission</code>, kiểm quyền sẵn có của <code>eca/product-item</code>:</p>
+          <ul class="small" style="margin-top:6px">
+            <li><code>read-any</code> (<em>Can view product item management</em>) — <code>GET dynamic-fields</code>, <code>GET dynamic-field-detail</code>.</li>
+            <li><code>update-any</code> (<em>Can edit product item</em>) — <code>PATCH dynamic-field-values</code>, <code>POST dynamic-field-preview</code>, <code>POST dynamic-field-bulk</code>.</li>
+            <li>Kèm <code>checkIndustriesAccess</code> như các service ECA. Không seed permission cho 5 path này.</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">Quy ước chung</span>
+          <ul class="small" style="margin-top:0">
+            <li>Lỗi theo mẫu <code>new BadRequest(msg, { appCode })</code>; FE map theo <code>appCode</code>, không parse message.</li>
+            <li>Joi chỉ kiểm <strong>shape</strong> request. Không kiểm luật value (chốt B5, như field mapping) — FE đã kiểm.</li>
+            <li>Mọi lượt ghi Solr: <code>commitWithin=1000</code>, kèm <code>_version_: 1</code>.</li>
+            <li><code>value</code> Number gửi dạng số; Text gửi chuỗi; <code>null</code> = gỡ.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Method</th><th>Path</th><th>Mới?</th><th>Dùng ở UI</th><th>NFR</th></tr></thead>
+        <tbody>
+          <tr><td class="num"><a href="#ep1">GET</a></td><td><code>eca/dynamic-fields</code></td><td><span class="badge b-hot">mới</span></td><td>Column picker, nhóm filter, dropdown 2 popup</td><td>—</td></tr>
+          <tr><td class="num"><a href="#ep2">POST</a></td><td><code>eca/product-item-listing</code></td><td><span class="badge b-off">mở rộng</span></td><td>Danh sách PI + panel <code>Filter By</code></td><td>100 dòng P95 ≤ 3s</td></tr>
+          <tr><td class="num"><a href="#ep3">PATCH</a></td><td><code>eca/product-item/dynamic-field-values/:id</code></td><td><span class="badge b-hot">mới</span></td><td>Ô value trên bảng (Edit Mode)</td><td>P95 ≤ 2s</td></tr>
+          <tr><td class="num"><a href="#ep4">POST</a></td><td><code>eca/product-item/dynamic-field-preview</code></td><td><span class="badge b-hot">mới</span></td><td>Popup <code>Set</code> / <code>Clear</code> — con số xem trước</td><td>50.000 PI P95 ≤ 3s</td></tr>
+          <tr><td class="num"><a href="#ep5">POST</a></td><td><code>eca/product-item/dynamic-field-bulk</code></td><td><span class="badge b-hot">mới</span></td><td>Nút xác nhận popup <code>Set</code> / <code>Clear</code></td><td>999 PI P95 ≤ 5s</td></tr>
+          <tr><td class="num"><a href="#ep6">GET</a></td><td><code>eca/product-item/dynamic-field-detail/:id</code></td><td><span class="badge b-hot">mới</span></td><td>Popup chi tiết PI</td><td>≤ 200 dòng P95 ≤ 2s</td></tr>
+          <tr><td class="num"><a href="#ep7">GET</a></td><td><code>eca/trackers</code></td><td><span class="badge b-off">có sẵn</span></td><td>Ô <code>Progress</code> (poll)</td><td>—</td></tr>
+          <tr><td class="num"><a href="#ep8">POST / GET</a></td><td><code>eca/report-synchronization</code></td><td><span class="badge b-off">mở rộng</span></td><td>Tạo sync request, lọc theo <code>Sync Mode</code></td><td>—</td></tr>
+        </tbody>
+      </table></div>
+
+      <article class="ep" id="ep1">
+        <header><span class="m get">GET</span><code class="path">eca/dynamic-fields</code><span class="small muted">BR-04 · US-01 · read-any</span></header>
+        <p class="small">Danh sách field đang mở, sort theo thứ tự tạo (<code>id</code>). Field đã xóa mềm không trả về. Không phân trang (field tăng 2 – 3 field / quý — PRD-07 S4). Đọc MySQL Dynamic Field Definition.</p>
+        <div class="io">
+<div><div class="io-h">Request</div><pre><code>GET /eca/dynamic-fields</code></pre></div>
+<div><div class="io-h">Response 200</div><pre><code>[
+  { "id": 1, "name": "Pack Size", "type": "NUMBER",
+    "solr_field": "dynamic_field_number_pack_size", "created_at": "…" },
+  { "id": 4, "name": "Pack Type", "type": "TEXT",
+    "solr_field": "dynamic_field_text_pack_type", "created_at": "…" }
+]</code></pre></div>
+        </div>
+      </article>
+
+      <article class="ep" id="ep2">
+        <header><span class="m post">POST</span><code class="path">eca/product-item-listing</code><span class="small muted">BR-05 → BR-07 · US-02 · có sẵn</span></header>
+        <p class="small">Endpoint danh sách PI hiện có (= search). Thêm key <code>dynamic_fields</code> vào body; hook <code>filterDynamicFields</code> ở <code>before.find</code> của <code>eca/product-item</code> dựng <code>fq</code>, AND với điều kiện khác qua <code>setFqParams</code>. Response giữ shape cũ, mỗi PI có thêm các key <code>dynamic_field_*</code> đang có value.</p>
+        <div class="io">
+<div><div class="io-h">Request body (phần thêm)</div><pre><code>{ "dynamic_fields": [
+  { "field_id": 1, "min": 1.5, "max": 20 },   // khoảng số, nhận thập phân
+  { "field_id": 4, "contains": "hộp" },       // chứa chuỗi
+  { "field_id": 2, "missing": true }          // chưa có value
+] }</code></pre></div>
+<div><div class="io-h">fq dựng ra</div><pre><code>dynamic_field_number_pack_size:[1.5 TO 20]        // thiếu 1 đầu → *
+dynamic_field_text_pack_type:*hộp*               // trim, lowercase, escape
+-dynamic_field_number_base_size:[* TO *]           // mẫu unknown_model</code></pre></div>
+        </div>
+        <ul class="small">
+          <li><code>min</code> / <code>max</code> từ FE có thể là <strong>số thập phân</strong> (<code>rangeNumber</code> + <code>allowDecimal</code> — chốt BA câu 3). FE đã kẹp về 0 – 1.000.000 và bỏ biên rỗng. Joi <code>number()</code>; dựng <code>fq</code> theo giá trị số, không làm tròn.</li>
+          <li>Phải sửa: <code>omitInvalidQueryField</code> nhận field Solr dynamic là hợp lệ; whitelist <code>dataRow.js</code> / <code>$select</code> thêm field <code>dynamic_field_*</code>.</li>
+        </ul>
+      </article>
+
+      <article class="ep" id="ep3">
+        <header><span class="m patch">PATCH</span><code class="path">eca/product-item/dynamic-field-values/:product_item_id</code><span class="small muted">BR-09, BR-10, BR-19 · US-03 · update-any</span></header>
+        <p class="small">Gắn / sửa / gỡ value của <strong>1 field × 1 PI</strong>. Value không đổi thì không ghi gì.</p>
+        <div class="io">
+<div><div class="io-h">Request</div><pre><code>PATCH /eca/product-item/dynamic-field-values/pi_123
+{ "field_id": 1, "value": 1.5 }     // gỡ: "value": null</code></pre></div>
+<div><div class="io-h">Response 200</div><pre><code>{ "changed": true,  "value": 1.5 }
+// value giống cũ (So value):
+{ "changed": false, "value": 1.5 }</code></pre></div>
+        </div>
+        <ol class="small">
+          <li>Hook quyền → industry scope → Joi (shape).</li>
+          <li>MySQL: field tồn tại, lấy kiểu + <code>solr_field</code>.</li>
+          <li>Solr: PI tồn tại, <code>is_archive = false</code>; đọc value hiện tại.</li>
+          <li>So value → không đổi thì trả <code>changed: false</code>.</li>
+          <li>Atomic <code>{ "dynamic_field_number_pack_size": { "set": 1.5 } }</code> + <code>setUpdatedByUser</code> + <code>_version_: 1</code>.</li>
+          <li>Publish 1 message lịch sử vào <code>ecomheat.audit_log_event</code>.</li>
+        </ol>
+        <p class="small"><strong>Lỗi:</strong> PI xóa / archive hoặc Solr trả <code>409</code> → <code>400 DYNAMIC_FIELD_PI_UNAVAILABLE</code>, không message · field không có → <code>400 DYNAMIC_FIELD_NOT_FOUND</code> · Solr lỗi → value không đổi, FE giữ ô sửa (EC-14) · publish lỗi → vẫn trả 200, log <code>error</code> kèm payload (thiếu dòng lịch sử, BA chấp nhận).</p>
+      </article>
+
+      <article class="ep" id="ep4">
+        <header><span class="m post">POST</span><code class="path">eca/product-item/dynamic-field-preview</code><span class="small muted">BR-14, BR-15 · US-04, US-05 · update-any</span></header>
+        <p class="small">Đếm trước khi xác nhận: <code>Set</code> → số PI <strong>bị ghi đè</strong> (đã có value ở field đó); <code>Clear</code> → số PI <strong>thật sự mất value</strong> (có value ở ít nhất 1 field chọn). Chỉ dựng query, chưa chốt tập ID.</p>
+        <div class="io">
+<div><div class="io-h">Request</div><pre><code>// Set — 1 field, phạm vi tick ID
+{ "scope": { "product_item_ids": ["pi_1", "pi_2", "…"] },
+  "field_ids": [1] }
+
+// Clear — nhiều field, phạm vi theo bộ lọc
+{ "scope": { "filters": { … bộ lọc màn danh sách … } },
+  "field_ids": [1, 4] }</code></pre></div>
+<div><div class="io-h">Response 200</div><pre><code>{ "total": 12840, "affected": 3150 }
+
+// Solr: 2 query $limit: 0
+// total    = phạm vi
+// affected = phạm vi + dynamic_field_number_pack_size:[* TO *]
+//            (Clear: dynamic_field_number_pack_size:[* TO *] OR dynamic_field_text_pack_type:[* TO *])</code></pre></div>
+        </div>
+        <p class="small">Tick tới 50.000 ID gửi bằng <code>{!terms f=id}</code> trong body POST, không ghép <code>id:(a OR b …)</code>. <code>affected = 0</code> ở Clear → FE hiện <code>clear.nothing</code>, disable nút.</p>
+      </article>
+
+      <article class="ep" id="ep5">
+        <header><span class="m post">POST</span><code class="path">eca/product-item/dynamic-field-bulk</code><span class="small muted">BR-11 → BR-17 · US-04, US-05, US-07 · update-any</span></header>
+        <p class="small">Một request cho mọi cỡ phạm vi; <strong>server</strong> quyết định ghi ngay hay tạo job nền. Tập PI chốt ngay lúc request (BR-12).</p>
+        <div class="io">
+<div><div class="io-h">Request</div><pre><code>// Set
+{ "action": "set", "field_id": 1, "value": 900,
+  "scope": { "product_item_ids": ["pi_1", "…"] } }
+
+// Clear
+{ "action": "clear", "field_ids": [1, 4],
+  "scope": { "filters": { … } } }</code></pre></div>
+<div><div class="io-h">Response 200</div><pre><code>// &lt; 1.000 PI — ghi ngay
+{ "mode": "sync", "ok": 812, "skipped": 3, "total": 815 }
+
+// ≥ 1.000 PI — job nền
+{ "mode": "async", "tracker_id": 4821 }</code></pre></div>
+        </div>
+        <ol class="small">
+          <li>Hook quyền → Joi → <code>checkHealthQueueRabbit</code> → chốt tập ID (tick dùng nguyên; bộ lọc đọc ID bằng <code>cursorMark</code>). &gt; 50.000 → <code>400 DYNAMIC_FIELD_SCOPE_LIMIT</code>.</li>
+          <li><strong>&lt; 1.000 PI:</strong> đọc value, bỏ PI xóa / archive (SKIP) và PI không đổi → 1 update request Solr → publish message lịch sử (1 lần <code>sendToQueue</code> với mảng). <code>409</code> → đọc lại bằng realtime get, PI mất tính SKIP.</li>
+          <li><strong>≥ 1.000 PI:</strong> INSERT <code>trackers</code> (<code>PROCESSING</code>, <code>created_by</code>, <code>loaded_count</code>, <code>metadata</code>) → chia chunk 200 ID → publish <code>{ tracker_id, chunk_no, product_item_ids }</code> vào <code>ecomheat.dynamic_field_bulk</code> → trả <code>tracker_id</code>.</li>
+        </ol>
+        <p class="small"><strong>Lỗi:</strong> Solr lỗi ở lượt ghi ngay → trả lỗi, FE hiện <code>bulk.updateFailed</code>; có thể một phần PI đã đổi (đọc lại, vẫn ghi lịch sử cho phần đã đổi — BA chấp nhận, câu 4) · queue không sẵn sàng → <code>503 DYNAMIC_FIELD_QUEUE_UNAVAILABLE</code> · publish chunk lỗi → xóa tracker, trả <code>500</code> (không để tracker mồ côi).</p>
+      </article>
+
+      <article class="ep" id="ep6">
+        <header><span class="m get">GET</span><code class="path">eca/product-item/dynamic-field-detail/:id</code><span class="small muted">BR-20 · US-01 · read-any</span></header>
+        <p class="small">Value hiện tại của mọi field đang mở + tối đa 200 dòng lịch sử mới nhất.</p>
+        <div class="io">
+<div><div class="io-h">Request</div><pre><code>GET /eca/product-item/dynamic-field-detail/pi_123</code></pre></div>
+<div><div class="io-h">Response 200</div><pre><code>{ "current": [
+    { "field_id": 1, "name": "Pack Size", "type": "NUMBER", "value": 1.5 },
+    { "field_id": 4, "name": "Pack Type", "type": "TEXT",   "value": null }
+  ],
+  "history": [
+    { "created_at": "…", "user": "…", "action": "set_field",
+      "field": "Pack Size", "value": 1.5 },
+    { "created_at": "…", "user": "…", "action": "clear_field",
+      "field": "Pack Type", "value": null }
+  ] }</code></pre></div>
+        </div>
+        <ol class="small">
+          <li>MySQL: danh sách field đang mở → <code>current</code>.</li>
+          <li>Solr: value hiện tại của PI.</li>
+          <li>Mongo <code>audit_log_headers</code>: <code>{ record_pk, table: 'product_item', action ∈ {set_field, clear_field} }</code>, sort <code>created_at</code> giảm, limit 200. Lọc <code>action</code> để không lẫn header <code>update</code> của luồng sửa PI khác.</li>
+          <li>Mongo <code>audit_log_values</code> theo <code>audit_log_id</code> → <code>field_name</code> map sang tên qua bảng định nghĩa (gồm field đã xóa); tên user join qua <code>customRelationship</code>; Number hiển thị qua helper chuẩn hóa.</li>
+        </ol>
+        <p class="small">Dòng lịch sử của lượt ghi qua API có thể trễ — độ trễ [TBD - cần Dev xác nhận] (BA chấp nhận). Lỗi mở chi tiết → FE theo pattern Error (EC-16).</p>
+      </article>
+
+      <article class="ep" id="ep7">
+        <header><span class="m get">GET</span><code class="path">eca/trackers</code><span class="small muted">BR-16, BR-17 · có sẵn</span></header>
+        <p class="small">FE poll (chu kỳ hiện 30 giây) cho ô <code>Progress</code>. Với 2 <code>tracker_type</code> dynamic field, poll <code>PROCESSING</code> như cũ — job tạo ra đã là <code>PROCESSING</code> (như mapping field).</p>
+        <div class="io">
+<div><div class="io-h">Dữ liệu FE dùng</div><pre><code>{ "id": 4821, "tracker_type": "dynamic_field_set",
+  "status": "PROCESSING",
+  "loaded_count": 50000, "processed_count": 7400,
+  "metadata": { "action": "set", "field_id": 1, "value": 900,
+                "chunk_total": 250, "chunk_done": 37,
+                "skipped_count": 12 } }</code></pre></div>
+<div><div class="io-h">Đếm toast khi DONE / FAILED</div><pre><code>[TOTAL] = loaded_count
+[OK]    = processed_count
+[SKIP]  = metadata.skipped_count
+[FAIL]  = [TOTAL] − [OK] − [SKIP]   // FE kẹp ≥ 0</code></pre></div>
+        </div>
+      </article>
+
+      <article class="ep" id="ep8">
+        <header><span class="m post">POST / GET</span><code class="path">eca/report-synchronization</code><span class="small muted">BR-22 → BR-27 · US-06, US-09 · có sẵn (Mongo)</span></header>
+        <p class="small">Không đổi shape request / response. Chỉ thêm 1 giá trị <code>sync_mode</code> (khuyến nghị <code>only_dynamic_fields</code> — tên TBD). Nhãn UI: <code>Sync Only Segmentation</code>.</p>
+        <div class="io">
+<div><div class="io-h">POST — tạo request</div><pre><code>{ "form_data": {
+    "sync_mode": "only_dynamic_fields",   // all_fields | only_labels | mới
+    … các field khác giữ nguyên …
+} }
+// → message vào app.eci.trigger.report_synchronization
+//   fields = ["dynamic_field_number_pack_size","dynamic_field_number_base_size","dynamic_field_number_bundle","dynamic_field_text_pack_type"]
+//   áp cổng lock như all_fields (LOCKED_SYNC_MODES)</code></pre></div>
+<div><div class="io-h">GET — lọc danh sách theo mode</div><pre><code>GET /eca/report-synchronization
+    ?form_data[sync_mode]=only_dynamic_fields
+
+// all_fields vẫn khớp "khác only_labels
+// hoặc không có" → trả cả mode mới
+// (BA chấp nhận, câu 7)</code></pre></div>
+        </div>
+      </article>
+
+      <h3>Mã lỗi</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>HTTP</th><th>appCode (đề xuất)</th><th>Khi nào</th><th>Ref</th></tr></thead>
+        <tbody>
+          <tr><td class="num">400</td><td>(Joi có sẵn)</td><td>Shape request sai (<code>field_id</code> không phải số, thiếu <code>value</code>…). Không có lỗi luật value</td><td>B5</td></tr>
+          <tr><td class="num">400</td><td><code>DYNAMIC_FIELD_PI_UNAVAILABLE</code></td><td>PI bị xóa / archive khi ghi 1 PI</td><td>EC-05</td></tr>
+          <tr><td class="num">400</td><td><code>DYNAMIC_FIELD_SCOPE_LIMIT</code></td><td>Phạm vi &gt; 50.000 PI</td><td>BR-11</td></tr>
+          <tr><td class="num">400</td><td><code>DYNAMIC_FIELD_NOT_FOUND</code></td><td>Field không tồn tại / đã xóa</td><td>BR-21, EC-10</td></tr>
+          <tr><td class="num">403</td><td>(hook quyền)</td><td>Thiếu <code>read-any</code> / <code>update-any</code> trên <code>eca/product-item</code></td><td>BR-01, BR-02</td></tr>
+          <tr><td class="num">500</td><td>—</td><td>Publish chunk job nền lỗi (tracker đã bị xóa)</td><td>BR-16</td></tr>
+          <tr><td class="num">503</td><td><code>DYNAMIC_FIELD_QUEUE_UNAVAILABLE</code></td><td>Queue không sẵn sàng khi tạo job</td><td>BR-16</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Còn mở: ghi dynamic field có phát thêm event <code>eca.update_directly_product_item</code> (after-hook <code>update-product-item-side-effects.js</code>) không — <code>social-listening-api.md</code> §7 #3.</p>
+    </section>
+
+    <!-- 8 -->
+    <section id="sync">
+      <span class="eyebrow">08 · Downstream</span>
+      <h2>Report Sync, Analysis Report &amp; WS/MS snapshot</h2>
+      <h3>Report Synchronization — quyết định D1–D4</h3>
+      <ul>
+        <li><strong>D1</strong> Thêm 1 giá trị <code>SYNC_MODE</code> (khuyến nghị <code>only_dynamic_fields</code>), nhãn UI <code>Sync Only Segmentation</code>.</li>
+        <li><strong>D2</strong> Mode mới chỉ gửi danh sách dynamic field trong <code>fields</code>.</li>
+        <li><strong>D3</strong> Lock plan giống hệt <code>Sync All Fields</code> — ngoại lệ duy nhất không giữ hành vi cũ (B7).</li>
+        <li><strong>D4</strong> Phần còn lại giữ nguyên: chunk 200 PI, consumer <code>ynm-eca</code>, callback <code>synced</code>.</li>
+      </ul>
+<pre><code>const dynamicFieldNames = await getDynamicFieldSolrNames(app); // 1 lần / request
+const fieldsByMode = {
+  [SYNC_MODE.ALL_FIELDS]:          [...MAPPING_FIELDS, ...dynamicFieldNames], // BR-27
+  [SYNC_MODE.ONLY_LABELS]:         ['labels'],
+  [SYNC_MODE.ONLY_DYNAMIC_FIELDS]: dynamicFieldNames                          // D2
+};
+const LOCKED_SYNC_MODES = [SYNC_MODE.ALL_FIELDS, SYNC_MODE.ONLY_DYNAMIC_FIELDS]; // D3</code></pre>
+      <h3>Analysis Report approve — chép value <span class="badge b-hot">mới 30/11</span></h3>
+      <p>Chốt BA câu 9 (C4): Analysis Report đã approve chép mapping xuống PIW / PIM, nên chép cả value dynamic field. Sửa ở <code>ynm-ecomheat</code> <code>workers/src/src/processors/report-analyzer.worker.ts</code>.</p>
+<pre><code>APPROVED_ANALYSIS_REPORT
+  → đọc danh sách dynamic field đang mở → tên Solr field   // mới · 1 lần / report · TRƯỚC startProcessing
+  → startProcessing(reportId)                              // insert tracker PROCESSING — như cũ
+  → synchronize(reportId, dynamicFieldNames)
+      fields = [...MAPPING_FIELDS, ...dynamicFieldNames]   // mới · 3 chỗ đang dùng fields: MAPPING_FIELDS
+      sendToQueue(APP_REPORT_SYNCHRONIZATION)              // cùng queue, số message không đổi</code></pre>
+      <ul class="small">
+        <li>Đọc field trước <code>startProcessing</code>: đọc lỗi thì chưa có tracker, chưa gửi message → không có tracker kẹt <code>PROCESSING</code>, không gửi message thiếu field.</li>
+        <li>Không có dynamic field đang mở → <code>fields</code> = <code>MAPPING_FIELDS</code>, như hiện tại.</li>
+        <li>Giữ nguyên: <code>MAPPING_FIELDS</code> (đọc field lúc chạy, field mở sau không cần release), không <code>labels</code>, không cổng lock, sheet impact không thêm cột, consumer <code>ynm-eca</code> không đổi.</li>
+        <li>PI chưa có record ở kỳ → consumer không tạo record, như mapping (EC-11). Field trống → ghi <code>null</code>.</li>
+      </ul>
+      <h3>WS/MS &amp; Sync industry</h3>
+      <div class="grid-2">
+        <div class="card"><span class="tag">BR-28 · App làm</span>
+          <ul class="small">
+            <li>Job <code>ws-ms-calculate-pi-histories</code> chụp value mọi field đang mở vào record kỳ mới; field trống → record trống.</li>
+            <li>Tuần tính lại = chạy lại job với <code>dateRun</code> cũ, dựng lại cả doc → <strong>có</strong> chụp lại value (đã xác minh code; BA chấp nhận, sửa BR-28).</li>
+            <li>NFR đề xuất: thời gian job tăng ≤ 5% — baseline TBD.</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">BR-29 · Data Team</span>
+          <ul class="small">
+            <li>Chiều 1: <code>jobs/loader</code> → <code>services/load-data-by-message-queue</code> → queue đầu ra → service ghi Solr <span class="badge b-tbd">TBD</span>.</li>
+            <li>Danh sách field nằm trong mapper mỗi lần chạy → chỉ định được dynamic field, không sửa code App.</li>
+            <li>Chiều 2 không chạm dynamic field.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="nfr">
+      <span class="eyebrow">09 · Chất lượng</span>
+      <h2>NFR &amp; rủi ro kỹ thuật</h2>
+      <p class="small muted">NFR do PM chốt 12/10/2026 (FRD S4). Dev Lead nghiệm thu trên staging, không tự nới số.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hạng mục</th><th>Mục tiêu</th><th>Evidence trong spec</th><th>Review</th></tr></thead>
+        <tbody>
+          <tr><td>Job nền 50.000 PI</td><td>P50 ≤ 5 phút · P95 ≤ 15 phút (không tính chờ)</td><td>250 chunk × 200, <code>prefetchCount</code> 11; benchmark 11 job là mục test</td><td><span class="badge b-tbd">TBD · chưa đo</span></td></tr>
+          <tr><td>Latency ghi / đọc</td><td>Lưu 1 PI ≤ 2s · 999 PI ≤ 5s · xem trước ≤ 3s · chi tiết ≤ 2s</td><td><code>commitWithin=1000</code> mọi lượt ghi dynamic field</td><td><span class="badge b-ok">OK</span></td></tr>
+          <tr><td>Lọc 4 field, kho ≥ 1 triệu PI</td><td>Danh sách 100 dòng P95 ≤ 3s</td><td>Wildcard <code>*x*</code> trên field type mới; n-gram chưa chốt</td><td><span class="badge b-tbd">TBD</span></td></tr>
+          <tr><td>Popup chi tiết (Mongo)</td><td>≤ 200 dòng P95 ≤ 2s</td><td>Index <code>{ record_pk, table, created_at }</code>; lọc <code>action</code> chạy sau index — PI nhiều header <code>update</code> thì quét thêm. Index production + nơi khai TBD</td><td><span class="badge b-tbd">TBD</span></td></tr>
+          <tr><td>Hot path</td><td>—</td><td>Request bulk đọc ≤ 50.000 ID + publish 250 message trong cùng request, chưa có ngân sách thời gian. Job nền chỉ ghi PI đổi value → bớt ghi thừa</td><td><span class="badge b-tbd">TBD</span></td></tr>
+          <tr><td>Retry / backpressure</td><td>FRD EC-01, EC-02</td><td>Thử lại không giới hạn (B2, B3), lỗi Mongo ở job nền cũng vậy. Ack khi handler throw (cả <code>AuditLogEventWorker</code>) và <code>consumer_timeout</code> còn Open</td><td><span class="badge b-tbd">TBD</span></td></tr>
+          <tr><td>Batch / sync vs async</td><td>&lt; 1.000 ghi ngay · ≥ 1.000 job nền</td><td>Chunk 200; lịch sử đường API qua event, job nền ghi thẳng</td><td><span class="badge b-ok">OK</span></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Rủi ro đã nhận diện</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Rủi ro</th><th>Ảnh hưởng</th><th>Hướng xử lý</th></tr></thead>
+        <tbody>
+          <tr><td>Lọc "chứa chuỗi" trên kho ≥ 1 triệu PI</td><td>Có thể vượt P95 ≤ 3s</td><td>Benchmark staging; không đạt → n-gram</td></tr>
+          <tr><td>Sửa <code>rangeNumber</code> dùng chung để nhận thập phân</td><td>Có thể đổi hành vi bộ lọc <code>Sell Price</code> / <code>Total Sold</code></td><td><code>allowDecimal</code> mặc định tắt; test hồi quy (<code>eca-tool.md</code> §E6)</td></tr>
+          <tr><td>Job nền thử lại mãi, không trần</td><td>Job kẹt không giới hạn thời gian, ô <code>Progress</code> không báo</td><td>BA chấp nhận (B2, B3) — theo dõi qua log</td></tr>
+          <tr><td>Không kiểm value ở server</td><td>Gọi API trực tiếp / migration 07-F02 có thể ghi sai luật</td><td>BA chấp nhận (B5); 07-F02 tự chạy bộ test case FE</td></tr>
+          <tr><td>Sync request không có <code>Failed</code>, prefetch 1</td><td>Một tên field sai kẹt mọi request phía sau</td><td>Rủi ro sẵn có (C1), BA chấp nhận; tên lấy từ bảng định nghĩa</td></tr>
+          <tr><td>Thiếu / trùng / trễ dòng lịch sử (audit log Mongo)</td><td>Thiếu dòng khi lỗi giữa 2 bước ghi; trùng dòng khi event giao lại hoặc thử lại sau lỗi Mongo; đường API trễ — [TBD - cần Dev xác nhận]</td><td>BA đã chấp nhận 30/11/2026; publish lỗi → log payload để phát lại tay</td></tr>
+          <tr><td>Job WS/MS thuộc team Data Pipeline</td><td>Lệch lịch release giữa 2 team</td><td>Chốt thứ tự ship trong wsms-snapshot</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 10 -->
+    <section id="ba" class="ba-section">
+      <span class="eyebrow" style="color:var(--accent)">10 · BA đã chốt</span>
+      <h2>BA đã trả lời đủ 10 câu — còn sửa câu chữ FRD</h2>
+      <div class="callout ok"><strong>Chốt BA 30/11/2026: dynamic field là một field mapping</strong>Dynamic field là field gắn trên PI để lấy thông tin, như mapping. Mọi lệch code ↔ FRD đi theo <strong>luật / hành vi hiện có của field mapping</strong>, trừ 3 mục:
+        <ul class="small" style="margin:6px 0 0">
+          <li><strong>A3 + B4 — làm thêm:</strong> bộ lọc Number nhận số thập phân.</li>
+          <li><strong>C4 — làm thêm:</strong> Analysis Report đã approve chép value dynamic field, như mapping.</li>
+          <li><strong>B7 — làm theo FRD:</strong> mode mới áp lock plan như <code>Sync All Fields</code> (quyết định D3, 25/11/2026).</li>
+        </ul>
+      </div>
+
+      <h3>Kết quả 10 câu</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Vấn đề</th><th>Nhóm</th><th>Chốt BA</th><th>Hệ quả cho Dev</th><th>BA sửa FRD</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Trần Product ID của sync request (A1)</td><td><span class="badge b-spec">Spec</span></td><td>Chấp nhận — theo UI</td><td>Giữ 5.000 ID, super system admin 10.000. SL-API không kiểm số lượng</td><td>BR-25 — sửa con số 1.000</td></tr>
+          <tr><td class="num">2</td><td>Tuần tính lại WS/MS chụp lại value (A2)</td><td><span class="badge b-spec">Spec</span></td><td>Chấp nhận — như mapping</td><td>Không đổi: job dựng lại cả doc, có chụp lại value</td><td>BR-28 dòng 332, US-09-AC-05</td></tr>
+          <tr><td class="num">3</td><td>Bộ lọc Number chỉ nhận số nguyên (A3 + B4)</td><td><span class="badge b-tech">Tech</span></td><td><strong>Không</strong> — nhận số thập phân</td><td><span class="badge b-hot">Làm thêm</span> <code>rangeNumber</code> + <code>allowDecimal</code> — <a href="#ba-x1">chi tiết</a></td><td>Bảng bộ lọc (FRD S2 Nhóm 3, dòng #1): ô text như <code>Sell Price</code>, hiện dấu phẩy ngăn hàng nghìn</td></tr>
+          <tr><td class="num">4</td><td>Lượt &lt; 1.000 PI không all-or-nothing (B1)</td><td><span class="badge b-tech">Tech</span></td><td>Chấp nhận</td><td>1 update request Solr, không ghi bù — như <code>Set Label</code></td><td>EC-03</td></tr>
+          <tr><td class="num">5</td><td>Job nền: không treo, không trần, đếm 2 lần, <code>DONE</code> sớm (B2, B3)</td><td><span class="badge b-tech">Tech</span></td><td>Chấp nhận</td><td>Thử lại như consumer Report Sync, không giới hạn — mục <a href="#bulk">06</a></td><td>EC-01, EC-02, US-07-AC-03</td></tr>
+          <tr><td class="num">6</td><td>Value chỉ kiểm ở FE (B5)</td><td><span class="badge b-tech">Tech</span></td><td>Chấp nhận — như mapping</td><td>Validator ở <code>eca-tool</code> + bộ test case dùng chung; SL-API không kiểm</td><td>Bảng <em>Kiểu field &amp; quy tắc nhận value</em></td></tr>
+          <tr><td class="num">7</td><td>Lọc <code>Sync All Fields</code> trả cả mode mới (B6)</td><td><span class="badge b-tech">Tech</span></td><td>Chấp nhận</td><td>Giữ nhánh <code>all_fields</code> của <code>filter-parser.js</code>, chỉ thêm 1 nhánh cho mode mới</td><td>BR-26</td></tr>
+          <tr><td class="num">8</td><td>Rủi ro sẵn có của Report Sync (C1 – C3)</td><td><span class="badge b-tech">Tech</span></td><td>Chấp nhận — ngoài phạm vi</td><td>Không thêm <code>Failed</code>, không chặn tên field sai, không kiểm <code>sync_mode</code></td><td>—</td></tr>
+          <tr><td class="num">9</td><td>Analysis Report đã approve chép value (C4)</td><td><span class="badge b-spec">Spec</span></td><td><strong>Có</strong> — chép như mapping</td><td><span class="badge b-hot">Làm thêm</span> <code>ynm-ecomheat</code> gửi thêm dynamic field — <a href="#ba-x2">chi tiết</a></td><td>Chưa có BR — BA bổ sung (gợi ý mở rộng BR-27)</td></tr>
+          <tr><td class="num">10</td><td>Câu chữ EC-11 "không có doanh số"</td><td><span class="badge b-spec">Spec</span></td><td>Đã kiểm code — SKIP giống hệt mapping</td><td>Không đổi tech spec</td><td>EC-11 — "PI chưa có record PIW / PIM ở period đã chọn"</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Câu 5, 6, 7, 8 BA không nêu riêng — chốt theo luật hiện có của field mapping.</p>
+
+      <h3>2 việc làm thêm sau chốt</h3>
+
+      <article class="issue tech" id="ba-x1">
+        <header><span class="qn">3</span><span class="badge b-hot">Làm thêm</span><h4>Bộ lọc Number của dynamic field nhận số thập phân</h4></header>
+        <dl>
+          <dt>Trước chốt</dt><dd>Dùng lại <code>rangeNumber</code> (<code>YnmCrudSearch</code>): xóa mọi dấu chấm → gõ <code>1.5</code> thành <code>15</code>, không báo lỗi.</dd>
+          <dt>Sau chốt</dt><dd>Thêm tùy chọn <code>allowDecimal</code> cho <code>rangeNumber</code>, <strong>mặc định tắt</strong> — <code>Sell Price</code>, <code>Total Sold</code> giữ hành vi cũ.</dd>
+          <dt>Làm sạch</dt><dd>Sửa <code>onRangeNumberChangeValue</code> ở <strong>cả 2 nhánh</strong> (nhánh lần gõ đầu hiện chỉ bỏ dấu phẩy):
+            <ul class="small" style="margin:4px 0 0">
+              <li>Bỏ ký tự ngoài chữ số và dấu chấm; giữ dấu chấm đầu tiên — <code>1.2.3</code> → <code>1.23</code>.</li>
+              <li>Không làm tròn, không giới hạn số chữ số thập phân.</li>
+              <li>Giữ dấu <code>-</code> ở đầu rồi kẹp value &lt; 0 về <code>0</code> — <code>-5</code> → <code>0</code>, không thành <code>5</code>. Dấu <code>-</code> giữa chuỗi bị bỏ.</li>
+              <li>Vượt 1.000.000 → kẹp về 1.000.000, không báo lỗi.</li>
+              <li>Ô chỉ có <code>-</code>, <code>.</code>, <code>-.</code> → coi là rỗng, không gửi biên đó (tránh <code>Joi.number()</code> trả <code>400</code>).</li>
+            </ul></dd>
+          <dt>Hiển thị</dt><dd>Formatter riêng: dấu phẩy ngăn hàng nghìn ở phần nguyên, giữ phần thập phân như gõ (kể cả <code>1.</code> khi đang gõ). Ô value trên bảng vẫn không nhận dấu phẩy (<code>err.comma</code>).</dd>
+          <dt>SL-API</dt><dd>Không đổi logic: <code>Joi.number()</code> nhận chuỗi số; dựng <code>fq</code> theo giá trị số, không làm tròn.</dd>
+          <dt>Test</dt><dd>Theo bảng US-02-AC-01: <code>max = 1.555</code> → PI <code>1.55</code> có, <code>1.56</code> không; <code>min = -5</code> → <code>0</code>; <code>max = 2000000</code> → <code>1000000</code>. Hồi quy: <code>Sell Price</code> / <code>Total Sold</code> vẫn <code>1.5</code> → <code>15</code>.</dd>
+          <dt>Nguồn</dt><dd><code>dynamic-field-product-management/eca-tool.md</code> §E2 Filter, §E6 · <code>social-listening-api.md</code> §4.2</dd>
+        </dl>
+      </article>
+
+      <article class="issue spec" id="ba-x2">
+        <header><span class="qn">9</span><span class="badge b-hot">Làm thêm</span><h4>Analysis Report đã approve chép value dynamic field xuống PIW / PIM</h4></header>
+        <dl>
+          <dt>Trước chốt</dt><dd>Không chép — ngoài phạm vi BR-27.</dd>
+          <dt>Sau chốt</dt><dd><code>ynm-ecomheat</code> <code>report-analyzer.worker.ts</code>, nhánh <code>APPROVED_ANALYSIS_REPORT</code>: gửi thêm tên Solr field của mọi dynamic field đang mở, cùng <code>MAPPING_FIELDS</code>. Thuộc TDU <strong>report-sync</strong> (file mới <code>ynm-ecomheat.md</code>).</dd>
+          <dt>Thứ tự</dt><dd>Đọc danh sách field <strong>trước</strong> <code>startProcessing()</code> (insert tracker). Đọc lỗi → chưa có tracker, chưa gửi message — không sinh tracker kẹt <code>PROCESSING</code>. Chi tiết luồng ở mục <a href="#sync">08</a>.</dd>
+          <dt>Giữ nguyên</dt><dd><code>MAPPING_FIELDS</code> trong <code>constant.ts</code>; không <code>labels</code>; không cổng lock; sheet impact không thêm cột; consumer <code>ynm-eca</code> không đổi; số message không đổi.</dd>
+          <dt>Còn mở</dt><dd>Tên service / entity đọc bảng định nghĩa field (dùng chung với <code>DynamicFieldBulkWorker</code>) <span class="badge b-tbd">TBD Dev</span> · câu chữ BR cho luồng này <span class="badge b-tbd">TBD BA</span></dd>
+        </dl>
+      </article>
+
+      <h3>Còn lại phía BA — không chặn implement</h3>
+      <div class="grid-2">
+        <div class="card kind-spec"><span class="tag">BA sửa câu chữ FRD</span>
+          <ul class="small">
+            <li>BR-25 — trần Product ID 5.000 / 10.000.</li>
+            <li>BR-26 — lọc <code>Sync All Fields</code> trả cả request <code>Sync Only Segmentation</code>.</li>
+            <li>BR-28 dòng 332, US-09-AC-05 — tuần tính lại có chụp lại value.</li>
+            <li>EC-01, EC-02, EC-03, US-07-AC-03 — hành vi job nền và lượt ghi ngay.</li>
+            <li>EC-11 — câu trong ngoặc.</li>
+            <li>Bảng bộ lọc (FRD S2 Nhóm 3, dòng #1) — ô text, dấu phẩy ngăn hàng nghìn.</li>
+            <li>BR mới cho luồng Analysis Report <span class="badge b-tbd">TBD</span></li>
+          </ul>
+        </div>
+        <div class="card kind-tech"><span class="tag">AC chưa pass theo câu chữ FRD hiện tại</span>
+          <p class="small">QC chưa nghiệm thu được 10 AC này tới khi BA sửa câu chữ:</p>
+          <p class="small" style="display:flex;flex-wrap:wrap;gap:6px"><code>US-04-AC-08</code> <code>US-05-AC-05</code> <code>US-06-AC-07</code> <code>US-06-AC-08</code> <code>US-07-AC-03</code> <code>US-07-AC-06</code> <code>US-07-AC-07</code> <code>US-07-AC-08</code> <code>US-07-AC-14</code> <code>US-09-AC-05</code></p>
+          <p class="small muted" style="margin:0"><code>US-02-AC-01</code> đã ra khỏi danh sách (gaps 0.12-draft): bộ lọc nhận thập phân và kẹp số âm về <code>0</code>, mọi dòng Examples pass.</p>
+        </div>
+      </div>
+
+      <div class="callout ok"><strong>Đã chốt BA 30/11/2026 — nơi lưu lịch sử thao tác (BR-19, BR-20, US-03-AC-06)</strong>Lưu ở audit log Mongo sẵn có của PI. BA chấp nhận 3 hệ quả: thiếu dòng lịch sử khi lỗi giữa bước ghi value và ghi lịch sử; lịch sử đường API trễ ([TBD - cần Dev xác nhận]) trong popup chi tiết; có thể trùng dòng do không chống trùng (giữ hành vi audit log hiện có).</div>
+      <p class="small muted">Nguồn: <code>technical-specs/_code-vs-business-gaps.md</code> 0.12-draft (<em>Hành vi đã chốt</em>, <em>Câu hỏi cần BA / PM trả lời</em>) · <code>_tech_review.md</code> vòng 10 · <code>packages/dynamic-field-report-sync/ynm-ecomheat.md</code>.</p>
+    </section>
+
+    <!-- 11 -->
+    <section id="qc">
+      <span class="eyebrow">11 · Điều kiện &amp; việc mở</span>
+      <h2>Điều kiện QC &amp; TBD phía Dev</h2>
+      <h3>Điều kiện QC duy nhất — Data Team (trước nghiệm thu US-09-AC-06)</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Việc</th><th>Owner</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="num">E1</td><td>Xác định service đọc queue đầu ra (vd <code>cl.eca.product_item_weekly</code>) và ghi Solr — chưa thấy trong <code>ynm-eca</code> / <code>ynm-ecomheat</code></td><td>Data Team</td><td><span class="badge b-tbd">TBD</span></td></tr>
+          <tr><td class="num">E1b</td><td>Mapper có dynamic field: thêm vào <code>fields</code> + <code>select</code>, so sánh dynamic field trong <code>where</code>, bật <code>isUpdate: true</code></td><td>Data Team</td><td><span class="badge b-tbd">TBD</span></td></tr>
+          <tr><td class="num">E2</td><td>Chạy kiểm US-09-AC-06 trên staging sau khi foundation deploy Solr field</td><td>Data Team</td><td><span class="badge b-tbd">TBD</span></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Quyết định kỹ thuật còn mở — không chặn implement</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Mục</th><th>Nội dung</th><th>Nguồn</th></tr></thead>
+        <tbody>
+          <tr><td>Index Mongo</td><td>Index đang có trên production; nơi khai (<code>@Schema</code> hay script vận hành); build nền giờ thấp điểm</td><td><code>ynm-ecomheat.md</code> §4.4, §7 #7</td></tr>
+          <tr><td>Độ trễ lịch sử</td><td>Lượt &lt; 1.000 PI đẩy tới 999 message — đo qua benchmark</td><td><code>social-listening-api.md</code> §3.6, §7 #2</td></tr>
+          <tr><td>Ack khi handler throw</td><td>Hành vi <code>@ynm/nestjs-rabbitmq</code>, ảnh hưởng cả <code>AuditLogEventWorker</code> khi Mongo lỗi</td><td><code>ynm-ecomheat.md</code> §7 #5</td></tr>
+          <tr><td>Script xóa field</td><td>Đếm PI còn value trên Solr rồi soft delete — đặt ở đâu chưa chốt</td><td><code>sl-api-migrates.md</code> §7 #5</td></tr>
+          <tr><td>Tên bảng / service</td><td>Nguồn định nghĩa field, <code>getDynamicFieldSolrNames</code></td><td><code>architecture.md</code> §5</td></tr>
+          <tr><td>Analysis Report</td><td>Tên service / entity đọc bảng định nghĩa field trong <code>ynm-ecomheat</code>, dùng chung với <code>DynamicFieldBulkWorker</code></td><td>report-sync <code>ynm-ecomheat.md</code> §8 #1</td></tr>
+          <tr><td>Tên giá trị</td><td><code>tracker_type</code> mới; giá trị Sync Mode mới (khuyến nghị <code>only_dynamic_fields</code>)</td><td>pm overview §4 · rs overview §7 #1</td></tr>
+          <tr><td>Field type Text</td><td>Wildcard hay n-gram — sau benchmark</td><td><code>solr-schemas.md</code> §7 #6</td></tr>
+          <tr><td>Event audit</td><td>Ghi dynamic field có phát <code>eca.update_directly_product_item</code> / <code>ecomheat.audit_log_event</code> không</td><td><code>social-listening-api.md</code> §7 #3 · Open</td></tr>
+          <tr><td>Deployment TH</td><td>Đợt 1 chỉ release VN. Mở TH: chờ BA xác nhận phạm vi, danh sách field và lock industry</td><td><code>architecture.md</code> §2 · TBD</td></tr>
+          <tr><td>Giữ dữ liệu lịch sử</td><td>Theo audit log hiện tại — FRD không đặt hạn xóa</td><td><code>sl-api-migrates.md</code> §4.2</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout ok"><strong>Tech review vòng 10: 5 Candidate vòng 9 đã sửa trong file</strong><ul class="small" style="margin:6px 0 0"><li>Test bộ lọc Number theo bảng US-02-AC-01 + hồi quy <code>Sell Price</code> / <code>Total Sold</code>.</li><li>Kẹp số âm: <code>-5</code> → <code>0</code>, không thành <code>5</code>.</li><li>Job nền chỉ ghi Solr PI đổi value.</li><li>Analysis Report đọc danh sách field trước khi tạo tracker (khớp code).</li><li>Bỏ câu chữ cũ "giả định", "bước <code>0.01</code>".</li></ul>
+        <p class="small" style="margin:8px 0 0">2 Candidate mới của vòng 10 cũng đã có trong file: <code>US-02-AC-01</code> ra khỏi danh sách AC chờ sửa FRD (gaps 0.12-draft); ô bộ lọc chỉ có <code>-</code> / <code>.</code> / <code>-.</code> coi là rỗng, có dòng test (<code>eca-tool.md</code> §E2, §E6).</p></div>
+    </section>
+
+    <!-- 12 -->
+    <section id="next">
+      <span class="eyebrow">12 · Kết luận</span>
+      <h2>Cần chốt sau buổi này</h2>
+      <ol class="steps">
+        <li><strong>BA</strong> sửa câu chữ FRD theo bảng mục <a href="#ba">10</a> (BR-25, BR-26, BR-28, EC-01/02/03/11, US-07-AC-03, US-09-AC-05, bảng bộ lọc) để 10 AC nghiệm thu được.</li>
+        <li><strong>BA</strong> bổ sung BR cho luồng Analysis Report chép value dynamic field (gợi ý mở rộng BR-27).</li>
+        <li><strong>Dev</strong> ước lượng 2 việc làm thêm: <code>rangeNumber</code> + <code>allowDecimal</code> (<code>eca-tool</code>), Analysis Report gửi thêm dynamic field (<code>ynm-ecomheat</code>).</li>
+        <li><strong>Data Team</strong> nhận owner E1 / E1b / E2 và mốc chạy kiểm staging.</li>
+        <li><strong>Dev</strong> chốt các TBD kỹ thuật ở mục 11 trong lúc code.</li>
+        <li><strong>Lead</strong> approve, cập nhật cột <em>Ready for Dev</em> trong ma trận FRD ↔ TDU; ship foundation trước.</li>
+      </ol>
+      <footer>
+        Nguồn: <code>technical-specs/_tech_review.md</code> (delta vòng 10, 30/11/2026) · <code>architecture.md</code> · <code>_code-vs-business-gaps.md</code> · <code>README.md</code> · <code>packages/*/overview.md</code> và child spec. Behaviour / BR / AC theo FRD <code>business-specs/07-F01-dynamic-field-product-management.md</code>.
+      </footer>
+    </section>
+  </main>
+</div>
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+    if (!('IntersectionObserver' in window) || !links.length) return;
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) { a.classList.remove('active'); });
+          var a = map[e.target.id]; if (a) a.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { obs.observe(s); });
+  })();
+</script>
+</body>
+</html>
