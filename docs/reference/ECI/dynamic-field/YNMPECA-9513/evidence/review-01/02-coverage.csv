@@ -1,0 +1,6 @@
+﻿ac,variant,source,status,tc,assertion
+US-06-AC-07,Mode,BR-25 / A1,COVERED,TC_SYNC_001,"`Select Data Set` chỉ có `By Specific Product Id`, không có lựa chọn khác"
+US-06-AC-07,Thường 5000,BR-25 / A1,COVERED,TC_SYNC_002,"Form nhận đủ 5.000 ID, không báo vượt giới hạn"
+US-06-AC-07,Thường 5001,BR-25 / A1,COVERED,TC_SYNC_003,"Form không chấp nhận ID thứ 5.001 (chặn, báo lỗi hoặc không cho gửi); không có quá 5.000 ID hợp lệ cho một request"
+US-06-AC-07,Admin 10000,BR-25 / A1,COVERED,TC_SYNC_004,"Form nhận đủ 10.000 ID, không báo vượt giới hạn"
+US-06-AC-07,Admin 10001,BR-25 / A1,COVERED,TC_SYNC_005,"Form không chấp nhận ID thứ 10.001 (chặn, báo lỗi hoặc không cho gửi)"

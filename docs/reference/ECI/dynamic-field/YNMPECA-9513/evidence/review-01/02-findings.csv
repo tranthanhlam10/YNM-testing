@@ -1,0 +1,3 @@
+﻿id,severity,location,issue,source,impact,fix,owner
+F1,MINOR,TC 001–005,Thiếu nhãn ưu tiên và loại case.,test-case-standard.md,Khó lọc case biên.,Đã bổ sung trong v2.,QC
+F2,MINOR,TP §6,Dẫn nhầm ID hai ca vượt trần.,TC 003 và 005,Kiểm nhầm ca tại trần.,Đã sửa tham chiếu trong v2.,QC
