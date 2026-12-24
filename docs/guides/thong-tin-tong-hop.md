@@ -1155,4 +1155,9 @@ volume
 product_created_at
 
 
-##
+## Câu lệnh đăng nhập vào k8s staging
+
+
+tsh logout --proxy=portal.younetmedia.com --user=<username>
+tsh kube ls
+tsh kube login ynm-k8s-ovh
