@@ -1,8 +1,8 @@
 # Test Case Review — 04-F05
 
-> `/ynm-qc-review-testcase` · 24/07/2026  
-> **Nguồn TC:** `C:\Users\nganltk.YNG\Downloads\[AI Studio][Crisis] AI Negative Level Classification - [Crisis] AI Negative Level Classification.csv`  
-> **Spec đối chiếu:** `SocialHeat/specs/04-crisis-realtime-monitoring/04-F05-crisis-negative-level-classification.md`  
+> `/ynm-qc-review-testcase` · 24/07/2026
+> **Nguồn TC:** `C:\Users\nganltk.YNG\Downloads\[AI Studio][Crisis] AI Negative Level Classification - [Crisis] AI Negative Level Classification.csv`
+> **Spec đối chiếu:** `SocialHeat/specs/04-crisis-realtime-monitoring/04-F05-crisis-negative-level-classification.md`
 > **Guideline:** Writing Standardized Test Cases v1.0 (YouNet)
 
 > **QC đọc gì:** Action board → §1 Fix → §2 Add → §3 Dup. Appendix chỉ khi cần bằng chứng / audit.

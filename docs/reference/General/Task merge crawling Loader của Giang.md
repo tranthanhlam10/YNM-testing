@@ -1,14 +1,11 @@
 # Task merge crawling Loader của Giang
 
-
 ## Scope
 
 - Merge các crawling-loader của các platform thành 1
 - Gom các Solr Lib của Loader, Updater, Pusher thành 1 file
 
-
 ## Các case cần phải check
-
 
 1. Functional
 - Kiểm tra xem khi chạy loader thì loader có chạy được service hay không
@@ -17,9 +14,7 @@
 - Kiểm tra xem khi chạy loader thì có lưu lại cursor hay không
 - Kiểm tra xem khi chạy loader thì có cache lại ở Redis hay không
 
-
 2. Config
-
 
 - enable: Bật hoặc tắt một bộ tải (loader) cụ thể trong dịch vụ cào dữ liệu.
 - country: Xác định quốc gia mục tiêu đang được thực hiện cào dữ liệu.
@@ -32,7 +27,6 @@
 - dataLoadBatchSize: Quy định số lượng tin nhắn được tải vào hàng đợi đầu ra trong mỗi đợt (batch).
 - delayTimeRules: Các quy tắc để thiết lập thời gian cào lại (next_crawling_time), giúp hệ thống lọc và sắp xếp dữ liệu trước khi đưa vào hàng đợi.
 
-
 3. Connection
 
 - Tắt Solr
@@ -40,29 +34,32 @@
 - Tắt Redis
 - Tắt mongo
 
-
 4. Các services khác
 - Crawler -> Hiện tại luồng crawl đã lấy đúng yêu cầu
 - Updater
 - Puser
-
 
 ## Cách chạy
 
 - K8s
 
 ynmpdp-5740-merge-crawling-loader-v2-testing-ynm-crawler-empty
+
+```bash
 kubectl get pods -n crawler-testing | grep ynmpdp-5740-
 kubectl exec -it ynmpdp-5740-merge-crawling-loader-v2-testing-ynm-crawler-e26pdz -n crawler-testing -- sh
 
 kubectl config use-context lamtt-k8s-local
+```
 
-
-- Redis: 
+- Redis:
 
 *Câu lệnh xóa key*
 - Chọn DB
+
+```sql
 select 1
+```
 
 - Kiểm tra key
 Keys Threads*
@@ -70,12 +67,10 @@ Keys Threads*
 - Xóa keys theo keyword
 EVAL "for _,k in ipairs(redis.call('keys','TH_PagePostCrawlingLoader')) do redis.call('del',k) end" 0
 
-
 - Số lượng key lớn
 SCAN 0 MATCH *URL*
 
 *DB 1*
-
 
 // Facebook
 UserEngagementCrawlingLoader
@@ -139,7 +134,6 @@ SharePostHighPriorityCrawlingLoader
 SharePostPriorityCrawlingLoader
 SharePostCrawlingLoader
 
-
 // Tiktok
 TiktokPostCrawlingLoader
 TiktokPostSlCrawlingLoader
@@ -158,8 +152,6 @@ TiktokCrisisTagPostCrawlingLoader
 TiktokKeywordPostCrawlingLoader
 TiktokCrisisKeywordPostCrawlingLoader
 TiktokAdsPostCrawlingLoader
-
-
 
 // Threads
 ThreadsSourcePostCrawlingLoader
@@ -185,8 +177,6 @@ ThreadsPotentialIdentityCrawlingLoader
 ThreadsIdentityCrawlingLoader
 ThreadsFollowersCrawlingLoader
 
-
-
 // News
 BlogDetailSourcesCrawlingLoader
 DetailSourcesCrawlingLoader
@@ -208,8 +198,6 @@ EcomArticleUrlByFirstPageCrawlingLoader
 NewsArticleUrlByFirstPageCrawlingLoader
 ReviewArticleUrlByFirstPageCrawlingLoader
 
-
-
 // Tiktok
 
 TiktokPostCrawlingLoader
@@ -230,17 +218,13 @@ TiktokKeywordPostCrawlingLoader
 TiktokCrisisKeywordPostCrawlingLoader
 TiktokAdsPostCrawlingLoader
 
-
-
 - Regex rabbitMQ
 
 // Câu lệnh 1
 
 (cl\.fb\.user_engagements_crawling_sources|cl\.fb\.page_engagements_crawling_sources|cl\.fb\.group_engagements_crawling_sources|cl\.fb\.engagement_by_id_crawling_sources|cl\.fb\.engagement_by_topic_crawling_sources|cl\      b\.unknown_identity_crawling_sources|cl\.fb\.group_identity_crawling_sources|cl\.fb\.user_identities_crawling_sources|cl\.fb\.page_identities_crawling_sources|cl\.fb\.group_identities_crawling_sources|cl\.fb\.user_iden      ty_crawling_sources|cl\.fb\.page_identity_crawling_sources|cl\.fb\.identity_graphql_identities_crawling_sources|cl\.fb\.user_identity_join_dates_crawling_sources|cl\.fb\.followers_crawling_sources|cl\.fb\.user_posts_cr      ling_sources|cl\.fb\.user_posts_auto_crisis_crawling_sources|cl\.fb\.user_posts_priority_crawling_sources|cl\.fb\.user_posts_socialheat_crawling_sources|cl\.fb\.user_posts_socialift_crawling_sources|cl\.fb\.page_posts_      awling_sources|cl\.fb\.page_posts_auto_crisis_crawling_sources|cl\.fb\.page_web_posts_crawling_sources|cl\.fb\.page_posts_priority_crawling_sources|cl\.fb\.page_posts_crisis_crawling_sources|cl\.fb\.group_posts_crawlin      sources|cl\.fb\.group_posts_auto_crisis_crawling_sources|cl\.fb\.group_web_posts_crawling_sources|cl\.fb\.group_posts_crisis_crawling_sources|cl\.fb\.group_posts_closed_crawling_sources|cl\.fb\.keyword_posts_crisis_cra      ing_sources|cl\.fb\.keyword_posts_non_crisis_crawling_sources|cl\.fb\.hashtag_posts_crisis_crawling_sources|cl\.fb\.hashtag_posts_non_crisis_crawling_sources|cl\.fb\.share_posts_high_priority_crawling_sources|cl\.fb\.s      re_posts_priority_crawling_sources|cl\.fb\.share_priority_crawling_sources|cl\.fb\.user_comments_crawling_sources|cl\.fb\.page_web_comments_crawling_sources|cl\.fb\.page_comments_crawling_sources|cl\.fb\.page_comments_      isis_crawling_sources|cl\.fb\.page_comments_priority_crawling_sources|cl\.fb\.page_comments_socialift_crawling_sources|cl\.fb\.page_comments_socialtrend_crawling_sources|cl\.fb\.group_web_comments_crawling_sources|cl\.      \.group_comments_crawling_sources|cl\.fb\.group_comments_priority_crawling_sources|cl\.fb\.group_comments_socialtrend_crawling_sources|cl\.fb\.closed_group_comments_crawling_sources|cl\.fb\.group_comments_closed_crisis      rawling_sources|cl\.tr\.source_posts_crawling_sources|cl\.tr\.source_posts_no_cookie_crawling_sources|cl\.tr\.source_posts_auto_crisis_crawling_sources|cl\.tr\.source_posts_auto_crisis_no_cookie_crawling_sources|cl\.tr      source_replies_crawling_sources|cl\.tr\.source_replies_no_cookie_crawling_sources|cl\.tr\.keyword_posts_crawling_sources|cl\.tr\.keyword_posts_no_cookie_crawling_sources|cl\.tr\.hashtag_posts_crawling_sources|cl\.tr\.h      htag_posts_no_cookie_crawling_sources|cl\.tr\.posts_comment_crawling_sources|cl\.tr\.posts_sub_comment_crawling_sources|cl\.tr\.reposts_crawling_sources|cl\.tr\.reposts_no_cookie_crawling_sources|cl\.tr\.post_engagemen      by_topic_crawling_sources|cl\.tr\.potential_identities_crawling_sources|cl\.tr\.identities_crawling_sources|cl\.tr\.followers_crawling_sources|cl\.tt\.posts_crawling_sources|cl\.tt\.posts_sl_crawling_sources|cl\.tt\.pr      rity_posts_crawling_sources|cl\.tt\.posts_info_crawling_sources|cl\.tt\.posts_info_st_crawling_sources|cl\.tt\.posts_comment_crawling_sources|cl\.tt\.priority_posts_comment_crawling_sources|cl\.tt\.sl_posts_comment_cra      ing_sources|cl\.tt\.user_info_crawling_sources|cl\.tt\.qualified_user_info_crawling_sources|cl\.tt\.user_info_sl_crawling_sources|cl\.tt\.sub_comment_crawling_sources|cl\.tt\.tag_posts_crawling_sources|cl\.tt\.crisis_t      _posts_crawling_sources|cl\.tt\.keyword_posts_crawling_sources|cl\.tt\.crisis_keyword_posts_crawling_sources|cl\.tt\.ads_posts_crawling_sources|high_priority_detail_url_info|detail_url_info|crisis_detail_url_info|norma      priority_detail_url_info|cl\.news\.crisis_keyword\.crawling_sources|cl\.news\.article_urls_from_crisis_keyword_crawling_sources|cl\.news\.article_urls_from_keyword_crawling_sources|cl\.news\.article_urls_from_crisis_ke      ord_by_api_crawling_sources|cl\.news\.article_urls_crawling_sources
 
-
-
-// Câu lệnh 2 
+// Câu lệnh 2
 
 (cl.fb.user_engagements_crawling_sources|cl.fb.page_engagements_crawling_sources|cl.fb.group_engagements_crawling_sources|cl.fb.engagement_by_id_crawling_sources|cl.fb.engagement_by_topic_crawling_sources|cl.fb.unknown
      dentity_crawling_sources|cl.fb.group_identity_crawling_sources|cl.fb.user_identities_crawling_sources|cl.fb.page_identities_crawling_sources|cl.fb.group_identities_crawling_sources|cl.fb.user_identity_crawling_sources|
@@ -315,9 +299,7 @@ cl.fb.group_comments_socialtrend_crawling_sources
 cl.fb.closed_group_comments_crawling_sources
 cl.fb.group_comments_closed_crisis_crawling_sources
 
-
 2. Threads
-
 
 cl.tr.source_posts_crawling_sources
 cl.tr.source_posts_no_cookie_crawling_sources
@@ -341,11 +323,7 @@ cl.tr.potential_identities_crawling_sources
 cl.tr.identities_crawling_sources
 cl.tr.followers_crawling_sources
 
-
-
 3. Youtube -> Hiện tại không có queue nào cần loader lên
-
-
 
 4. Tiktok
 
@@ -379,8 +357,6 @@ cl.news.article_urls_from_keyword_crawling_sources
 cl.news.article_urls_from_crisis_keyword_by_api_crawling_sources
 cl.news.article_urls_crawling_sources
 
-
-
 - Crawling-loader cũ
 
 ynm-cl-yt-crawling-loader-service-staging
@@ -388,8 +364,6 @@ ynm-cl-tt-crawling-loader-service-staging
 ynm-cl-tr-crawling-loader-service-staging
 ynm-cl-fb-crawling-loader-service-staging
 ynm-cl-news-crawling-loader-service-staging
-
-
 
 - mySQL
 
@@ -457,7 +431,6 @@ SHARE_POST_HIGH_PRIORITY_CRAWLING_LOADER
 SHARE_POST_PRIORITY_CRAWLING_LOADER
 SHARE_POST_CRAWLING_LOADER
 
-
 // Tiktok
 TIKTOK_POST_CRAWLING_LOADER
 TIKTOK_POST_SL_CRAWLING_LOADER
@@ -476,7 +449,6 @@ TIKTOK_CRISIS_TAG_POST_CRAWLING_LOADER
 TIKTOK_KEYWORD_POST_CRAWLING_LOADER
 TIKTOK_CRISIS_KEYWORD_POST_CRAWLING_LOADER
 TIKTOK_ADS_POST_CRAWLING_LOADER
-
 
 // News
 BLOG_DETAIL_SOURCES_CRAWLING_LOADER
@@ -498,7 +470,6 @@ BLOG_ARTICLE_URL_BY_FIRST_PAGE_CRAWLING_LOADER
 ECOM_ARTICLE_URL_BY_FIRST_PAGE_CRAWLING_LOADER
 NEWS_ARTICLE_URL_BY_FIRST_PAGE_CRAWLING_LOADER
 REVIEW_ARTICLE_URL_BY_FIRST_PAGE_CRAWLING_LOADER
-
 
 // Threads
 
@@ -533,10 +504,7 @@ THREADS_POTENTIAL_IDENTITY_CRAWLING_LOADER
 THREADS_IDENTITY_CRAWLING_LOADER
 THREADS_FOLLOWERS_CRAWLING_LOADER
 
-
-
 // Tiktok
-
 
 TIKTOK_POST_CRAWLING_LOADER
 TIKTOK_POST_SL_CRAWLING_LOADER
@@ -556,12 +524,11 @@ TIKTOK_KEYWORD_POST_CRAWLING_LOADER
 TIKTOK_CRISIS_KEYWORD_POST_CRAWLING_LOADER
 TIKTOK_ADS_POST_CRAWLING_LOADER
 
-
-
 - Câu lệnh chạy
 
 #Facebook
 
+```bash
 export USER_ENGAGEMENT_CRAWLING_LOADER_ENABLE=false
 export PAGE_ENGAGEMENT_CRAWLING_LOADER_ENABLE=false
 export GROUP_ENGAGEMENT_CRAWLING_LOADER_ENABLE=false
@@ -622,9 +589,11 @@ export HASHTAG_POST_NON_CRISIS_CRAWLING_LOADER_ENABLE=false
 export SHARE_POST_HIGH_PRIORITY_CRAWLING_LOADER_ENABLE=false
 export SHARE_POST_PRIORITY_CRAWLING_LOADER_ENABLE=false
 export SHARE_POST_CRAWLING_LOADER_ENABLE=false
+```
 
 #Tiktok
 
+```bash
 export TIKTOK_POST_CRAWLING_LOADER_ENABLE=false
 export TIKTOK_POST_SL_CRAWLING_LOADER_ENABLE=false
 export TIKTOK_PRIORITY_POST_CRAWLING_LOADER_ENABLE=false
@@ -642,10 +611,11 @@ export TIKTOK_CRISIS_TAG_POST_CRAWLING_LOADER_ENABLE=false
 export TIKTOK_KEYWORD_POST_CRAWLING_LOADER_ENABLE=false
 export TIKTOK_CRISIS_KEYWORD_POST_CRAWLING_LOADER_ENABLE=false
 export TIKTOK_ADS_POST_CRAWLING_LOADER_ENABLE=false
-
+```
 
 #Threads
 
+```bash
 export THREADS_SOURCE_POST_CRAWLING_LOADER_ENABLE=false
 export THREADS_SOURCE_POST_NO_COOKIE_CRAWLING_LOADER_ENABLE=false
 export THREADS_SOURCE_POST_AUTO_CRISIS_CRAWLING_LOADER_ENABLE=false
@@ -663,18 +633,12 @@ export COMMENT_SUB_COMMENT_CRAWLING_LOADER_ENABLE=false
 export PRIORITY_COMMENT_SUB_COMMENT_CRAWLING_LOADER_ENABLE=false
 export CRISIS_COMMENT_SUB_COMMENT_CRAWLING_LOADER_ENABLE=false
 
-
-
 export REPOST_CRAWLING_LOADER_CYCLE='*/100 * * * *'
 export REPOST_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK='1'
 export REPOST_CRAWLING_LOADER_MAX_MSG_IN_QUEUE='50000'
 export REPOST_CRAWLING_LOADER_DATA_LOAD_BATCH_SIZE='10'
 export REPOST_CRAWLING_LOADER_DEFAULT_DATA_DURATION='10days'
 export REPOST_CRAWLING_LOADER_ENABLE=false
-
-
-
-
 
 export REPOST_NO_COOKIE_CRAWLING_LOADER_CYCLE='*/10 * * * *'
 export REPOST_NO_COOKIE_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=45
@@ -683,9 +647,7 @@ export REPOST_NO_COOKIE_CRAWLING_LOADER_DATA_LOAD_BATCH_SIZE=7
 export REPOST_NO_COOKIE_CRAWLING_LOADER_DEFAULT_DATA_DURATION='1months'
 export REPOST_NO_COOKIE_CRAWLING_LOADER_ENABLE=false
 
-
 export POST_ENGAGEMENT_BY_TOPIC_CRAWLING_LOADER_ENABLE=false
-
 
 export THREADS_POTENTIAL_IDENTITY_CRAWLING_LOADER_CYCLE='*/1 * * * *'
 export THREADS_POTENTIAL_IDENTITY_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=90
@@ -694,10 +656,11 @@ export THREADS_POTENTIAL_IDENTITY_CRAWLING_LOADER_DATA_LOAD_BATCH_SIZE=55
 export THREADS_POTENTIAL_IDENTITY_CRAWLING_LOADER_ENABLE=false
 export THREADS_IDENTITY_CRAWLING_LOADER_ENABLE=false
 export THREADS_FOLLOWERS_CRAWLING_LOADER_ENABLE=false
-
+```
 
 #News
 
+```bash
 export BLOG_DETAIL_SOURCES_CRAWLING_LOADER_ENABLE=false
 export DETAIL_SOURCES_CRAWLING_LOADER_ENABLE=false
 export HIGH_PRIORITY_ECOM_REVIEW_DETAIL_SOURCES_CRAWLING_LOADER_ENABLE=true
@@ -715,40 +678,30 @@ export ECOM_ARTICLE_URL_BY_FIRST_PAGE_CRAWLING_LOADER_ENABLE=true
 export NEWS_ARTICLE_URL_BY_FIRST_PAGE_CRAWLING_LOADER_ENABLE=true
 export REVIEW_ARTICLE_URL_BY_FIRST_PAGE_CRAWLING_LOADER_ENABLE=true
 
-
-
 NODE_ENV=testing yarn start --scope=@ynm/cl-crawling-loader-service
-
-
-
-
+```
 
 ## Note
 
-
 Initialized the current monitoring script {"id":"SOURCE_REPLY_NO_COOKIE_CRAWLING_LOADER","country":"VN","cursor":"*"}
-
-
-
 
 // Những config cần phải test cho data loader
 
+```bash
 export PAGE_POST_CRAWLING_LOADER_CYCLE="0 */24 * * *" -> Config này đã đúng
 export PAGE_POST_CRAWLING_LOADER_DATA_LOAD_BATCH_SIZE=100 -> 7
 export PAGE_POST_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=77 -> Config này đã đúng
 export PAGE_POST_CRAWLING_LOADER_DEFAULT_DATA_DURATION="12months"
-
-
-
-
+```
 
 1. Crawler
 
+```bash
 export HTTP_PORT=9995
 export LOG_LEVEL=debug
- 
+
 export MYSQL_NEWS_CONNECTION_DATABASE=crawling
- 
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.tr.reposts_no_cookie_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.tr.reposts_no_cookie_crawling_requests
 export CRAWLER_CONFIG_CRAWLED_SOURCE_EXCHANGE=cl.tr.crawled_source
@@ -757,14 +710,14 @@ export CRAWLER_CONFIG_CRAWLED_SOURCE_ROUTING_KEY=cl.10.*.*.reposts_no_cookie
 export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.resolved_source
 export CRAWLER_CONFIG_RESOLVED_SOURCE_ROUTING_KEY=cl.10.*.*.reposts_no_cookie.next_page
 export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
- 
+
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=TR_UNAUTHORIZED_CRAWLER
 export CRAWLER_CONFIG_PAGING_ENABLE=false
- 
+
 export BUILDER_ENABLE=true
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
- 
+
 export CRAWLER_ENABLE=true
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
@@ -773,24 +726,24 @@ export RESOLVER_ENABLE=true
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
- 
-yarn start --scope=@ynm/cl-tr-repost-crawler-service
 
+yarn start --scope=@ynm/cl-tr-repost-crawler-service
+```
 
 2. Loader nước ngoài
 
-
+```bash
 export REDIS_KEY_PREFIX='TH_'
 
 export HTTP_PORT=9997
 export GRPC_PORT=9011
 export LOG_LEVEL=debug
-    
+
 export LOG_LEVEL=debug
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
-    
+
 export RABBIT_HEARTBEAT=10
 
 export GROUP_POST_CRAWLING_LOADER_ENABLE=true
@@ -806,51 +759,41 @@ export GROUP_POST_CRAWLING_LOADER_FILTERS_0_FB_USER_TYPE=3
 
 NODE_ENV=testing_th yarn start --scope=@ynm/cl-fb-crawling-loader-service
 
-
-
-
-
-
-
-
 export REDIS_KEY_PREFIX='TH_'
- 
+
 export HTTP_PORT=9997
 export GRPC_PORT=9011
 export LOG_LEVEL=debug
-    
+
 export LOG_LEVEL=debug
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
-    
+
 export RABBIT_HEARTBEAT=10
-  
+
 export PAGE_POST_CRAWLING_LOADER_ENABLE=true
 export PAGE_POST_CRAWLING_LOADER_COUNTRY=TH
 export PAGE_POST_CRAWLING_LOADER_OUTPUT_QUEUE=cl.fb.page_posts_crawling_sources
 export PAGE_POST_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=5000
-  
+
 export PAGE_POST_CRAWLING_LOADER_FILTERS_0_FB_USER_TYPE=2
-  
+
 NODE_ENV=testing_th yarn start --scope=@ynm/cl-crawling-loader-service
 
-
-
-
 export REDIS_KEY_PREFIX='TH_'
- 
+
 export HTTP_PORT=9997
 export GRPC_PORT=9011
 export LOG_LEVEL=debug
-   
+
 export LOG_LEVEL=debug
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
-   
+
 export RABBIT_HEARTBEAT=10
- 
+
 export USER_POST_CRAWLING_LOADER_ENABLE=true
 export USER_POST_CRAWLING_LOADER_COUNTRY=TH
 export USER_POST_CRAWLING_LOADER_OUTPUT_QUEUE=cl.fb.user_posts_crawling_sources
@@ -859,18 +802,21 @@ export USER_POST_CRAWLING_LOADER_CYCLE="0 */24 * * *"
 export USER_POST_CRAWLING_LOADER_DATA_LOAD_BATCH_SIZE=100
 export USER_POST_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=10
 export USER_POST_CRAWLING_LOADER_DEFAULT_DATA_DURATION="12months"
- 
-export USER_POST_CRAWLING_LOADER_FILTERS_0_FB_USER_TYPE=1
- 
-NODE_ENV=testing_th yarn start --scope=@ynm/cl-crawling-loader-service
 
+export USER_POST_CRAWLING_LOADER_FILTERS_0_FB_USER_TYPE=1
+
+NODE_ENV=testing_th yarn start --scope=@ynm/cl-crawling-loader-service
+```
 
 ## Updater
 
-
+```bash
 export IDENTITIES_ENABLE=true
+```
 
 # * Facebook *
+
+```bash
 export FB_POST_ENABLE=true
 export FB_POST_MAX_WAITING_TIME=1
 export FB_POST_PREFETCH_MESSAGES=1000
@@ -880,8 +826,11 @@ export ENGAGEMENTS_BY_TOPIC_ENABLE=true
 export ENGAGEMENTS_BY_TOPIC_MAX_WAITING_TIME=1
 export ENGAGEMENTS_BY_TOPIC_PREFETCH_MESSAGES=1000
 export ENGAGEMENTS_BY_TOPIC_BATCH_SIZE=100
+```
 
 # * News *
+
+```bash
 export ARTICLE_TITLE_UPDATER_ENABLE=true
 export ARTICLE_TITLE_UPDATER_MAX_WAITING_TIME=1
 export ARTICLE_TITLE_UPDATER_PREFETCH_MESSAGES=1000
@@ -891,8 +840,11 @@ export CATEGORY_LINK_UPDATER_ENABLE=true
 export CATEGORY_LINK_UPDATER_MAX_WAITING_TIME=1
 export CATEGORY_LINK_UPDATER_PREFETCH_MESSAGES=1000
 export CATEGORY_LINK_UPDATER_BATCH_SIZE=100
+```
 
 # * Threads *
+
+```bash
 export POTENTIAL_IDENTITIES_ENABLE=true
 export POTENTIAL_IDENTITIES_MAX_WAITING_TIME=1
 export POTENTIAL_IDENTITIES_PREFETCH_MESSAGES=1000
@@ -912,8 +864,11 @@ export TR_REPLIES_ENABLE=true
 export TR_REPLIES_MAX_WAITING_TIME=1
 export TR_REPLIES_PREFETCH_MESSAGES=1000
 export TR_REPLIES_BATCH_SIZE=100
+```
 
 # * Tiktok *
+
+```bash
 export TT_POSTS_ENABLE=true
 export TT_POSTS_MAX_WAITING_TIME=1
 export TT_POSTS_PREFETCH_MESSAGES=1000
@@ -924,15 +879,12 @@ export TRANSCRIPT_MAX_WAITING_TIME=1
 export TRANSCRIPT_PREFETCH_MESSAGES=1000
 export TRANSCRIPT_BATCH_SIZE=100
 
-
 yarn testing --scope=@ynm/cl-source-updater-service
-
-
-
+```
 
 ## Pusher
 
-
+```bash
 export POST_2_SOLR_FB_POST_ENABLE=true
 export POST_2_SOLR_TR_POST_ENABLE=true
 export REPLY_2_SOLR_TR_REPLY_ENABLE=true
@@ -954,9 +906,8 @@ export NEWS_COMMENT_2_SOLR_NEWS_COMMENT_ENABLE=true
 export COMMENT_2_SOLR_YT_COMMENT_ENABLE=true
 export POST_2_SOLR_IG_POST_ENABLE=true
 
-
 NODE_ENV=testing yarn start --scope=@ynm/cl-data-pusher-service
-
+```
 
 ## Những việc cần check lại ở testing
 
@@ -970,11 +921,8 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-data-pusher-service
 
 5. ynm-cl-yt-crawling-loader-service-testing -> DONE
 
-
 6. luồng loader nước ngoài -> DONE
 ynm-cl-fb-crawling-loader-service-th-testing
-
-
 
 ## Những việc cần check lại ở staging
 
@@ -988,10 +936,8 @@ ynm-cl-fb-crawling-loader-service-th-testing
 
 5. ynm-cl-yt-crawling-loader-service-staging -> DONE
 
-
 6. luồng loader nước ngoài -> DONE
 ynm-cl-fb-crawling-loader-service-th-staging
-
 
 -> Hiện tại đang bị sai CI/CD, nên đang check ở DB 3 -> Hiện tại Giang đã chỉnh lại CI/CID
 

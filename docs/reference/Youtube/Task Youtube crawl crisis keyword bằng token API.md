@@ -1,9 +1,7 @@
-# Task Youtube crawl crisis keyword bằng token API 
-
+# Task Youtube crawl crisis keyword bằng token API
 
 ## Mục tiêu
 Hiện tại các keyword crisis đang crawl khá chậm, nên phải cần có luồng khác đem đi crawl các keyword đó để keyword crisis đáp ứng được với yêu cầu của Bussiness
-
 
 ## Giải pháp
 
@@ -115,16 +113,15 @@ Service Data Pusher consume mentions, posts, identities từ queue:
 
 Service Data Pusher insert mention, post, identity, article URL vào compatible database.
 
-
-
 ## Cách chạy
 
-
 youtube-ynmpdp-5133-testing-ynm-crawler-empty
+
+```bash
 kubectl get pods -n crawler-testing | grep youtube-ynmpdp-5133-testing-ynm-crawler-empty
 kubectl exec -it youtube-ynmpdp-5133-testing-ynm-crawler-empty-ddfd7f5bf-pxscs -n crawler-testing -- sh
 kubectl config use-context lamtt-k8s-local
-
+```
 
 // Các key trên cursor của crawling loader
 
@@ -133,26 +130,20 @@ YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER
 
 // Check cases token nếu bị hết quota thì phải block 1 ngày
 
-
-// 
+//
 updated_at: ["2025-08-11T7:25:42Z" TO *]
-
-
-
 
 // crawler_type
 YT_POST_FROM_CRISIS_KEYWORD_CRAWLER
 YT_POST_FROM_KEYWORD_CRAWLER
 
-
-
-
-crawler_type IN ( 'YT_POST_FROM_CRISIS_KEYWORD_CRAWLER', 'YT_POST_FROM_KEYWORD_CRAWLER'  ) 
+crawler_type IN ( 'YT_POST_FROM_CRISIS_KEYWORD_CRAWLER', 'YT_POST_FROM_KEYWORD_CRAWLER'  )
 
 ## Câu lệnh script để chạy các services
 
 Câu query số lượng load lên của từng luồng
 
+```sql
 SELECT `id`, `type`, `keyword`, `last_crawl_date`, `last_crawl_cursor`
 FROM monitoring_master.`monitor_keywords_v2`
 WHERE `type` IN ("CRISIS_TRACKING")
@@ -164,12 +155,9 @@ WHERE `type` IN ("CRISIS_TRACKING")
             OR (`type` = "CRISIS_TRACKING" AND `last_crawl_date` < NOW() - INTERVAL 30 MINUTE))
     AND (`expiry_date` > NOW())
 ORDER BY `last_crawl_date` ASC
+```
 
-
-
-
-
-
+```sql
 SELECT `id`, `type`, `keyword`, `last_crawl_date`, `last_crawl_cursor`, `updated_date_keyword`
 FROM `monitor_keywords_v2`
 WHERE `type` IN ("BRAND_TRACKING", "CAMPAIGN_TRACKING")
@@ -182,27 +170,15 @@ WHERE `type` IN ("BRAND_TRACKING", "CAMPAIGN_TRACKING")
             OR (`type` = "CAMPAIGN_TRACKING" AND `updated_date_keyword` < NOW() - INTERVAL 2 HOUR))
     AND (`expiry_date` > NOW())
 ORDER BY `updated_date_keyword` ASC
-
-
-
-
-
-
-
-
-
-
+```
 
 ### Loader
 
-
-
-
-
+```bash
 export NODE_ENV=testing
 export HTTP_PORT=9999
 export GRPC_PORT=9011
-  
+
 export YOUTUBE_POST_FROM_CRISIS_KEYWORD_CRAWLING_LOADER_ENABLE=true
 export YOUTUBE_POST_FROM_CRISIS_KEYWORD_CRAWLING_LOADER_CRAWL_INTERVAL='{"brandTracking":{"amount":4,"unit":"hour"},"campaignTracking":{"amount":2,"unit":"hour"},"crisisTracking":{"amount":30,"unit":"minute"}}'
 export YOUTUBE_POST_FROM_CRISIS_KEYWORD_CRAWLING_LOADER_CYCLE="*/1 * * * *"
@@ -211,7 +187,7 @@ export YOUTUBE_POST_FROM_CRISIS_KEYWORD_CRAWLING_LOADER_DEFAULT_DATA_DURATION=7d
 export YOUTUBE_POST_FROM_CRISIS_KEYWORD_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=100
 export YOUTUBE_POST_FROM_CRISIS_KEYWORD_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=60
 export YOUTUBE_POST_FROM_CRISIS_KEYWORD_CRAWLING_LOADER_OUTPUT_QUEUE=cl.yt.posts_from_crisis_keyword_crawling_sources
-  
+
 export YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER_ENABLE=true
 export YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER_CRAWL_INTERVAL='{"brandTracking":{"amount":4,"unit":"hour"},"campaignTracking":{"amount":2,"unit":"hour"},"crisisTracking":{"amount":30,"unit":"minute"}}'
 export YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER_CYCLE="*/1 * * * *"
@@ -220,36 +196,34 @@ export YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER_DEFAULT_DATA_DURATION=12months
 export YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=100
 export YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=60
 export YOUTUBE_POST_FROM_KEYWORD_CRAWLING_LOADER_OUTPUT_QUEUE=cl.yt.posts_from_keyword_crawling_sources
-  
+
 export LOG_LEVEL=debug
-  
+
 export MYSQL_DEFAULT_CONNECTION_DATABASE=ynm_crawling_loaders
 export MYSQL_NEWS_APP_CONNECTION_DATABASE=monitoring_master
-  
+
 export RABBIT_HEARTBEAT=10
-  
+
 export REDIS_DB=1
 export REDIS_MAX_RETRIES_PER_REQUEST=null
-  
+
 yarn start --scope=@ynm/cl-yt-crawling-loader-service
-
-
-
-
+```
 
 ### Crawler (Non-crisis keyword):
 
+```bash
 export NODE_ENV=testing
-  
+
 export HTTP_PORT=9977
 export GRPC_PORT=9011
- 
+
 export TOKEN_MANAGER_SERVICE_HOST=localhost
 export TOKEN_MANAGER_SERVICE_PORT=9021
- 
+
 export YOUTUBE_API_SERVICE_MAXRETRIES=10
 export YOUTUBE_API_SERVICE_TIMEOUT=45000
-    
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.yt.posts_from_keyword_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.yt.posts_from_keyword_crawling_requests
 export CRAWLER_CONFIG_CRAWLED_SOURCE_EXCHANGE=cl.yt.crawled_source
@@ -261,42 +235,43 @@ export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
 export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=YT_TOKEN_CUA_LAMTT
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=""
 export CRAWLER_CONFIG_PAGING_ENABLE=true
-    
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-    
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-   
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=5
 export RESOLVER_ENABLE=true
 export LOG_LEVEL=debug
- 
+
 export RABBIT_HEARTBEAT=10
- 
+
 export REDIS_DB=3
 export REDIS_MAX_RETRIES_PER_REQUEST=null
-    
-yarn start --scope=@ynm/cl-yt-post-from-keyword-crawler-service
 
+yarn start --scope=@ynm/cl-yt-post-from-keyword-crawler-service
+```
 
 ### Crawler (Crisis keyword):
 
+```bash
 export NODE_ENV=testing
-  
+
 export HTTP_PORT=9998
 export GRPC_PORT=9011
- 
+
 export TOKEN_MANAGER_SERVICE_HOST=localhost
 export TOKEN_MANAGER_SERVICE_PORT=9021
- 
+
 export YOUTUBE_API_SERVICE_MAXRETRIES=10
 export YOUTUBE_API_SERVICE_TIMEOUT=45000
-    
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.yt.posts_from_crisis_keyword_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.yt.posts_from_crisis_keyword_crawling_requests
 export CRAWLER_CONFIG_CRAWLED_SOURCE_EXCHANGE=cl.yt.crawled_source
@@ -308,54 +283,52 @@ export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
 export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=YT_TOKEN_CUA_LAMTT
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=""
 export CRAWLER_CONFIG_PAGING_ENABLE=true
-    
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-    
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-   
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=5
 export RESOLVER_ENABLE=true
- 
+
 export LOG_LEVEL=debug
- 
+
 export RABBIT_HEARTBEAT=10
- 
+
 export REDIS_DB=3
 export REDIS_MAX_RETRIES_PER_REQUEST=null
-    
-yarn start --scope=@ynm/cl-yt-post-from-keyword-crawler-service
 
+yarn start --scope=@ynm/cl-yt-post-from-keyword-crawler-service
+```
 
 ### Token manager
 
+```bash
 export HTTP_PORT=9020
 export GRPC_PORT=9021
-  
+
 export LOG_LEVEL=debug
-  
+
 export TOKEN_CONFIGS_YT_TOKEN_CUA_LAMTT_IN_USED_TIMEOUT=15000
 export TOKEN_CONFIGS_YT_TOKEN_CUA_LAMTT_IN_PENDING_TIMEOUT=5000
 export TOKEN_CONFIGS_YT_TOKEN_CUA_LAMTT_IN_BLOCKED_TIMEOUT=43200000
- 
-export MYSQL_CONNECTION_PORT=6033 
+
+export MYSQL_CONNECTION_PORT=6033
 export MYSQL_CONNECTION_DATABASE=ynm_tokens
- 
+
 export TOKEN_MANAGER_SERVICE_HOST=localhost
 export TOKEN_MANAGER_SERVICE_PORT=9021
-  
+
 yarn start --scope=@ynm/token-manager-service
-
-
+```
 
 ## Những queue cần lưu ý cho quá trình  check
-
-
 
 // Non crisis
 cl.yt.posts_from_keyword_crawling_sources
@@ -376,7 +349,6 @@ cl.identities_2_solr_identities
 
 cl.identities_2_redis_identities
 
-
 // Crisis
 cl.yt.posts_from_crisis_keyword_crawling_sources
 
@@ -396,26 +368,23 @@ cl.identities_2_solr_identities
 
 cl.identities_2_redis_identities
 
-
-
 // Câu Regex để lấy các queue
 
 cl.(mentions_2_solr_mentions|cl.keywords_finished_sources
 |posts_2_solr_yt_posts|identities_finished_sources|identities_2_redis_identities|identities_2_solr_identities|yt.posts_from_keyword_crawling_sources|yt.posts_from_keyword_crawling_requests|yt.posts_from_keyword_crawled_sources|yt.posts_from_keyword_crawling_sources_next_pages|yt.posts_from_crisis_keyword_crawling_sources|yt.posts_from_crisis_keyword_crawling_requests|yt.posts_from_crisis_keyword_crawled_sources|yt.posts_from_crisis_keyword_crawling_sources_next_pages)
 
-
 Nhờ Huy config lại chỗ pusher và updater thành những queue riêng LamTT để chạy
 
-
 // Cau query cua token
-crawler_type IN ( 'YT_TOKEN_CUA_LAMTT', '1_YT_TOKEN_CUA_LAMTT'  ) 
-
+crawler_type IN ( 'YT_TOKEN_CUA_LAMTT', '1_YT_TOKEN_CUA_LAMTT'  )
 
 ## Message mẫu
 
 1. Message loader
 
 // Crisis
+
+```json
 {
   "id": 1,
   "retries": 0,
@@ -435,8 +404,9 @@ crawler_type IN ( 'YT_TOKEN_CUA_LAMTT', '1_YT_TOKEN_CUA_LAMTT'  )
     "last_crawl_date": null
   }
 }
+```
 
-
+```json
 {
   "id": 3491728,
   "retries": 0,
@@ -456,6 +426,7 @@ crawler_type IN ( 'YT_TOKEN_CUA_LAMTT', '1_YT_TOKEN_CUA_LAMTT'  )
     "last_crawl_date": null
   }
 }
+```
 
 // Non Crisis
 
@@ -478,9 +449,7 @@ crawler_type IN ( 'YT_TOKEN_CUA_LAMTT', '1_YT_TOKEN_CUA_LAMTT'  )
     "last_crawl_date": null
   }
 
-
-
-
+```json
 {
   "id": 577246,
   "retries": 0,
@@ -500,11 +469,11 @@ crawler_type IN ( 'YT_TOKEN_CUA_LAMTT', '1_YT_TOKEN_CUA_LAMTT'  )
     "last_crawl_date": null
   }
 }
-
+```
 
 #### Script chạy đỡ của pusher
 
-
+```bash
 export HTTP_PORT=9014
 export GRPC_PORT=9011
 export LOG_LEVEL=debug
@@ -512,7 +481,7 @@ export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
 export RABBIT_HEARTBEAT=10
-  
+
 export MENTION_2_SOLR_MENTION_BATCH_SIZE=500
 export MENTION_2_SOLR_MENTION_CONCURRENCY=5
 export MENTION_2_SOLR_MENTION_ENABLE=true
@@ -521,8 +490,7 @@ export MENTION_2_SOLR_MENTION_INPUT_QUEUE=cl.mentions_2_solr_mentions
 export MENTION_2_SOLR_MENTION_PREFETCH_MESSAGES=1000
 export MENTION_2_SOLR_MENTION_ROUTING_KEY=cl.*.mentions
 export MENTION_2_SOLR_MENTION_MAX_WAITING_TIME=60
-  
- 
+
 export IDENTITY_2_SOLR_IDENTITY_INPUT_EXCHANGE=cl.resolved_data
 export IDENTITY_2_SOLR_IDENTITY_ROUTING_KEY=cl.*.identities
 export IDENTITY_2_SOLR_IDENTITY_INPUT_QUEUE=cl.identities_2_solr_identities
@@ -530,7 +498,6 @@ export IDENTITY_2_SOLR_IDENTITY_ENABLE=true
 export IDENTITY_2_SOLR_IDENTITY_BATCH_SIZE=100
 export IDENTITY_2_SOLR_IDENTITY_PREFETCH_MESSAGES=1000
 
-  
 export IDENTITY_2_REDIS_IDENTITY_INPUT_EXCHANGE=cl.resolved_data
 export IDENTITY_2_REDIS_IDENTITY_ROUTING_KEY=cl.*.identities
 export IDENTITY_2_REDIS_IDENTITY_INPUT_QUEUE=cl.identities_2_redis_identities
@@ -544,45 +511,36 @@ export POST_2_SOLR_YT_POST_INPUT_QUEUE=cl.yt.posts_2_solr_tr_posts
 export POST_2_SOLR_YT_POST_ENABLE=true
 export POST_2_SOLR_YT_POST_BATCH_SIZE=100
 export POST_2_SOLR_YT_POST_PREFETCH_MESSAGES=1000
-  
+
 export REDIS_DB=3
 export REDIS_MAX_RETRIES_PER_REQUEST=null
-  
-  
+
 NODE_ENV=testing yarn start --scope=@ynm/cl-data-pusher-service
-
-
-
-
+```
 
 ## Những cases cần check lại ở testing
-ynm-cl-yt-crawling-loader-service-testing 
-ynm-cl-yt-post-from-crisis-keyword-service-testing -> DONE 
+ynm-cl-yt-crawling-loader-service-testing
+ynm-cl-yt-post-from-crisis-keyword-service-testing -> DONE
 ynm-cl-yt-post-from-keyword-service-testing -> DONE
-
 
 ## Những cases cần check lại ở staging
 ynm-cl-yt-crawling-loader-service-staging -> DONE
-ynm-cl-yt-post-from-crisis-keyword-service-staging -> DONE 
+ynm-cl-yt-post-from-crisis-keyword-service-staging -> DONE
 ynm-cl-yt-post-from-keyword-service-staging  -> DONE
 
-
-
-
-
 ynmpdp-5133-staging-ynm-crawler-empty
+
+```bash
 kubectl get pods -n crawler-staging | grep ynmpdp-5133-staging-ynm-crawler-empty
 kubectl exec -it ynmpdp-5133-staging-ynm-crawler-empty-746688f5f6-st5qw -n crawler-staging -- sh
 kubectl config use-context lamtt-k8s-ovh
-
-
 
 export HTTP_PORT=9998
 export GRPC_PORT=9011
 
 export YOUTUBE_API_SERVICE_MAXRETRIES=10
 export YOUTUBE_API_SERVICE_TIMEOUT=45000
-    
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.yt.posts_from_crisis_keyword_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.yt.posts_from_crisis_keyword_crawling_requests
 export CRAWLER_CONFIG_CRAWLED_SOURCE_EXCHANGE=cl.yt.crawled_source
@@ -594,11 +552,11 @@ export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
 export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=YT_POST_FROM_CRISIS_KEYWORD_CRAWLER
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=""
 export CRAWLER_CONFIG_PAGING_ENABLE=true
-    
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-    
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
@@ -614,5 +572,6 @@ export RABBIT_HEARTBEAT=10
 
 export REDIS_DB=3
 export REDIS_MAX_RETRIES_PER_REQUEST=null
-    
+
 yarn start --scope=@ynm/cl-yt-post-from-keyword-crawler-service
+```

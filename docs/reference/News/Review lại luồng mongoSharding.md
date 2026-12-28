@@ -2,7 +2,6 @@
 
 # Tổng quan của luồng chạy
 
-
 - Loader: ynm-cl-news-crawling-loader-service-staging
 Chị muốn crawl loại nào chỉ cần enable loại đó:
 + BLOG_DETAIL_SOURCES_CRAWLING_LOADER_ENABLE=false
@@ -22,9 +21,6 @@ high_priority_detail_url_info|normal_priority_detail_url_info|crisis_detail_url_
 
 Còn về luồng migrate thì chị chạy script được gắn với description của task này: https://jira.younetco.com/browse/YNMPDP-4994
 
-
-
-
 ## Chi tiết của từng services
 
 1) News Data pusher: ynm-cl-data-pusher-news-service-staging
@@ -39,17 +35,12 @@ Output:
 - Những điều cần check lại
 + Thử cases transaction nó sẽ comsume nhiều message hay là lấy từng message đi -> DONE
 + Kiểm tra xem các giá trị được lưu vào 3 collection có đúng k (id, ngày tạo, ngày crawl) -> Hiện tại ngày tạo cũng đã chính xác với yêu cầu
-+ Kiểm tra nếu lỗi thì transaction này sẽ xử lý như thế nào 
-
-
++ Kiểm tra nếu lỗi thì transaction này sẽ xử lý như thế nào
 
 - Cách đơn giản để query tho UUID
 {"_id": UUID("f673a12c-1c5c-5b22-a4ba-22483df14b54")}
 
 Luồng crawl để  cl.news.article_urls có nhiều message: ynm-cl-news-article-url-service-staging
-
-
-
 
 2) News Crawling Loader: ynm-cl-news-crawling-loader-service-staging -> Chỗ  này có thay đổi là Huy sửa load hết các source đầy đủ ->DONE
 
@@ -66,17 +57,16 @@ auto-parser-staging-high-priority-classifier
 auto-parser-staging-normal-priority-classifier
 auto-parser-staging-crisis-classifier
 
-
 + Câu regex tìm kiếm queue
 high_priority_detail_url_info|normal_priority_detail_url_info|crisis_detail_url_info|cl.news.articles_finished_sources
 
-
-
 high_priority_detail_url_info|normal_priority_detail_url_info|cl.news.articles_finished_sources
 
+```bash
 mongosh "mongodb://qc_lamtt:KAGuayQG25KB@192.168.1.108:27017/news-testing" (Câu lệnh kết nối mongo bằng mongosh): mongosh + connection string
+```
 
-For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/ --- 
+For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/ ---
 
 Keyword redis:
 + HighPriorityNewsSourceCrawlingLoader
@@ -90,8 +80,6 @@ Câu query:
   priority: 1
 }
 
-
-
 + NonCategorySourceCrawlingLoader
 Câu query:
 {
@@ -102,8 +90,6 @@ Câu query:
   id_category: 0
 }
 
-
-
 + BlogSourceCrawlingLoader
 Câu query:
 {
@@ -113,8 +99,6 @@ Câu query:
   platform: 4,
   id_category: { $ne: 0 }
 }
-
-
 
 + EcomReviewSourceCrawlingLoader
 Câu query:
@@ -127,12 +111,6 @@ Câu query:
   priority: 1
 }
 
-
-
-
-
-
-
 + NormalPriorityNewsSourceCrawlingLoader
 Câu query:
 {
@@ -144,20 +122,10 @@ Câu query:
   priority: 2
 }
 
-
-
-
-
-
 - Những điều cần check lại
 + Format message có đúng hay không -> Hiện tại đã đúng với yêu cầu
 + Loader lên có cache lại ở Redis hay không -> Hiện tại chưa thấy thông tin ở Redis -> HIện tại đang bị lỗi
 + Điều kiện load lên có đúng hay không -> Load lên có đầy đủ hay không -> Hiện tại đang bị lỗi
-
-
-
-
-
 
 3) News Source Updater: ynm-cl-news-source-updater-service-staging -> DONE
 Deployment:
@@ -168,6 +136,8 @@ Output:
 + Mongo: articles
 
 -> Hình như chỗ này chỉ cập nhật ngày crawl và status
+
+```json
   {
     "id": "dd369fd2-bd3d-5390-95e4-c1630447b983",
     "title": "Kỳ 3: Những dòng kênh bị \"bức tử\"",
@@ -175,8 +145,7 @@ Output:
     "status": 2,
     "createdBy": "HighPriorityNewsDetailSourcesCrawlingLoader"
   }
-
-
+```
 
 4) Eci To Socialheat Loader: ynm-eci-to-sh-loader-service-staging
 Deployment:
@@ -190,17 +159,19 @@ Input:
       "id_source": "(shopee.vn lazada.vn tiki.vn)"
     }
     sorters: [
+
+```json
       {
         "name": "id",
         "order": "asc"
       }
+```
+
     ]
     fields: [
       "link",
       "id_source"
     ]
-
-
 
 5) Eci To Socialheat Pusher: ynm-eci-to-sh-pusher-service-staging
 Deployment:
@@ -210,11 +181,12 @@ Input:
 Output:
 + Mongo: articles
 
-
 -> 2 phần 4 và 5 này chỉ cần check lại bug chỗ ECI, phải đập xuống hết 3 collections
 Hiện tại thì thấy đã đạp xuống 3 collection, nhưng mà cần phải validate lại các fields xem lưu đúng chưa
 
 + Message mẫu:
+
+```json
 {
 "custom_id": "shopee_16778818349",
 "custom_link": "https://shopee.vn/i-i.768954602.16778818349",
@@ -227,14 +199,9 @@ Hiện tại thì thấy đã đạp xuống 3 collection, nhưng mà cần ph�
 "crawled_date": "2022-08-10T11:33:32.038Z",
 "created_date": "2022-07-12T00:22:50.366Z"
 }
-
-
+```
 
 social_listening_product_items|eci-pi-to-article-posts|eci-pi-to-mentions|eci-pi-to-article-urls
-
-
-
-
 
 6) Youtube Crawl Search Bar: crawler-staging-youtube-search-crisis-keywords-search-bar -> DONE
 Deployment:
@@ -246,6 +213,8 @@ Output:
 + Queue: staging.cl.news.article_urls
 
 - Hiện tại luồng Youtube search bar khi crawl đã đẩy được mesage lên queue staging.cl.news.article_urls
+
+```json
 {
   "id": "4650dee9-3d9e-5325-b47c-fc57cb7a13a4",
   "platform": 7,
@@ -261,10 +230,7 @@ Output:
   "crawled_date": "1970-01-01T00:00:00Z",
   "createdBy": "YoutubeSearchBarCrawlingLoader"
 }
-
-
-
-
+```
 
 7) Youtube Crawl Detail: crawler-staging-youtube-crawl-detail -> DONE
 Deployment:
@@ -278,6 +244,7 @@ Output:
 
 - Phần này load từ article-> đi crawl mentions, sau đó update xuống mention và youtube_posts
 
+```json
 {
   "_id": "UUID('1a4888c8-9bb6-5acc-a3a8-67fadca31af8')",
   "count_failed": 1,
@@ -298,16 +265,12 @@ Output:
   "views_avg": 0,
   "parse_type": 2
 }
-
-
-
+```
 
 -> Phần 6-7 này phải chạy được là được
 
-
-
 ## Tổng hợp những thông tin:
-- Loader: 
+- Loader:
 1. Deployment
 
 ynm-cl-news-crawling-loader-service-staging
@@ -318,8 +281,8 @@ Chị muốn crawl loại nào chỉ cần enable loại đó:
 + NON_CATEGORY_NEWS_DETAIL_SOURCES_CRAWLING_LOADER_ENABLE=false
 + NORMAL_PRIORITY_NEWS_DETAIL_SOURCES_CRAWLING_LOADER_ENABLE=false
 
-2. Luồng chạy 
-Load các message từ collection articles ở mongo lên các queue 
+2. Luồng chạy
+Load các message từ collection articles ở mongo lên các queue
 high_priority_detail_url_info|normal_priority_detail_url_info
 
 - Đi crawl detail
@@ -333,14 +296,13 @@ auto-parser-testing-article-parser (bật chỗ này là được)
 auto-parser-testing-error-article-handler
 ynm-cl-news-parsed-details-2-mentions-service-testing (bật chỗ này là đc)
 
-2. Luồng chạy 
+2. Luồng chạy
 Luồng crawl detail sẽ consume các message từ các queue loader, sau đó xử lý và đẩy xuống queue:
 
 + ynm.auto_parser.high_priority_article_urls_crawled_by_http_crawler (do service auto-parser-testing-high-priority-classifier xử lý)
 + Sau đó khi bật auto-parser-testing-high-priority-http-crawler thì sẽ push message xuốgn queue ynm.auto_parser.raw_article_contents
 + Tiếp tục thì bật service auto-parser-testing-article-parser để phân rã data raw và push xuống queue parsed_detail_output
 + Cuối cùng khi bật luồng ynm-cl-news-parsed-details-2-mentions-service-testing thì sẽ đẩy qua các queue sau:
-
 
 article_titles
 cl.news.article_posts
@@ -351,28 +313,22 @@ parsed_details_to_mentions
 1. Deployment
 ynm-cl-news-source-updater-service-testing
 
-2. Luồng chạy 
-Consume từ queue article_titles sau đó update xuống collection articles ở mongo 
-
+2. Luồng chạy
+Consume từ queue article_titles sau đó update xuống collection articles ở mongo
 
 - Đi crawl link
 
 Detail nằm ở wiki này: https://wiki.younetco.com/display/FB/%5BNews%5D%5BNew+Crawler%5D+Process+Of+Crawling+Article+Urls+By+First+Page
 
 Tóm gọi lại là sẽ load các cate lên đi crawl, sau khi qua các queue:
-cl.news.article_urls_crawling_sources 
+cl.news.article_urls_crawling_sources
 cl.news.article_urls_crawling_requests
 cl.news.article_urls_crawled_sources
 
 Sau khi crawl xong sẽ push vào queue cl.news.article_urls
 
-
-- Pusher: 
-ynm-cl-data-pusher-news-service-staging  
+- Pusher:
+ynm-cl-data-pusher-news-service-staging
 Scale deployment này sẽ chạy pusher của news, consume từ queue cl.news.article_urls
 
-
-
-
-
-## 
+##

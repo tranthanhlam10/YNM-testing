@@ -1,7 +1,4 @@
-
-
-
-
+# Task test Crisis Classification của chị Linh
 
 https://k8s.ynm.local/#/deployment/rnd-testing/llms-flow-testing-api?namespace=rnd-testing - QUICK TEST
 
@@ -9,32 +6,20 @@ https://k8s.ynm.local/#/deployment/rnd-testing/llms-flow-testing-prompt-testing?
 
 bấm chạy xong vô đây coi
 
-
-
-
-
 No Crisis Classification role
-
 
 Crisis Classification role
 
-
-
 Group shop monitoring 2
-
 
 lamtt_test_restrict_brand@younetgroup.com
 Lam@12345
 
-
 - Không có restrict
-
 
 ConfirmBug_LamTT_SearchRanking 1
 
 lamtt_test_UNrestrict_brand@younetgroup.com
-
-
 
 ### CHỦ THỂ & PHẠM VI:
 

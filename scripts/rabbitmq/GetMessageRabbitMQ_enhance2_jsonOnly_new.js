@@ -4,8 +4,8 @@ import { promises as fs } from 'fs';
 // ============================================================
 // ⚙️  CONFIG — chỉnh 3 dòng này mỗi lần chạy
 // ============================================================
-const ACTIVE_ENV   = 'testing';                                              // 👈 'testing' | 'staging'
-const TARGET_QUEUE = "cl.eca.shopee_product_item_mobile_raw_response"; // 👈 queue
+const ACTIVE_ENV   = 'staging';                                              // 👈 'testing' | 'staging'
+const TARGET_QUEUE = "staging.cl.mentions_2_solr_mentions_LamTT"; // 👈 queue
 const MSG_COUNT    = 500;                                                   // 👈 số message cần lấy
 // ============================================================
 

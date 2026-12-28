@@ -11,8 +11,6 @@ Period đã chốt + record industry lock hoặc PI industry lock
 Period đã chốt + cả hai phía không lock
 → SYNC
 
-
-
 ## Hướng giải quyết
 
 App Team xác định mốc thời gian gửi request → chia timerange sync thành 2 messages riêng biệt cho locked industries và unlocked industries.
@@ -23,22 +21,16 @@ Data Team xử lý sync dựa trên filters và điều kiện đi kèm.
 Sau khi sync xong, Data Team gọi API (PUT report-synchronizations) để cập nhật status và xóa hash trên Redis.
 Request chuyển status “Synced” khi không còn hash nào trên Redis.
 
-
-
-
 ## Cách chạy
 
-
-1. Queue 
+1. Queue
 
 app.eci.trigger.report_synchronization
-
 
 2. k8s
 
 eca-k8s-job-trigger-service
 sl-api-eci
-
 
 ## Những PIs cần check
 
@@ -48,27 +40,18 @@ industry_id: 1
 
 lazada_13319946121.  202606
 
-
-
 industry_id: 2
 
 lazada_1083958997
-
 
 industry_id: 3
 
 lazada_13328182550.   202606
 
-
 2. Dành cho weekly
-
-
-
 
 lazada_1606921505
 
 tiki_168663291_1
 
 shopee_26552232990
-
-

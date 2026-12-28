@@ -19,7 +19,7 @@ Môi trường đã chạy: namespace `crawler-testing`, deployment `cl-team-cli
 5. Message cũ hơn hoặc bằng timestamp history bị bỏ. Với message được nối, kiểm `total_sold`, `last_total_sold`, `delta_sold`, `is_abnormal` ở ClickHouse và giá trị cache Redis. Abnormal không tham gia nối history từ nguồn cũ.
 6. Status `PASSED` dưới đây phản ánh Sheet và xác nhận Dev/QA hiện có. Case `Need Confirm` còn câu hỏi business; `IGNORE` không tính là đã kiểm tích hợp.
 
-**Nguồn:** [Wiki Dev bản hiện hành](https://wiki.younetco.com/pages/viewpage.action?pageId=330399843) (v10), [Google Sheet testcase](https://docs.google.com/spreadsheets/d/1YAyQnNkY5FlfhlLH8P9sWfw0LAWeygEjqhzzvbYqggk/edit?gid=1704880699), [test plan](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_plans/TestPlan_ECI_CH_Valid_Sold_Selection.md). Test plan là bản lập theo Wiki v7/a.17 nên các đoạn còn nói về global/ngưỡng cũ là **lịch sử tài liệu**, không phải oracle hiện hành.
+**Nguồn:** [Wiki Dev bản hiện hành](https://wiki.younetco.com/pages/viewpage.action?pageId=330399843) (v10), [Google Sheet testcase](https://docs.google.com/spreadsheets/d/1YAyQnNkY5FlfhlLH8P9sWfw0LAWeygEjqhzzvbYqggk/edit?gid=1704880699), [test plan](../../../qa/test_plans/local/eci_ch_valid_sold_selection/TestPlan_ECI_CH_Valid_Sold_Selection.md). Test plan là bản lập theo Wiki v7/a.17 nên các đoạn còn nói về global/ngưỡng cũ là **lịch sử tài liệu**, không phải oracle hiện hành.
 
 ## 3. Kết quả tổng hợp
 
@@ -96,4 +96,3 @@ Mỗi link dẫn tới report trong workspace; các thư mục execution còn c�
 5. Nếu rerun, dùng fixture ID riêng và xác nhận precheck trống; không suy từ một report cũ rằng build mới cũng đã pass.
 
 Báo cáo này là snapshot kỹ thuật và quyết định đã ghi trên Sheet, không thay thế sign-off release cho toàn bộ ECI hoặc WS/MS.
-

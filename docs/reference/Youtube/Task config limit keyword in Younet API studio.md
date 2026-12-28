@@ -1,8 +1,7 @@
 # Task config limit keyword in Younet API studio
 
-
-
 [Feature] Config Limit Keyword riêng biệt theo từng Crawling Type
+
 ## 1. Hiện trạng & Vấn đề (Context)
 
 Hiện tại: Hệ thống sử dụng một config chung (KM_MAX_KEYWORDS_PER_PROCESS) để giới hạn số lượng keyword cho tất cả các process.
@@ -47,8 +46,6 @@ YAML
 Môi trường deploy: sl-testing (Namespace: sl-testing)
 
 deployment: api-testing-separate-config-sl-api
-
-
 
 ## 4. Phạm vi ảnh hưởng (Scope & Impact)
 
@@ -108,12 +105,7 @@ Hệ thống validate đúng limit theo Crawling Type của process đích.
 
 Việc add keyword vào process này không ảnh hưởng limit/logic của các process type khác.
 
-
-
-
 ## Testing check list
-
-
 
  			- name: KM_BRAND_TRACKING_MAX_KEYWORDS
               value: '1'
@@ -126,11 +118,8 @@ Việc add keyword vào process này không ảnh hưởng limit/logic của cá
 
 Exceed 3 keywords in a process. -> Chỉ tồn tại 2 keyword trong Process
 
-
-
 // K8s
 - Kiểm tra thử xem các config fix đã có ở deployment hay chưa -> Hiện tại đã có ở k8s -> DONE
-
 
 // UI/UX
 - Hiện tại toast message phải hiển thị đúng mã lỗi -> Toast message hiển thị như câu error khi tạo process -> Bug minor (Có thể confirm bỏ qua)
@@ -139,7 +128,7 @@ Note:
 - Những chỗ create, update này đều gọi API để check
 
 // Màn hình Process
-- Tạo Proccess: 
+- Tạo Proccess:
 + Hệ thống check limit dựa trên Crawling Type đã chọn -> Expected: Nếu vượt quá limit → Hiển thị lỗi đúng message và chặn không cho tạo -> DONE (Hiện tại đã hiển thị toast message create fail, hiển thị thêm dòng error đỏ báo vượt quá limit keyword process)
 
 - Edit Process
@@ -151,7 +140,6 @@ Note:
 // Màn hình keyword
 - Hệ thống validate đúng limit theo Crawling Type của process đích.
 - Việc add keyword vào process này không ảnh hưởng limit/logic của các process type khác.
-
 
 // Phân quyền
 - Các quyền được edit đều phải check limit khi audit process/keyword

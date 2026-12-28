@@ -2,7 +2,7 @@ import csv
 import json
 from pathlib import Path
 
-ROOT = Path('/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases')
+ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'TestCases_08-F01_Mobile_Price_WS_MS.json'
 OUT = ROOT / 'TestCases_08-F01_Mobile_Price_WS_MS_BoSung_056-078.csv'
 COMBINED = ROOT / 'TestCases_08-F01_Mobile_Price_WS_MS_DayDu_78.csv'

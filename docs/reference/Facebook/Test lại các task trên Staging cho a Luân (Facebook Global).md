@@ -13,24 +13,19 @@ SG_GroupCommentCrawlingLoader
 ID_PageCommentCrawlingLoader
 ID_GroupCommentCrawlingLoader
 
-
 MY_PageCommentCrawlingLoader
 MY_GroupCommentCrawlingLoader
-
 
 PH_PageCommentCrawlingLoader
 PH_GroupCommentCrawlingLoader
 
 ## Name_sapce: -> Hiện tại namespace đã chuẩn
 
-
 crawler-th-staging
 crawler-sg-staging
 crawler-ph-staging
 crawler-my-staging
 crawler-id-staging
-
-
 
 ## Crawler Type
 
@@ -39,47 +34,37 @@ Crawler:
 page: ynmm-cl-fb-page-comment-service-th-staging
 group: ynm-cl-fb-group-comment-service-th-staging -> DONE
 
-
-
 Loader: ynm-cl-fb-crawling-loader-service-sg-staging
 Crawler:
 page: ynmm-cl-fb-page-comment-service-sg-staging
 group: ynm-cl-fb-group-comment-service-sg-staging
-
-
 
 Loader: ynm-cl-fb-crawling-loader-service-ph-staging
 Crawler:
 page: ynmm-cl-fb-page-comment-service-ph-staging
 group: ynm-cl-fb-group-comment-service-ph-staging
 
-
-
 Loader: ynm-cl-fb-crawling-loader-service-my-staging
 Crawler:
 page: ynmm-cl-fb-page-comment-service-my-staging
 group: ynm-cl-fb-group-comment-service-my-staging
-
 
 Loader: ynm-cl-fb-crawling-loader-service-id-staging
 Crawler:
 page: ynmm-cl-fb-page-comment-service-id-staging
 group: ynm-cl-fb-group-comment-service-id-staging
 
-
-
 ## Regex RabbitMQ
 
 cl.fb.page_comments|cl.fb.group_comments|cl.identities_finished_sources|posts_2_solr_fb_posts|cl.mentions_2_solr_mentions|cl.fb.fb_posts_finished_sources|cl.fb.keyword|cl.fb.hashtag
-
 
 ## Message mẫu
 
 - Loader
 
-Group: 
+Group:
 
-
+```json
 {
   "id": "850017709061465_2075014779895079",
   "id_source": "fb_850017709061465",
@@ -109,10 +94,11 @@ Group:
   "caption": "Im Looking for 1 solo room female po ako\nMove in March 1 or end of march . \n\nPrefer toa payoh , bishan or braddel only . \n\nW/ AC ROOM \n\n No weird rules \n\nVisitor welcome .",
   "country_code": "SG"
 }
+```
 
 Page:
 
-
+```json
 {
   "id": "505898399463667_1428703541952973",
   "id_source": "fb_505898399463667",
@@ -143,13 +129,13 @@ Page:
   "shared_content": " FREE WORKSHOPS‼️ \n  \n January 15, 2026 — Thursday \n Nemesis (KRUMP) 4:30pm to 6:00pm \n Crazy Beans and Lema Bee 6:00pm to 8:30pm \n  \n AYALA CENTRAL BLOC📍Ayala Malls Central Bloc \n (https://maps.app.goo.gl/GSLgnRjJwRVn6Q9CA?g_st=ipc) \n  \n Brought to you by Red Bull PH, Ayala Malls and 02 Creatives!❤️‍🔥🇵🇭 \n It’s open to everyone, no registration fee. \n See you all there!😉 ",
   "country_code": "PH"
 }
-
+```
 
 - Mentions
 
-
 // Group
 
+```json
 {
           "id": "cefcf932-2f64-5d8c-af96-0aba9af2694b",
           "id_social": "1860100791416835",
@@ -186,6 +172,7 @@ Page:
           "createdBy": "GroupCommentCrawlingLoader",
           "country_code": "PH"
         }
+```
 
  "parent_posts": {
         "aa6f7595-4f87-507a-b642-3300a9c17c90": {
@@ -194,6 +181,7 @@ Page:
           "created_date": "2026-01-10T20:54:52Z"
         }
 
+```json
  {
           "id": "2de49e73-0071-52ab-8769-62912eb9de47",
           "id_social": "1886730831955183",
@@ -230,10 +218,9 @@ Page:
           "createdBy": "GroupCommentCrawlingLoader",
           "country_code": "ID"
         }
+```
 
-
-
-
+```json
 {
           "id": "fcfc4882-10ee-59cb-b37f-db3209195f3e",
           "id_social": "1773189980304564",
@@ -270,10 +257,11 @@ Page:
           "createdBy": "GroupCommentCrawlingLoader",
           "country_code": "TH"
         }
+```
 
 // Page
 
-
+```json
 {
           "id": "da4a7138-9448-5a9f-a0cd-a7c6c8c91017",
           "id_social": "2647868098918055",
@@ -310,11 +298,11 @@ Page:
           "createdBy": "PageCommentCrawlingLoader",
           "country_code": "PH"
         }
-
-
+```
 
 // Post finished source
 
+```json
 {
   "id": "3249362f-1fdb-5351-9777-c2147127fcf4",
   "id_social": "102559832717871_895583946740536",
@@ -327,9 +315,9 @@ Page:
   "next_crawl_time": "2026-01-17T03:17:50.944Z",
   "createdBy": "PageCommentCrawlingLoader"
 }
+```
 
-
-
+```json
 {
   "id": "0e3a3627-40dc-58e4-8c5e-79fa67084166",
   "id_social": "1095144678186463_1603145160719743",
@@ -342,8 +330,7 @@ Page:
   "next_crawl_time": "2026-01-17T03:41:00.740Z",
   "createdBy": "GroupCommentCrawlingLoader"
 }
-
-
+```
 
 2. Task Hashtag Keyword
 
@@ -352,10 +339,7 @@ Page:
 KeywordPostNonCrisisCrawlingLoader
 HashtagPostNonCrisisCrawlingLoader
 
-
-
-## Name_sapce: 
-
+## Name_sapce:
 
 crawler-th-staging
 crawler-sg-staging
@@ -363,10 +347,7 @@ crawler-ph-staging
 crawler-my-staging
 crawler-id-staging
 
-
-
 ## Crawler Type
-
 
 - Luồng mới
 
@@ -375,61 +356,45 @@ Crawler:
 Hashtag: ynm-cl-fb-hashtag-post-non-crisis-service-th-staging
 Keyword: ynm-cl-fb-keyword-post-non-crisis-service-th-staging
 
-
-
 Loader: ynm-cl-fb-crawling-loader-service-sg-staging
 Crawler:
 Hashtag: ynm-cl-fb-hashtag-post-non-crisis-service-sg-staging
 Keyword: ynm-cl-fb-keyword-post-non-crisis-service-sg-staging
-
-
 
 Loader: ynm-cl-fb-crawling-loader-service-my-staging
 Crawler:
 Hashtag: ynm-cl-fb-hashtag-post-non-crisis-service-my-staging
 Keyword: ynm-cl-fb-keyword-post-non-crisis-service-my-staging
 
-
-
 Loader: ynm-cl-fb-crawling-loader-service-ph-staging
 Crawler:
 Hashtag: ynm-cl-fb-hashtag-post-non-crisis-service-ph-staging
 Keyword: ynm-cl-fb-keyword-post-non-crisis-service-ph-staging
 
-
 Loader: ynm-cl-fb-crawling-loader-service-ph-staging
 Crawler:
 Hashtag: ynm-cl-fb-hashtag-post-non-crisis-service-ph-staging
 Keyword: ynm-cl-fb-keyword-post-non-crisis-service-ph-staging
-
-
-
 
 // Luồng mới
-ynm-cl-fb-keyword-post-non-crisis-service-id-staging: 
+ynm-cl-fb-keyword-post-non-crisis-service-id-staging:
 queue - staging_id.cl.fb.keyword_posts_non_crisis_crawl
 
-ynm-cl-fb-hashtag-post-non-crisis-service-id-staging: 
+ynm-cl-fb-hashtag-post-non-crisis-service-id-staging:
 staging_id.cl.fb.hashtag_posts_non_crisis_crawl
 
-
 // Luồng cũ
-crawler-fb-id-staging-crawl-post-by-keywords - 
+crawler-fb-id-staging-crawl-post-by-keywords -
 queue: cl.fb.keyword_posts_crisis_no_token_crawling_sources
 
 https://studio-staging.younetmedia.com/auth/login -> adđ keyword khi add dang để mặc định country là Vn vào db chình lại country theo quốc gia mình cần
 https://pma.younetmedia.com/index.php?route=/sql&db=monitoring_keyword&table=last_crawlings&pos=0
 
-
-
-
 // Message crawl
-
-
 
 Mention:
 
-
+```json
  		{
           "id": "5dddcb9a-df82-59bf-af78-4842340dd9fb",
           "id_social": "25824403517178061",
@@ -464,9 +429,9 @@ Mention:
           "language": -1,
           "country_code": "MY"
         }
+```
 
-
-
+```json
             {
           "id": "4837bbae-e349-5dc1-ae28-658d24f4ccdc",
           "id_social": "1624904055343860",
@@ -501,10 +466,9 @@ Mention:
           "language": -1,
           "country_code": "ID"
         }
+```
 
-
-
-
+```json
  {
           "id": "12bace67-e02e-51e9-84b9-0dca7f8cce39",
           "id_social": "1793122451393953",
@@ -539,9 +503,9 @@ Mention:
           "language": -1,
           "country_code": "PH"
         }
+```
 
-
-
+```json
          {
           "id": "f7f3fb4f-f22c-54f6-ab45-74b888b7d24d",
           "id_social": "1543033080297729",
@@ -575,13 +539,14 @@ Mention:
           "createdBy": "KeywordPostCrisisCrawlingLoader",
           "country_code": "TH"
         }
-
+```
 
 // Luồng cũ
 
-
 {
       "mentions": [
+
+```json
         {
           "id": "066d3eca-03ab-5089-af6e-230ec5869973",
           "link": "fb.com/61579970136373_122123026094999004",
@@ -620,5 +585,4 @@ Mention:
           "id_social": "122123026094999004",
           "language": -1
         }
-
-
+```

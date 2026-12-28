@@ -1,8 +1,6 @@
 # Task fix pusher news của Huy
 
-
 ## Vấn đề
-
 
 Hiện tại, logic code của Data Pusher News đang gặp vấn đề dẫn tới hiện tượng chỉ insert data vào collection article_urls và Redis, còn 2 collection article_titles và article_crawling thì bị bỏ qua.
 
@@ -14,30 +12,27 @@ Step 1: Insert data có giá trị là [A, B, C] (Với A và C là data mới c
 
 Step 2: Nhưng logic lấy new article url đang dựa vào index của mảng thay vì key của response dẫn tới giá trị của new article url là [A, B].
 
-
 ## Hướng giải quyết
 
 Hiện Huy sẽ fix để lấy key của response
 
-
 ## Cách chạy
-
 
 ynmpdp-5822-
 YNMPDP-5822-ver-2
 
-
+```bash
 kubectl get pods -n crawler-staging | grep ynmpdp-5822-
 kubectl exec -it ynmpdp-5755-testing-ynm-crawler-empty-8546cd4bf8-cx2bw -n crawler-staging -- sh
 kubectl config use-context lamtt-k8s-ovh
-
+```
 
 - Deployment gốc
 ynm-cl-data-pusher-news-service-staging
 
-
 - Pusher
 
+```bash
 export LOG_LEVEL=debug
 
 export ARTICLE_2_MONGO_ARTICLE_PUSHER_ENABLE=true
@@ -48,21 +43,21 @@ export MONGO_NEWS_DATABASE="ynm_crawler_staging"
 export MONGO_NEWS_REPLICA_SET="rs0"
 
 yarn start --scope=@ynm/cl-data-pusher-service
-
+```
 
 parsed_detail_output|(testing|staging|production).cl.mentions_2_solr_mentions$|(testing|staging|production).cl.news.(article_urls_from_crisis_keyword|article_posts$|article_crawled_reviews$|article_urls$|monitor_sources$)|cl.news.(http.|browser.)?posts_from_keyword_url|cl.news.article_urls_LamTT
 
 -- News keyword crawler
 
-
+```bash
 export NODE_ENV=staging
-    
+
 export HTTP_PORT=9988
 export GRPC_PORT=9011
-  
+
 export GOT_SCRAPING_SERVICE_TIMEOUT=45000
 export GOT_SCRAPING_SERVICE_MAX_RETRIES=3
-  
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=keyword.crawl.dispatch
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.news.article_urls_from_crisis_keyword_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=km.3_keyword.crisis-crawler
@@ -80,33 +75,32 @@ export CRAWLER_CONFIG_CREATED_BY=NewsArticleUrlFromCrisisKeywordCrawlingLoader
 export CRAWLER_CONFIG_DEFAULT_DATA_DURATION=12months
 export CRAWLER_CONFIG_MAX_CRAWLED_PAGES=1
 export CRAWLER_CONFIG_PRIORITY_LIMIT=3
-  
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=false
-      
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=10
 export CRAWLER_ENABLE=true
-     
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 export RESOLVER_ENABLE=true
-  
+
 export LOG_LEVEL=debug
-  
+
 export RABBIT_HEARTBEAT=10
-  
+
 export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
-  
+
 yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
-
-
+```
 
 ynm-cl-news-crisis-keyword-
 
-
+```json
 {
   "article_urls": [
     {
@@ -156,9 +150,7 @@ ynm-cl-news-crisis-keyword-
     }
   ]
 }
-
-
-
+```
 
 reddit.com_I'm visiting the Twilight Highlands for the first time as a Dracthyr... the ...
 reddit.com_Canada: German TKMS and Korean Hanwah identified as possible ...
@@ -166,8 +158,6 @@ reddit.com_Kristian Jack interviewing Zorhan Bassong, Ralph Priso and Shola ...
 reddit.com_Sáng đá bát phở thịt CP, trưa đớp hộp hạ long,tối về làm đĩa giá ...
 reddit.com_Hỡi các anh em ai đã và đang bị trĩ : r/vozforums
 reddit.com_[AFTN] Jesse Marsch is using Ralph Priso as a CB : r/whitecapsfc
-
-
 
 {
   "_id": {
@@ -181,5 +171,3 @@ reddit.com_[AFTN] Jesse Marsch is using Ralph Priso as a CB : r/whitecapsfc
     ]
   }
 }
-
-

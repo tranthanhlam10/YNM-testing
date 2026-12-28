@@ -1,6 +1,5 @@
 # Chạy task Source Post của chị Trang
 
-
 + ynm-cl-ig-crawling-loader-service-testing (INSTAGRAM_POST_API_CRAWLING_LOADER_ENABLE,
 INSTAGRAM_POST_GRAPHQL_CRAWLING_LOADER_ENABLE)
 + ynm-cl-source-updater-service-staging (IDENTITIES_ENABLE)
@@ -13,23 +12,13 @@ INSTAGRAM_POST_GRAPHQL_CRAWLING_LOADER_ENABLE)
 
 ## Proxy/token
 
-
 IG_UNAUTHORIZED_POST_CRAWLER
 IG_POST_CRAWLER
-
-
 
 INSTAGRAM_POST_API_
 INSTAGRAM_POST_GRAPHQL_
 
-
-
-
-
 cl.ig.posts_|mentions_2_solr_mentions_LamTT|identities_2_solr_identities_LamTT|identities_2_redis_identities_LamTT|cl.posts_2_solr_ig_posts|app.socialheat.crawl_keyword.results_LamTT|ig.identity_countries_crawling_sources|cl.identities_finished_sources
-
-
-
 
 ## Những cases cần check của task Chị Trang
 
@@ -43,27 +32,20 @@ cl.ig.posts_|mentions_2_solr_mentions_LamTT|identities_2_solr_identities_LamTT|i
 + Crawl mentions/posts/identity/finished_source đầy đủ hay không
 + Kiểm tra case đặc biệt (User bị block/User Bình thường/User có tick xanh)
 
-
 - Kiểm tra crawler luồng mobi
 + Crawl mentions/posts/identity/finished_source đầy đủ hay không
 + Kiểm tra case đặc biệt (User bị block/User Bình thường/User có tick xanh)
- 
-
 
 - Kiểm tra resolver
 
 + Kiểm tra country_code
 + Kiểm tra xem có release Redis
 
-
-
-
-
-
 ## Data test
 
-
 // Luồng crawl bình thường
+
+```json
 {
   "id": "66649393854",
   "retries": 0,
@@ -89,3 +71,4 @@ cl.ig.posts_|mentions_2_solr_mentions_LamTT|identities_2_solr_identities_LamTT|i
   "link": "instagram.com/rapidrantspodcast/",
   "username": "rapidrantspodcast"
 }
+```

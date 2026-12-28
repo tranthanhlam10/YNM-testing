@@ -1,6 +1,5 @@
 # Task test thêm identity lên Redis cho các luồng Youtube
 
-
 Mục tiêu: Bổ sung identity trên redis đối với các luồng crawl post/comment của Youtube.
 
 Các script cần điều chỉnh:
@@ -15,7 +14,6 @@ Wiki:
 + https://wiki.younetco.com/display/FB/%5BYoutube%5D+Get+Latest+Replies+From+Comment+By+Youtube+API
 + https://wiki.younetco.com/pages/viewpage.action?spaceKey=FB&title=Crawl+Youtube+Detail
 
-
 ## Scope
 
 Mục tiêu chỉ đơn giản là update identiy vào Redis
@@ -24,47 +22,42 @@ Và cuối cùng phải check xem những luồng này có update xuống các d
 
 -> Cần phải kiểm tra kĩ và chạy lại full luồng
 
-
 ## Chi tiết về các luồng
 
 ynmpdp-5324-staging-crawler-empty-container
+
+```bash
 kubectl get pods -n crawler-staging | grep ynmpdp-5324-staging-crawler-empty-container
 kubectl exec -it ynmpdp-5324-staging-crawler-empty-container-5f66c59745-nqz9b -n crawler-staging -- sh
 kubectl config use-context lamtt-k8s-ovh
-
-
+```
 
 ### Luồng 50 top trending
 
 -> Luồng này khá dễ nên là chạy khá nhanh
 
+// Luồng chạy sẽ là:
 
-
-
-// Luồng chạy sẽ là: 
-
-- Lấy video category 
+- Lấy video category
 - Gọi API lấy top trending
 - Sau đó update vào các database: mentions/solr/identities/youtube_posts/Redis
 
-API: 
+API:
 
 https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet,statistics&chart=mostPopular&regionCode=VN&maxResults=50&key=<key>&videoCategoryId=<videoCategoryId>
 
-
 // Script để chạy
 
+```bash
 node services.js
 node scripts/youtubeV2/get_latest_top_50_trending.js
-
+```
 
 **Đây là những gì get lại được khi chạy test**
 Filter data:
 
-
 updated_at: ["2025-08-14T03:20:42Z" TO "2025-08-14T04:13:42Z"]
 updated_at: ["2025-08-14T03:20:42Z" TO *]
-
 
 DATA TO QUEUE: {
   "id": "8cf173f0-2fe1-5e83-99a3-3fa4df6da963",
@@ -76,8 +69,6 @@ DATA TO QUEUE: {
   "created_date": "2025-08-10T13:09:07Z",
   "link": "youtube.com/watch?v=LgmQmKNIDj0"
 }
-
-
 
 Data ở identity
 {
@@ -96,6 +87,8 @@ Data ở identity
 }
 
 Data ở mention
+
+```json
 {
   "id": "8cf173f0-2fe1-5e83-99a3-3fa4df6da963",
   "link": "youtube.com/watch?v=LgmQmKNIDj0",
@@ -123,10 +116,12 @@ Data ở mention
   "updated_at": "2025-08-14T03:24:28.090Z",
   "created_date": "2025-08-10T13:09:07Z"
 }
+```
 
-Data ở Youtube Posts  
+Data ở Youtube Posts
 Hiện tại chỗ này đang thiếu field priority -> Hiện tại không cần lưu, như anh Thạch confirm
 
+```json
 {
   "id": "8cf173f0-2fe1-5e83-99a3-3fa4df6da963",
   "id_source": "UChUJa1JyBc7Lc4orkiNKKQg",
@@ -136,9 +131,11 @@ Hiện tại chỗ này đang thiếu field priority -> Hiện tại không cầ
   "crawled_date": "2025-08-14T03:24:27.999Z",
   "next_crawl_time": "2025-08-14T03:39:27.999Z"
 }
-
+```
 
 Data ở Redis
+
+```json
 {
     "id": "UChUJa1JyBc7Lc4orkiNKKQg",
     "fullname": "J97",
@@ -148,9 +145,7 @@ Data ở Redis
     "created_date": "2025-08-14T03:24:26.625Z",
     "domain": "youtube.com"
 }
-
-
-
+```
 
 ### Luồng lastest comment from post by Youtube API
 
@@ -158,11 +153,9 @@ Data ở Redis
 
 + Huy có thêm vào queue để đi next page (Task này có 2 mục đích là không bị ngậm message và lưu được xuống identity)
 
-
 // Luồng chạy sẽ là
 
-
-- Loader từ youtube posts 
+- Loader từ youtube posts
 
    + Database: MySQL
 
@@ -170,7 +163,6 @@ Data ở Redis
 
    + script_code: 1035
 -> Cursor của script
-
 
 - Câu query để load lên
 
@@ -198,17 +190,12 @@ youtube.post.crawling_source
 
 youtube.post.crawling_source_next_page
 
-
-
 ^(youtube\.post\.(crawling_source|crawled_source|crawling_source_next_page)|youtube\.error_source|mentions_(ssd|hdd))$
-
 
 - Các logic xử lý, retry đều xử lí bình thường như các luồng khác
 
-
-- Updater 
-update vào youtube comments/ identity / Redis 
-
+- Updater
+update vào youtube comments/ identity / Redis
 
 // Câu lệnh chạy script
 
@@ -216,8 +203,7 @@ update vào youtube comments/ identity / Redis
 
 + node services.js (Crawler)
 
-+ node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js 
-
++ node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js
 
 // Những cases cần check
 - Kiểm tra thử xem có đi qua queue next page hay không -> Pass
@@ -230,8 +216,9 @@ update vào youtube comments/ identity / Redis
     Hiện tại đang lưu sai idenntity name -> Không phải sai nhưng cần đợi các luồng update engagement vào
 - Kiểm tra value ở youtube comments/ identity / Redis -> Pass
 
-
 // Message video bị lỗi
+
+```json
 {
   "id": "2f654c95-d993-53e8-b8c4-6b048fce83fb",
   "id_source": "UCnRdHj745lc1tQP_gDR8YdQ",
@@ -243,7 +230,9 @@ update vào youtube comments/ identity / Redis
   "iPullItems": 0,
   "iPullItemsFromSourceErr": 0
 }
+```
 
+```json
 {
   "id": "2f654c95-d993-53e8-b8c4-6b048fce83fb",
   "id_source": "UCnzR18c-CrUwpmd69DcuyhA",
@@ -255,10 +244,11 @@ update vào youtube comments/ identity / Redis
   "iPullItems": 0,
   "iPullItemsFromSourceErr": 0
 }
-
-
+```
 
 // Các message bị lỗi update ở crawled source
+
+```json
 [
   {
     "id": "2f654c95-d993-53e8-b8c4-6b048fce83fb",
@@ -300,12 +290,11 @@ update vào youtube comments/ identity / Redis
     "error_message": ""
   }
 ]
-
-
-
-
+```
 
 // Message cua queue youtube.post.crawling_source
+
+```json
 {
   "id": "089eb5fe-31d3-5284-91f3-8e879c980736",
   "title": "TEN Transport Evolved News Episode 486. Elon's Threat, ID.7 Delayed Outside EU, Cybertruck Busted",
@@ -316,8 +305,11 @@ update vào youtube comments/ identity / Redis
   "iPullItems": 0,
   "iPullItemsFromSourceErr": 0
 }
+```
 
 // Message cua queue youtube.post.crawled_source
+
+```json
 {
   "id": "089f2caa-2909-564c-ab4e-b705596d3018",
   "title": "Upgraded Model 3 Arrives! | Tesla Time News 384",
@@ -331,9 +323,11 @@ update vào youtube comments/ identity / Redis
   "failed_total": 0,
   "error_message": null
 }
-
+```
 
 // Message cua queue next_page
+
+```json
 {
   "id": "671b59ea-a657-5c75-ae9f-257541b6bac5",
   "title": "Is the 2026 Rivian R2 a new midsize SUV WORTH $45k?",
@@ -347,11 +341,11 @@ update vào youtube comments/ identity / Redis
   "comment_last_date": "2025-08-11T22:59:34Z",
   "cursor": "Z2V0X25ld2VzdF9maXJzdC0tQ2dnSWdBUVZGN2ZST0JJRkNJa2dHQUFTQlFpZElCZ0JFZ1VJaUNBWUFCSUZDSWNnR0FBU0JRaW9JQmdBSWc0S0RBaXV2N2EzQmhDUXZjQ3NBZw=="
 }
+```
 
+// Hiện tại message này đang không crawl được đủ bài:
 
-
-// Hiện tại message này đang không crawl được đủ bài: 
-
+```json
 {
   "id": "089eb5fe-31d3-5284-91f3-8e879c980736",
   "title": "TEN Transport Evolved News Episode 486. Elon's Threat, ID.7 Delayed Outside EU, Cybertruck Busted",
@@ -362,12 +356,15 @@ update vào youtube comments/ identity / Redis
   "iPullItems": 0,
   "iPullItemsFromSourceErr": 0
 }
+```
 
 Đã chỉnh lại minDate maxDate -> Nhưng mà vẫn bị lỗi
 
 Thông tin được lưu ở Solr
 
 // Youtube_comment
+
+```json
  {
         "id":"53c3671e-602d-5c45-9500-1a82d3ddefa4",
         "id_source":"UC8VNCRnW59cwVS-eyOAI9Cw",
@@ -379,8 +376,9 @@ Thông tin được lưu ở Solr
         "crawled_date":"2025-08-18T09:13:58.470Z",
         "next_crawl_time":"2025-08-18T09:28:58.470Z"
   }
+```
 
-
+```json
    {
         "id":"9570c9f8-3691-5257-b069-26c9d748ce5f",
         "id_source":"UCc4V468kIqAyGd6TVZ4MDCg",
@@ -391,7 +389,7 @@ Thông tin được lưu ở Solr
         "video_id":"4nRL3K4TmLE",
         "crawled_date":"2025-08-20T03:57:57.991Z",
         "next_crawl_time":"2025-08-20T04:12:57.991Z"}
-
+```
 
   -> Hiện tại title ở Youtube comment đã lấy đúng
   -> Chỉ khác việc là lưu video_id với lại id_social thôi
@@ -399,6 +397,7 @@ Thông tin được lưu ở Solr
 
 // Mention
 
+```json
  {
         "id":"53c3671e-602d-5c45-9500-1a82d3ddefa4",
         "link":"youtube.com/watch?v=k6X6mauMvHs&lc=UgwsDtbCzEgm_Nk7Ukh4AaABAg",
@@ -424,7 +423,9 @@ Thông tin được lưu ở Solr
         "updated_at":"2025-08-18T09:13:58.958Z",
         "created_date":"2025-08-01T00:15:35Z"
   }
+```
 
+```json
  {
         "id":"90a69e79-1fa4-5e8f-937e-062e0f149114",
         "link":"youtube.com/watch?v=WH1VyN3GmQw&lc=Ugznz081bnLTLE-Mtb94AaABAg",
@@ -449,10 +450,11 @@ Thông tin được lưu ở Solr
         "platform":7,
         "updated_at":"2025-08-20T04:10:59.438Z",
         "created_date":"2025-07-24T02:30:31Z"}
-
+```
 
 // Identity
 
+```json
 {
         "id":"UCEup0bq1plrbcWAgjWx9Bbg",
         "reply_next_crawl_time":"2025-08-18T09:28:58.515Z",
@@ -466,7 +468,7 @@ Thông tin được lưu ở Solr
         "created_date":"2025-08-18T09:13:58.493Z",
         "repost_next_crawl_time":"2025-08-18T09:28:58.515Z"
   }
-
+```
 
   {
         "id":"UCDXzHaErMwAFhKJf-OiRrqQ",
@@ -481,7 +483,7 @@ Thông tin được lưu ở Solr
         "created_date":"2025-08-20T04:10:54.584Z",
         "repost_next_crawl_time":"2025-08-20T04:25:54.590Z"
 
-
+```json
    {
         "id":"UCa99Kw2LRY6lshTYp6wtLSQ",
         "country":"KOREA",
@@ -501,8 +503,11 @@ Thông tin được lưu ở Solr
         "fullname":"감동마트",
         "created_date":"2025-05-16T06:53:52.903Z",
         "repost_next_crawl_time":"2025-05-16T07:08:52.903Z"}
+```
 
 // Redis
+
+```json
 {
     "id": "UCEup0bq1plrbcWAgjWx9Bbg",
     "fullname": "@hyg2066",
@@ -512,8 +517,9 @@ Thông tin được lưu ở Solr
     "created_date": "2025-08-18T09:13:58.493Z",
     "domain": "youtube.com"
 }
+```
 
-
+```json
 {
     "id": "UCa99Kw2LRY6lshTYp6wtLSQ",
     "fullname": "@주식의온도_1",
@@ -523,6 +529,7 @@ Thông tin được lưu ở Solr
     "created_date": "2025-08-20T04:10:57.077Z",
     "domain": "youtube.com"
 }
+```
 
 // Log:
 DATA TO QUEUE: {
@@ -536,9 +543,6 @@ DATA TO QUEUE: {
   "video_id": "k6X6mauMvHs",
   "link": "youtube.com/watch?v=k6X6mauMvHs&lc=UgyxEGJ4ceD0gCtKmyJ4AaABAg"
 }
-
-
-
 
 ### Luồng get lastest replies from commment by youtube API
 
@@ -554,7 +558,7 @@ DATA TO QUEUE: {
 
 -> Đây là cursor của Loader
 
-Câu query: 
+Câu query:
 
 {
     fields: ['id','id_social','id_source','title', 'video_id','comment_last_date','comment_updated_at', 'priority', 'is_kol'],
@@ -572,9 +576,7 @@ Câu query:
 
 - Crawler thì được crawl qua API
 
-
 https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken,items(id,snippet(authorChannelId,authorChannelUrl,authorDisplayName,authorProfileImageUrl,parentId,publishedAt,textDisplay,textOriginal,updatedAt,videoId))&parentId=<commentID>&maxResults=5&key=<key>
-
 
 // Script chạy:
 
@@ -582,10 +584,11 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
 
 + node scripts/youtubeV2/get_latest_priority_comments_replies.js
 
-
 -> Các chỗ  cần xử lý retry, hay crawler đều xử lý như những luồng khác (Chỉ đơn giản là nó xử lý trong buffer/code chứ không có queue ở bên ngoài)
 
 // Record ở Redis
+
+```json
 {
     "id": "UC3TNzf_avzH7qgdGlBNtazg",
     "fullname": "@GokulDhamMahatirth",
@@ -595,8 +598,9 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
     "created_date": "2025-08-19T04:31:21.664Z",
     "domain": "youtube.com"
 }
+```
 
-
+```json
 {
     "id": "UCVHwudzAXhMxluNbeUog0rg",
     "fullname": "@meiga00-n6b",
@@ -606,9 +610,9 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
     "created_date": "2025-08-19T10:36:26.163Z",
     "domain": "youtube.com"
 }
+```
 
-
-
+```json
 {
     "id": "UC5cRekspGofSLz8G9mEgdiw",
     "fullname": "@_IU___",
@@ -618,8 +622,11 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
     "created_date": "2025-08-20T04:18:20.890Z",
     "domain": "youtube.com"
 }
+```
 
 // Record ở identity
+
+```json
 {
         "id":"UC3TNzf_avzH7qgdGlBNtazg",
         "country":"INDIA",
@@ -638,8 +645,9 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
         "fullname":"gokuldhammahatirth",
         "created_date":"2025-02-26T08:35:23.498Z",
         "repost_next_crawl_time":"2025-02-26T08:50:23.498Z"}
+```
 
-
+```json
         {
         "id":"UCVHwudzAXhMxluNbeUog0rg",
         "reply_next_crawl_time":"2025-08-19T10:51:26.192Z",
@@ -652,7 +660,9 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
         "fullname":"@meiga00-n6b",
         "created_date":"2025-08-19T10:36:26.163Z",
         "repost_next_crawl_time":"2025-08-19T10:51:26.192Z"}
+```
 
+```json
          {
         "id":"UC5cRekspGofSLz8G9mEgdiw",
         "reply_next_crawl_time":"2025-08-20T04:33:20.896Z",
@@ -665,9 +675,11 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
         "fullname":"@_IU___",
         "created_date":"2025-08-20T04:18:20.890Z",
         "repost_next_crawl_time":"2025-08-20T04:33:20.896Z"}
-
+```
 
 // Record ở youtube comment
+
+```json
  {
         "id":"74cd3786-fcfe-564c-bf1e-facaa6a05ec5",
         "id_source":"UC1N28tyMbicNMC26lPNuPLw",
@@ -681,8 +693,9 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
         "comment_last_date":"2025-07-22T17:08:07Z",
         "next_crawl_time":"2025-08-21T04:46:07.411Z"
 }
+```
 
-
+```json
  {
         "id":"ea777811-5ab9-5ef0-8967-3ab626375856",
         "id_source":"UC1ifSsWUG241rRfK0ezYCgA",
@@ -695,8 +708,11 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
         "comment_updated_at":1755599834,
         "comment_last_date":"2025-07-26T03:16:20Z",
         "next_crawl_time":"2025-08-21T10:37:14.790Z"}
+```
 
   sponse":{"numFound":1,"start":0,"docs":[
+
+```json
       {
         "id":"68bffdb7-1f9e-508b-b38c-2066ae2f75d7",
         "id_source":"UC1ifSsWUG241rRfK0ezYCgA",
@@ -709,12 +725,13 @@ https://www.googleapis.com/youtube/v3/comments?part=snippet&fields=nextPageToken
         "comment_updated_at":1755663546,
         "comment_last_date":"2025-07-25T07:50:44Z",
         "next_crawl_time":"2025-08-22T04:19:06.570Z"}
-
+```
 
 Chỗ này nó sẽ update ở comment_updated_at
 
 // Record ở mention
 
+```json
 {
         "id":"b66cc4c5-3877-5cae-9a08-ea93e8c27064",
         "link":"youtube.com/watch?v=1MCWZx-GoNM&lc=UgzW6_rdYD55MBQ0JOt4AaABAg.AKpg_BLCToMAKtFWzHjFCk",
@@ -740,11 +757,13 @@ Chỗ này nó sẽ update ở comment_updated_at
         "platform":7,
         "updated_at":"2025-08-19T04:45:15.716Z",
         "created_date":"2025-07-22T17:08:07Z"
-        
-        }
 
+        }
+```
 
   "created_date":"2025-07-23T09:44:35Z"},
+
+```json
       {
         "id":"7c6ee4a0-0f97-5d7d-b0e7-69cb70fc55d8",
         "link":"youtube.com/watch?v=fztojzjO5R4&lc=Ugxw2H1ZSvfCTULei_94AaABAg.AKun9Yshny0AKv6wdaRdZ7",
@@ -770,7 +789,9 @@ Chỗ này nó sẽ update ở comment_updated_at
         "platform":7,
         "updated_at":"2025-08-19T10:36:26.039Z",
         "created_date":"2025-07-23T10:31:35Z"}
+```
 
+```json
         {
         "id":"94c25dcd-3cec-52a5-a288-3db3df9bbd75",
         "link":"youtube.com/watch?v=Km_4iv5qj5A&lc=UgwIfybHdXr5YXtsJAN4AaABAg.AKzyl0Xnh5jAKzz7IJDhoG",
@@ -796,11 +817,11 @@ Chỗ này nó sẽ update ở comment_updated_at
         "platform":7,
         "updated_at":"2025-08-20T04:18:20.552Z",
         "created_date":"2025-07-25T07:50:44Z"}
-
+```
 
 Hiện tại cũng cần phải check cho các case:
 Comment góc bị xóa
-Comment không tồn tại 
+Comment không tồn tại
 
 ### Luồng crawl detail
 
@@ -808,25 +829,28 @@ Comment không tồn tại
 
 Chỉ cần check là nó có lưu thêm vào Redis là được (Nhưng cần confirm với Huy là đã merge bản fix mới nhất của anh Tấn)
 
+```bash
 node services.js
 node scripts/articlesV3WithNextCrawlTime/crawlYoutubeDetails.js
+```
 
 - Nếu mà ban đầu status là 1 -> 4 (Ban đầu reset từ 4 thành 1)
 - Nếu mà ban đầu status là 2 -> DONE
-- Nếu mà ban đầu status là 3 -> DONE  
+- Nếu mà ban đầu status là 3 -> DONE
 
--> Load từ mongo (Đối status của article từ 1 -> 4) -> Crawl detail -> Nếu có mention thì insert xuống mention , đồng thời update status bằng 2 (Còn lại thì sẽ update status bằng 1 hoặc 3 -> vẫn update xuống mongo ) 
-
-
+-> Load từ mongo (Đối status của article từ 1 -> 4) -> Crawl detail -> Nếu có mention thì insert xuống mention , đồng thời update status bằng 2 (Còn lại thì sẽ update status bằng 1 hoặc 3 -> vẫn update xuống mongo )
 
 -> Load từ mySQL -> Đi crawl -> Push vào queue cl.news.article_urls -> Rồi mới insert xuống Solr
 
 forever start services.js - (Chỗ này lúc nào cũng phải chạy trước)
-node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
 
+```bash
+node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
+```
 
 //Data sau khi chạy
 
+```json
 [
   {
     "id": "UC1UOiZd3Scgarj5Da5-79wA",
@@ -937,9 +961,11 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
     "domain": "youtube.com"
   }
 ]
-
+```
 
 // Data ở Redis:
+
+```json
 {
     "id": "UCeyn-iB-aWiNFii2wghgJFQ",
     "fullname": "fan guột của em xinh",
@@ -949,8 +975,9 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
     "created_date": "2025-08-20T02:50:31.843Z",
     "domain": "youtube.com"
 }
+```
 
-
+```json
 {
     "id": "UCeyn-iB-aWiNFii2wghgJFQ",
     "fullname": "fan guột của em xinh",
@@ -960,8 +987,11 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
     "created_date": "2025-08-20T02:50:31.843Z",
     "domain": "youtube.com"
 }
+```
 
 // Data ở mention:
+
+```json
 {
         "id":"5d44d3b9-925f-5136-88bc-27b5b641556f",
         "link":"https://www.youtube.com/watch?v=4eWLTWL1U94",
@@ -987,9 +1017,9 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "updated_at":"2025-08-20T02:50:30.419Z",
         "created_date":"2025-08-19T10:06:11Z"
 }
+```
 
-
-
+```json
  {
         "id":"cd9cb519-07e9-5b22-b674-12d6f4c2bb3c",
         "link":"https://www.youtube.com/watch?v=z2Pi8LO3iDk",
@@ -1014,10 +1044,11 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "platform":7,
         "updated_at":"2025-08-20T02:50:30.418Z",
         "created_date":"2025-08-19T10:25:43Z"}
+```
 
 // Data ở identity:
 
-
+```json
    {
         "id":"UCb_9VTNnBLh1osp6lnRtiiQ",
         "reply_next_crawl_time":"2025-08-19T10:59:06.590Z",
@@ -1031,9 +1062,9 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "created_date":"2025-08-19T10:44:06.275Z",
         "repost_next_crawl_time":"2025-08-19T10:59:06.590Z"
 }
+```
 
-
-
+```json
 {
         "id":"UCrmsVrq4GAxkhYg4PHnIlNg",
         "reply_next_crawl_time":"2025-08-20T03:05:32.434Z",
@@ -1046,11 +1077,11 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "fullname":"NDT Moto Du Lịch",
         "created_date":"2025-08-20T02:50:31.843Z",
         "repost_next_crawl_time":"2025-08-20T03:05:32.434Z"}
-
+```
 
 // Data ở Youtube posts
 
-
+```json
  {
         "id":"5d44d3b9-925f-5136-88bc-27b5b641556f",
         "id_source":"UCeyn-iB-aWiNFii2wghgJFQ",
@@ -1061,9 +1092,9 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "crawled_date":"2025-08-20T02:50:30.470Z",
         "next_crawl_time":"2025-08-20T03:05:30.470Z"
   }
+```
 
-
-
+```json
   {
         "id":"cd9cb519-07e9-5b22-b674-12d6f4c2bb3c",
         "id_source":"UCrmsVrq4GAxkhYg4PHnIlNg",
@@ -1073,9 +1104,11 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "created_date":"2025-08-19T10:25:43Z",
         "crawled_date":"2025-08-20T02:50:30.470Z",
         "next_crawl_time":"2025-08-20T03:05:30.470Z"}
+```
 
 // Data ở article_urls
 
+```json
  {
         "id":"5d44d3b9-925f-5136-88bc-27b5b641556f",
         "platform":7,
@@ -1094,8 +1127,9 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "parse_type":2,
         "_version_":1840941086122442752
 }
+```
 
-
+```json
 {
         "id":"cd9cb519-07e9-5b22-b674-12d6f4c2bb3c",
         "platform":7,
@@ -1113,3 +1147,4 @@ node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
         "created_date":"2025-08-19T10:42:37.895Z",
         "parse_type":2,
         "_version_":1840941086122442752}
+```

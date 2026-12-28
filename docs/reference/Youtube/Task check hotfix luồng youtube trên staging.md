@@ -1,72 +1,73 @@
-# Task check hotfix luồng youtube trên staging 
+# Task check hotfix luồng youtube trên staging
 
 ## Thông tin cơ bản cần nắm
 
 Câu query ở Youtube
+
+```sql
 SELECT * FROM `monitor_keywords_v2` WHERE platform = "YOUTUBE" ORDER BY `monitor_keywords_v2`.`id` DESC
+```
 
 // Câu lệnh update status để clear những data thừa
-UPDATE `monitor_keywords_v2` SET status = 'DONE' WHERE platform = 'YOUTUBE'
 
+```sql
+UPDATE `monitor_keywords_v2` SET status = 'DONE' WHERE platform = 'YOUTUBE'
+```
 
 ### Hiện trạng trước khi fix
 
 Không load được keyword, hashtag -> Chỗ này có thể check được dễ dàng, chỉ cần có 1 bộ keyword hashtag -> Sau đó contriol bằng bộ keyword hashtag của mình là được -> **Fixed**
 
-Improve filter date 1 ngày -> Chỗ này cần phải confirm lại -> Hướng giải quyết như thế nào -> Kiểm tra keyword Crisis crawl 1 giờ, các keyword khác thì 1 ngày 
+Improve filter date 1 ngày -> Chỗ này cần phải confirm lại -> Hướng giải quyết như thế nào -> Kiểm tra keyword Crisis crawl 1 giờ, các keyword khác thì 1 ngày
 
 Fix next page ? Khi mà sử lý xong first -page thì chạy như nào -> Chỗ này cũng phải confirm lại -> Hướng giải quyết như thế nào -> Next page has total links: 0 with nextPageInformation: true
 
+Deployment staging :
 
-
-
-Deployment staging : 
-
+```bash
 kubectl config use-context lamtt-k8s-ovh
+```
+
 hotfix-youtube-filter-1d-next-page-staging-crawler-empty-container
 
+```bash
 kubectl get pods -n crawler-staging | grep hotfix-youtube-filter-1d-next-page-staging
 
 kubectl exec -it hotfix-youtube-filter-1d-next-page-staging-crawler-empty-cgpbzh -n crawler-staging -- sh
-
-
+```
 
 // Thông tin được lấy cũ từ task Youtube của Huy trên testing
 1) Search Article Url From Keyword By Search Bar:   ->  Hiện tại chỗ này đã done
 -> Load từ mySQL -> Đi crawl -> Push vào queue cl.news.article_urls -> Rồi mới insert xuống Solr
 
 forever start services.js - (Chỗ này lúc nào cũng phải chạy trước)
+
+```bash
 node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
-
-
-
+```
 
 UPDATE monitor_keyword_v2
 SET status = 'DONE'
 WHERE platform = 'YOUTUBE' AND status = 'IDLE';
 
-
 UPDATE `monitor_keywords_v2`
 SET status = 'DONE'
 WHERE platform = 'YOUTUBE';
 
+2) Crawl Detail Of Youtube Post:
 
-
-
-2) Crawl Detail Of Youtube Post: 
-
+```bash
 node services.js
 node scripts/articlesV3WithNextCrawlTime/crawlYoutubeDetails.js
+```
 
 - Nếu mà ban đầu status là 1 -> 4 (Ban đầu reset từ 4 thành 1)
 - Nếu mà ban đầu status là 2 -> DONE
-- Nếu mà ban đầu status là 3 -> DONE  
+- Nếu mà ban đầu status là 3 -> DONE
 
--> Load từ mongo (Đối status của article từ 1 -> 4) -> Crawl detail -> Nếu có mention thì insert xuống mention , đồng thời update status bằng 2 (Còn lại thì sẽ update status bằng 1 hoặc 3 -> vẫn update xuống mongo ) 
+-> Load từ mongo (Đối status của article từ 1 -> 4) -> Crawl detail -> Nếu có mention thì insert xuống mention , đồng thời update status bằng 2 (Còn lại thì sẽ update status bằng 1 hoặc 3 -> vẫn update xuống mongo )
 
-
-
-
+```bash
 curl 'https://www.youtube.com/results?search_query=M%E1%BB%B9%20M%E1%BB%B9&sp=CAISBAgBEAE%253D' \
   -x http://media2014:8983UHDk33455skdjfkj@50.2.38.104:12345 \
   -H 'authority: www.youtube.com' \
@@ -84,8 +85,7 @@ curl 'https://www.youtube.com/results?search_query=M%E1%BB%B9%20M%E1%BB%B9&sp=CA
   -H 'sec-fetch-dest: document' \
   -H 'cookie: GPS=1; YSC=raDJu7dgOI4; VISITOR_INFO1_LIVE=os4M1Cx7I_k; PREF=tz=Asia.Saigon' \
   -L
-
-
+```
 
 -youtube-search-crisis-keywords-search-bar -
 -youtube-crawl-detail ->
@@ -99,10 +99,7 @@ và đẩy thêm vào youtube_posts
 
 https://wiki.younetco.com/display/FB/Crawl+Youtube+Detail -> Wiki cho luồng crawl detail
 
-
 ### Những cases hiện tại cần phải check lại
-
-
 
 - Kiểm tra crawl detail từ search bar có đủ không (Ví dụ có 100 urls, thì có crawl đủ k)
 platform: 7
@@ -111,33 +108,22 @@ next_crawl_time: [* TO NOW ]
 sort: next_crawl_time asc , id asc
 limit: 1000
 
-
 - Kiểm tra lại schema của mentions
 - Kiểm tra lại schema của artcle post
 - Kiểm tra lại schema ở Youtube post
-
 
 - Kiểm tra lại các field identity, id_source, identity name ở Solr khi chạy luồng crawl detail
 - Kiểm tra lại field id_social, id channel ở article post
 - Kiểm tra record đẩy vào Youtube_post
 
-
 - Kiểm tra nếu 1 url bị lỗi content -> Có lưu vào monitor error log không
 
-
-
 shards=20250101,20250102,20250103,20250104,20250105,20250106,20250107,20250108,20250109,20250110,20250111,20250112,20250113,20250114,20250115,20250116,20250117,20250118,20250119,20250120,20250121,20250122,20250123,20250124,20250125,20250126,20250127,20250128,20250129,20250130,20250131,20250201,20250202,20250203,20250204,20250205,20250206,20250207,20250208,20250209,20250210,20250211,20250212,20250213,20250214,20250215,20250216,20250217,20250218,20250219,20250220,20250221,20250222,20250223,20250224,20250225,20250226,20250227,20250228,20250301,20250302,20250303,20250304,20250305,20250306,20250307,20250308,20250309,20250310,20250311,20250312,20250313,20250314,20250315,20250316,20250317,20250318,20250319,20250320,20250321,20250322,20250323,20250324,20250325,20250326,20250327,20250328,20250329,20250330,20250331,20250401,20250402,20250403,20250404,20250405,20250406,20250407,20250408,20250409,20250410,20250411,20250412,20250413,20250414,20250415,20250416,20250417,20250418,20250419,20250420,20250421,20250422,20250423,20250424,20250425,20250426,20250427,20250428,20250429,20250430,20250501,20250502,20250503,20250504,20250505,20250506,20250507,20250508,20250509,20250510,20250511,20250512,20250513,20250514,20250515,20250516,20250517,20250518,20250519,20250520,20250521,20250522,20250523,20250524,20250525,20250526,20250527,20250528,20250529,20250530,20250531,20250601,20250602,20250603,20250604,20250605,20250606,20250607,20250608,20250609,20250610,20250611,20250612,20250613,20250614,20250615,20250616,20250617,20250618,20250619,20250620,20250621,20250622,20250623,20250624,20250625,20250626,20250627,20250628,20250629,20250630,20250701,20250702,20250703,20250704,20250705,20250706,20250707,20250708,20250709,20250710,20250711,20250712,20250713,20250714,20250715,20250716,20250717,20250718,20250719,20250720,20250721,20250722,20250723,20250724
-
-
-
 
 - Hiện tại cần điều tra search text -> Hiện tại đã build đúng
 
 - Hiện tại sao attachment không lấy được
-- Những cái khác thì ok 
-
-
-
+- Những cái khác thì ok
 
 // Schema article post
 id
@@ -169,8 +155,6 @@ shares_lasted
 comments_count
 next_time_crawl
 
-
-
 // Schema Youtube_post
 id
 id_social
@@ -194,12 +178,11 @@ comments
 shares
 views
 
-
-
 // Những value cần lưu ý sau khi đẩy bản hotfix task Youtube
 
-
 Youtube_posts
+
+```json
 {
         "id":"359b3cfd-aa28-5305-96ce-08ba7b41da92",
         "id_source":"UC7xBrvlrk5QbrEUTYGbYTrw",
@@ -210,13 +193,15 @@ Youtube_posts
         "crawled_date":"2025-07-25T04:56:17.365Z",
         "next_crawl_time":"2025-07-25T05:11:17.365Z"
 }
+```
 
 - Field id_social sẽ lấy theo những kí tự cuối của link
 - Field id source chính là id channel của kênh đó
 - Priority của các records được insert phải bằng 1
 
-
 Article_posts
+
+```json
 {
         "id":"359b3cfd-aa28-5305-96ce-08ba7b41da92",
         "id_category":"0",
@@ -236,6 +221,7 @@ Article_posts
         "status":1,
         "next_time_crawl":"2025-07-25T04:56:17.364Z"
 }
+```
 
 - Field id_category = 0
 - Field id_social sẽ lấy theo những kí tự cuối của link
@@ -244,6 +230,7 @@ Article_posts
 
 Mentions
 
+```json
 {
         "id":"359b3cfd-aa28-5305-96ce-08ba7b41da92",
         "link":"https://www.youtube.com/watch?v=h3lngymwVag",
@@ -268,8 +255,9 @@ Mentions
         "platform":7,
         "updated_at":"2025-07-25T04:56:17.318Z",
         "created_date":"2025-07-23T02:27:54Z"
-        
+
 }
+```
 
 - Field identity chính là id channel của kênh
 - Field identity_name chính là tên của kênh
@@ -279,9 +267,9 @@ Mentions
 - Field search text được lấy theo field message và title của HTML youtube
 - Field attachment thì lấy hình ảnh của video
 
-
 Article_urls
 
+```json
  {
         "id":"2d2a764f-2a31-52e2-a06a-bab5be6d4ccc",
         "platform":7,
@@ -299,21 +287,16 @@ Article_urls
         "next_crawl_time":"2025-07-25T09:53:31.193Z",
         "created_date":"2025-07-25T09:53:31.193Z"
 }
-
-
+```
 
 - Những lưu ý quan trọng
-+ 
-
-
++
 
 ### Những keyword cần tìm kiêm strong log:
 Solr success/ failed
 mentions
 
-
-
-
+```json
 {
         "id":"c1abd432-86b1-526a-8c75-87b77f72cd0a",
         "link":"https://www.youtube.com/watch?v=fhB3cowVMIM",
@@ -338,24 +321,19 @@ mentions
         "platform":7,
         "updated_at":"2025-07-29T03:36:11.576Z",
         "created_date":"2025-07-23T09:52:23Z"}
-
-
-
+```
 
 ### Chạy lại luồng search bar trên Staging (Nguyên nhân fix là do conflict code)
 
 hotfix-youtube-ynmpdp-5249-staging-crawler-empty-container
 
-
+```bash
 kubectl config use-context lamtt-k8s-ovh
-
 
 kubectl get pods -n crawler-staging | grep hotfix-youtube-ynmpdp-5249-staging-crawler-empty-container
 
-
 kubectl exec -it hotfix-youtube-ynmpdp-5249-staging-crawler-empty-container8tjc9 -n crawler-staging -- sh
-
-
+```
 
 // Nguyên tắt check luồng
 
@@ -363,35 +341,32 @@ Search bar load hết các keyword lên đi crawl
 
 Crawl detail lưu được đúng mentions
 
-
-1) Search Article Url From Keyword By Search Bar:  
+1) Search Article Url From Keyword By Search Bar:
 -> Load từ mySQL -> Đi crawl -> Push vào queue cl.news.article_urls -> Rồi mới insert xuống Solr
 
 forever start services.js - (Chỗ này lúc nào cũng phải chạy trước)
+
+```bash
 node scripts/articlesV3/search_crisis_keywords_youtube_search_bar.js
-
-
-
+```
 
 UPDATE monitor_keyword_v2
 SET status = 'DONE'
 WHERE platform = 'YOUTUBE' AND status = 'IDLE';
 
-
 UPDATE `monitor_keywords_v2`
 SET status = 'DONE'
 WHERE platform = 'YOUTUBE';
 
+2) Crawl Detail Of Youtube Post:
 
-
-
-2) Crawl Detail Of Youtube Post: 
-
+```bash
 node services.js
 node scripts/articlesV3WithNextCrawlTime/crawlYoutubeDetails.js
+```
 
 - Nếu mà ban đầu status là 1 -> 4 (Ban đầu reset từ 4 thành 1)
 - Nếu mà ban đầu status là 2 -> DONE
-- Nếu mà ban đầu status là 3 -> DONE  
+- Nếu mà ban đầu status là 3 -> DONE
 
--> Load từ mongo (Đối status của article từ 1 -> 4) -> Crawl detail -> Nếu có mention thì insert xuống mention , đồng thời update status bằng 2 (Còn lại thì sẽ update status bằng 1 hoặc 3 -> vẫn update xuống mongo ) 
+-> Load từ mongo (Đối status của article từ 1 -> 4) -> Crawl detail -> Nếu có mention thì insert xuống mention , đồng thời update status bằng 2 (Còn lại thì sẽ update status bằng 1 hoặc 3 -> vẫn update xuống mongo )

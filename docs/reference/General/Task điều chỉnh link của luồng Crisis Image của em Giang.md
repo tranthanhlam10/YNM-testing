@@ -1,25 +1,22 @@
 # Task đều chỉnh link của luồng Crisi Image của em Giang
 
-
 ynmpdp-6001-rename-filename-testing-ynm-crawler-empty
 
+```bash
 kubectl get pods -n crawler-testing | grep ynmpdp-6001-rename-filename-testing-ynm-crawler-empty
 kubectl exec -it ynmpdp-6001-rename-filename-testing-ynm-crawler-empty-85756v99j -n crawler-testing -- sh
 kubectl config use-context lamtt-k8s-local
-
-
+```
 
 ## Các cases cần kiểm tra
-
 
 - Kiểm tra xem tên có đúng hay không -> Hiện tại tiktok đã lưu đúng với yêu cầu, fb đã lưu đúng yêu cầu
 - Kiểm tra xem đã tải lên đủ yêu cầu hay chưa
 - Kiểm tra logic check dup -> Hiện tại đã check dup ở tiktok đúng với yêu cầu
 
-
-
 ## Câu lệnh chạy
 
+```bash
 export MINIO_CDN_URL=http://minio-api.ynm.local
 export MINIO_END_POINT=minio-api.ynm.local
 export MINIO_PATH_STYLE=true
@@ -36,8 +33,6 @@ export MEDIA_DOWNLOAD_RESOLVER_ENABLE=true
 
 NODE_ENV=testing yarn start --scope=@ynm/cl-fb-keyword-post-crawler-service
 
-
-
 export MINIO_CDN_URL=http://minio-api.ynm.local
 export MINIO_END_POINT=minio-api.ynm.local
 export MINIO_PATH_STYLE=true
@@ -52,23 +47,18 @@ export RESOLVER_ENABLE=false
 export MEDIA_DOWNLOAD_ENABLE=true
 export MEDIA_DOWNLOAD_RESOLVER_ENABLE=true
 
-
 NODE_ENV=testing yarn start --scope=@ynm/cl-tt-keyword-post-crawler-service
-
-
+```
 
 ## Câu query queue các task liên quan Crisi Imange
 
-
 cl.fb.keyword_posts_crisis_no_token_crawling_sources|app.socialheat.crawl_keyword.results|cl.fb.user_identity_countries_crawling_sources|cl.fb.page_identity_countries_crawling_sources|cl.fb.group_identity_countries_crawling_sources|cl.fb.engagement_by_topic_crawling_sources|cl.fb.crisis_media_download|cl.fb.hashtag_posts_critical_crawling_sources|cl.fb.hashtag_posts_critical_crawling_requests|cl.fb.hashtag_posts_critical_crawled_sources|cl.fb.user_identity_countries_crawling_requests|cl.fb.user_identity_countries_crawled_sources|cl.fb.graph_engagement_by_topic_crawling_requests|cl.fb.graph_engagements_by_topic_crawled_sources|cl.tt.posts_from_keyword_by_mobile_api_crawling_sources|cl.tt.posts_from_keyword_by_mobile_api_crawling_requests|cl.tt.posts_from_keyword_by_mobile_api_crawled_sources|cl.tt.crisis_media_download|cl.mentions_2_solr_mentions_LamTT|cl.posts_2_solr_fb_posts_LamTT|cl.posts_2_solr_tt_posts_LamTT|cl.identities_2_solr_identities_LamTT|cl.identities_2_redis_identities_LamTT|fb.identity_countries_crawling_sources|testing.cl.posts_2_solr_tt_posts_thutt|cl.fb.engagement_by_topic_crisis_image_crawling_source|cl.fb.engagement_by_topic_crisis_image_crawling_source|cl.fb.graph_engagement_by_topic_crisis_image_crawling_requests|cl.fb.graph_engagement_by_topic_crisis_image_crawled_sources|rnd.socialheat.llm.image_extraction|image.download_to_minio|cl.fb.keyword_posts_crisis_crawled_sources|cl.fb.keyword_posts_crisis_crawling_requests|cl.fb.keyword_posts_crisis_crawling_sources|cl.tt.posts_from_crisis_keyword_by_mobile_api_crawling_sources|cl.tt.posts_from_crisis_keyword_by_mobile_api_crawling_requests|cl.tt.posts_from_crisis_keyword_by_mobile_api_crawled_sources|cl.tt.posts_from_critical_keyword_by_mobile_api_crawling_sources|cl.tt.posts_from_critical_keyword_by_mobile_api_crawling_requests|cl.tt.posts_from_critical_keyword_by_mobile_api_crawled_sources|cl.tt.user_identity_countries_crawling_sources|tt.identity_countries|posts_critical_crawl
-
 
 ## Message mẫu
 
-
-
  - Tiktok
 
+```json
 {
 "mentions": [
     {
@@ -109,12 +99,11 @@ cl.fb.keyword_posts_crisis_no_token_crawling_sources|app.socialheat.crawl_keywor
 ],
 "canSkipRedisInsert": true
 }
-
-
-
+```
 
 - Facebook
 
+```json
 {
     "mentions": [
       {
@@ -190,11 +179,11 @@ cl.fb.keyword_posts_crisis_no_token_crawling_sources|app.socialheat.crawl_keywor
       }
     ]
   }
-
-
+```
 
 - Message dùng để check dup
 
+```json
 {
   "mentions": [
     {
@@ -527,10 +516,9 @@ cl.fb.keyword_posts_crisis_no_token_crawling_sources|app.socialheat.crawl_keywor
   ],
   "canSkipRedisInsert": false
 }
-
+```
 
 ## Chạy lại các luồng crawl Crisis Image
-
 
 + fb
 ynm-cl-fb-keyword-post-crisis-images-service (download img svc)
@@ -546,16 +534,11 @@ ynm-cl-tt-crisis-images-kw-mobi-api-service (download img svc)
 ynm-cl-tt-crisis-keyword-by-mob-api-service
 ynm-cl-tt-critical-keyword-by-mob-api-service
 
-
-
 tt-crisis-keyword-
-
-
-
 
 ## Các message dùng để chạy crawl
 
-
+```json
  {
     "id_keyword": 32700,
     "keyword": "Leo Messi",
@@ -570,11 +553,9 @@ tt-crisis-keyword-
     "tag_id": null,
     "country": "VN"
   }
+```
 
-
-
-
-
+```json
    {
     "id_keyword": 32700,
     "keyword": "Messi",
@@ -590,9 +571,9 @@ tt-crisis-keyword-
     "tag_id": null,
     "country": "VN"
   }
+```
 
-
-
+```json
    {
     "id_keyword": 32700,
     "keyword": "Messi",
@@ -608,9 +589,9 @@ tt-crisis-keyword-
     "tag_id": null,
     "country": "VN"
   }
+```
 
-
-
+```json
   {
     "id_keyword": 32700,
     "keyword": "Tiểu Vy",
@@ -626,7 +607,7 @@ tt-crisis-keyword-
     "tag_id": null,
     "country": "VN"
   }
-
+```
 
   ## Những cases cần check lại ở testing
 
@@ -634,10 +615,6 @@ ynm-cl-fb-keyword-post-crisis-images-service
 
 ynm-cl-tt-crisis-images-kw-mobi-api-service
 
-
-
 ynm-cl-tt-crisis-keyword-by-mob-api-srv-testing
-
-
 
 ynm-cl-fb-keyword-post-critical

@@ -1,18 +1,20 @@
 # Nguyên tắc để check task này
-Nếu như các luồng trên trả ra các identity có id instagram -> đánh last_status bằng 4 
+Nếu như các luồng trên trả ra các identity có id instagram -> đánh last_status bằng 4
 
 pod: threads-source-no-cookie-staging-ynm-crawler-empty
+
+```bash
 kubectl get pods -n crawler-staging | grep threads-source-no-cookie-staging-ynm-crawler-empty
 kubectl exec -it threads-source-no-cookie-staging-ynm-crawler-empty-5fc6b65wnt4m -n crawler-staging -- sh
 
 kubectl exec -it threads-source-no-cookie-staging-ynm-crawler-empty-f5c654cms48z -n crawler-staging -- sh
+```
 
-
-## Cách test 
+## Cách test
 1. Tìm kiếm proxy để chạy
-2. Bật song song các luồng 
-3. Sau khi crawl, vào queue identity, nếu như ở đó có crawler_type source_post hoặc source_reply thì check 
-4. Thử xem các API và ở giao diện sẽ trả ra id như nào, cần lấy API cho chính xác 
+2. Bật song song các luồng
+3. Sau khi crawl, vào queue identity, nếu như ở đó có crawler_type source_post hoặc source_reply thì check
+4. Thử xem các API và ở giao diện sẽ trả ra id như nào, cần lấy API cho chính xác
 
 ### loader
 fq=platform:10
@@ -20,39 +22,38 @@ fq=language:1
 fq=-last_status:4
 fq=next_crawl_time:[* TO NOW-1MONTH]
 
-
-
 ThreadsSourcePostNoCookieCrawlingLoader
 
-Các crawler_type cần dump 
+Các crawler_type cần dump
 TR_SOURCE_POST_CRAWLER
 TR_SOURCE_REPLY_CRAWLER
-
 
 ThreadsSourcePostNoCookieCrawlingLoader
 ThreadsSourceReplyNoCookieCrawlingLoader
 ThreadsRepostNoCookieCrawlingLoader
 
+```sql
+SELECT * FROM `proxies` WHERE crawler_type = "TR_SOURCE_REPLY_CRAWLER"
+```
 
-SELECT * FROM `proxies` WHERE crawler_type = "TR_SOURCE_REPLY_CRAWLER" 
-
+```sql
 UPDATE `proxies` SET crawler_type = 'TR_SOURCE_POST_CRAWLER' WHERE crawler_type = 'FB_PAGE_WEB_COMMENT_CRAWLER' LIMIT 45
 UPDATE `proxies` SET crawler_type = 'TR_SOURCE_REPLY_CRAWLER' WHERE crawler_type = 'FB_PAGE_WEB_COMMENT_CRAWLER' LIMIT 45
 UPDATE `proxies` SET crawler_type = 'TR_REPOST_CRAWLER' WHERE crawler_type = 'FB_PAGE_WEB_COMMENT_CRAWLER' LIMIT 45
+```
 
-crawler_type LIKE "TR_SOURCE_POST_CRAWLER" OR crawler_type LIKE "TR_SOURCE_REPLY_CRAWLER" 
+crawler_type LIKE "TR_SOURCE_POST_CRAWLER" OR crawler_type LIKE "TR_SOURCE_REPLY_CRAWLER"
 
 cl.mentions_2_solr_mentions
 cl.posts_2_solr_tr_posts
 cl.tr.identities_finish_sources
 
-
-- source_post: 
+- source_post:
 cl.tr.source_posts_no_cookie_crawling_sources
-cl.tr.source_posts_no_cookie_crawling_requests 
+cl.tr.source_posts_no_cookie_crawling_requests
 cl.tr.source_posts_no_cookie_crawled_sources
 
-- source_replies 
+- source_replies
 cl.tr.source_replies_no_cookie_crawling_sources
 cl.tr.source_replies_no_cookie_crawled_sources
 cl.tr.source_replies_no_cookie_crawling_requests
@@ -62,19 +63,19 @@ cl.tr.reposts_no_cookie_crawling_sources
 cl.tr.reposts_no_cookie_crawling_requests
 cl.tr.reposts_no_cookie_crawled_sources
 
-
-
 cl.(mentions_2_solr_mentions|posts_2_solr_tr_posts|tr.identities_finished_sources|tr.source_posts_no_cookie_crawling_sources|tr.source_posts_no_cookie_crawling_requests|tr.source_posts_no_cookie_crawled_sources|tr.source_replies_no_cookie_crawling_sources|tr.source_replies_no_cookie_crawling_requests|tr.source_replies_no_cookie_crawled_sources|tr.reposts_no_cookie_crawling_sources|tr.reposts_no_cookie_crawling_requests|tr.reposts_no_cookie_crawled_sources)
 
-
+```bash
 kubectl get pods -n crawler-staging | grep threads-source-no-cookie-staging-ynm-crawler-empty
 kubectl exec -it threads-source-no-cookie-staging-ynm-crawler-empty-5fc6b65wnt4m -n crawler-staging -- sh
 
-
 kubectl exec -it threads-source-no-cookie-staging-ynm-crawler-empty-58f6844hf6ct -n crawler-staging -- sh
+```
 
 ## Endpoint crawler:
 Source Post:
+
+```bash
 curl --location 'https://www.threads.com/graphql/query' \
 --header 'x-csrftoken: AWJ8FLzicSJJz6esyAn5t5' \
 --header 'x-ig-app-id: 238260118697367' \
@@ -83,9 +84,11 @@ curl --location 'https://www.threads.com/graphql/query' \
 --data-urlencode 'variables={"first":15,"userID":"3540647487","__relay_internal__pv__BarcelonaIsLoggedInrelayprovider":false,"__relay_internal__pv__BarcelonaHasSelfReplyContextrelayprovider":false,"__relay_internal__pv__BarcelonaHasInlineReplyComposerrelayprovider":false,"__relay_internal__pv__BarcelonaIsSearchDiscoveryEnabledrelayprovider":false,"__relay_internal__pv__BarcelonaOptionalCookiesEnabledrelayprovider":true,"__relay_internal__pv__BarcelonaHasSpoilerStylingInforelayprovider":false,"__relay_internal__pv__BarcelonaQuotedPostUFIEnabledrelayprovider":false,"__relay_internal__pv__BarcelonaIsCrawlerrelayprovider":false,"__relay_internal__pv__BarcelonaHasDisplayNamesrelayprovider":false,"__relay_internal__pv__BarcelonaCanSeeSponsoredContentrelayprovider":false,"__relay_internal__pv__BarcelonaShouldShowFediverseM075Featuresrelayprovider":false,"__relay_internal__pv__BarcelonaIsInternalUserrelayprovider":false}' \
 --data-urlencode 'server_timestamps=true' \
 --data-urlencode 'doc_id=9605580269539982'
-
+```
 
 Source Reply:
+
+```bash
 curl --location 'https://www.threads.com/graphql/query' \
 --header 'x-bloks-version-id: cf39c6377e026a1760665d37cfc1b31a93ae150e5d202da0aa6d36af9f0749fd' \
 --header 'x-csrftoken: AWJ8FLzicSJJz6esyAn5t5' \
@@ -98,8 +101,11 @@ curl --location 'https://www.threads.com/graphql/query' \
 --data-urlencode 'variables={"first":15,"userID":"71563042466","__relay_internal__pv__BarcelonaIsLoggedInrelayprovider":false,"__relay_internal__pv__BarcelonaHasSelfReplyContextrelayprovider":false,"__relay_internal__pv__BarcelonaHasInlineReplyComposerrelayprovider":false,"__relay_internal__pv__BarcelonaIsSearchDiscoveryEnabledrelayprovider":false,"__relay_internal__pv__BarcelonaOptionalCookiesEnabledrelayprovider":true,"__relay_internal__pv__BarcelonaHasSpoilerStylingInforelayprovider":false,"__relay_internal__pv__BarcelonaQuotedPostUFIEnabledrelayprovider":false,"__relay_internal__pv__BarcelonaIsCrawlerrelayprovider":false,"__relay_internal__pv__BarcelonaHasDisplayNamesrelayprovider":false,"__relay_internal__pv__BarcelonaCanSeeSponsoredContentrelayprovider":false,"__relay_internal__pv__BarcelonaShouldShowFediverseM075Featuresrelayprovider":false,"__relay_internal__pv__BarcelonaIsInternalUserrelayprovider":false}' \
 --data-urlencode 'server_timestamps=true' \
 --data-urlencode 'doc_id=10054986467894351'
+```
 
-Repost: 
+Repost:
+
+```bash
 curl --location 'https://www.threads.com/graphql/query' \
 --header 'x-csrftoken: AWJ8FLzicSJJz6esyAn5t5' \
 --header 'x-ig-app-id: 238260118697367' \
@@ -108,9 +114,11 @@ curl --location 'https://www.threads.com/graphql/query' \
 --data-urlencode 'variables={"first":15,"userID":"63477618248","__relay_internal__pv__BarcelonaIsLoggedInrelayprovider":false,"__relay_internal__pv__BarcelonaHasSelfReplyContextrelayprovider":false,"__relay_internal__pv__BarcelonaHasInlineReplyComposerrelayprovider":false,"__relay_internal__pv__BarcelonaIsSearchDiscoveryEnabledrelayprovider":false,"__relay_internal__pv__BarcelonaOptionalCookiesEnabledrelayprovider":true,"__relay_internal__pv__BarcelonaHasSpoilerStylingInforelayprovider":false,"__relay_internal__pv__BarcelonaQuotedPostUFIEnabledrelayprovider":false,"__relay_internal__pv__BarcelonaIsCrawlerrelayprovider":false,"__relay_internal__pv__BarcelonaHasDisplayNamesrelayprovider":false,"__relay_internal__pv__BarcelonaCanSeeSponsoredContentrelayprovider":false,"__relay_internal__pv__BarcelonaShouldShowFediverseM075Featuresrelayprovider":false,"__relay_internal__pv__BarcelonaIsInternalUserrelayprovider":false}' \
 --data-urlencode 'server_timestamps=true' \
 --data-urlencode 'doc_id=29538977149080218'
+```
 
 ## Source_post:
 
+```bash
 export HTTP_PORT=9010
 export GRPC_PORT=9011
 export RABBIT_HEARTBEAT=10
@@ -159,13 +167,17 @@ export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 
 export REDIS_MAX_RETRIES_PER_REQUEST=
+```
 
 cd services/threads/services/source-post
 
+```bash
 NODE_ENV=staging node dist/main.js
+```
 
 ## Source reply:
 
+```bash
 export HTTP_PORT=9033
 export GRPC_PORT=9011
 export RABBIT_HEARTBEAT=10
@@ -212,13 +224,17 @@ export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 
 export REDIS_MAX_RETRIES_PER_REQUEST=
+```
+
 cd services/threads/services/source-reply
 
+```bash
 NODE_ENV=staging node dist/main.js
-
-
+```
 
 ### Source repost
+
+```bash
 export HTTP_PORT=9044
 export GRPC_PORT=9011
 
@@ -228,7 +244,6 @@ export LOG_LEVEL=info
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
-
 
 export PROXY_MANAGER_SERVICE_PORT=9011
 export PROXY_MANAGER_SERVICE_ACCESS_KEY=RpctiXNGzMXP7kza2QHV+A==
@@ -269,10 +284,13 @@ export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 
 export REDIS_MAX_RETRIES_PER_REQUEST=
-
+```
 
 cd services/threads/services/repost
+
+```bash
 NODE_ENV=staging node dist/main.js
+```
 
 ### Những identity bị lỗi (nghi ngờ đó là id instagram)
 [
@@ -326,7 +344,7 @@ NODE_ENV=staging node dist/main.js
     "createdBy": "ThreadsSourceReplyNoCookieCrawlingLoader"
   },
   {
-    "id": "tr_1472964", -> Link user ở solr là: threads.net/@adxlib -> Hiện tại user đang private -> 
+    "id": "tr_1472964", -> Link user ở solr là: threads.net/@adxlib -> Hiện tại user đang private ->
     "reply_updated_at": 1747214932,
     "last_status": 4,
     "platform": 10,
@@ -340,7 +358,7 @@ NODE_ENV=staging node dist/main.js
     "createdBy": "ThreadsSourceReplyNoCookieCrawlingLoader"
   },
   {
-    "id": "tr_1235890533", -> Link user ở solr là: threads.net/@ndtnguyen2211 -> Hiện tại user đang private -> Nhưng call API detect source vẫn trả ra response 
+    "id": "tr_1235890533", -> Link user ở solr là: threads.net/@ndtnguyen2211 -> Hiện tại user đang private -> Nhưng call API detect source vẫn trả ra response
     "post_updated_at": 1747213887,
     "last_status": 4,
     "platform": 10,
@@ -354,7 +372,7 @@ NODE_ENV=staging node dist/main.js
     "createdBy": "ThreadsSourceReplyNoCookieCrawlingLoader"
   },
   {
-    "id": "tr_1235890533",  -> Link user ở solr là: threads.net/@ndtnguyen2211 -> Hiện tại user đang private -> Nhưng call API detect source vẫn trả ra response 
+    "id": "tr_1235890533",  -> Link user ở solr là: threads.net/@ndtnguyen2211 -> Hiện tại user đang private -> Nhưng call API detect source vẫn trả ra response
     "reply_updated_at": 1747217367,
     "last_status": 4,
     "platform": 10,
@@ -362,8 +380,9 @@ NODE_ENV=staging node dist/main.js
   }
 ]
 
-### Những identity không bị lỗi 
+### Những identity không bị lỗi
 
+```json
 [
   {
     "id": "tr_11196331411",
@@ -456,23 +475,21 @@ NODE_ENV=staging node dist/main.js
     "createdBy": "ThreadsSourceReplyNoCookieCrawlingLoader"
   }
 ]
-
+```
 
 no-c: 63232326284 - 63232326284
 have-c: 63232326284 - 63232326284
 
 63232326284
 
-// Trước khi Threads migrate  
+// Trước khi Threads migrate
 3540647487 _> TH (Có thể là id Threads)
-A -> Id này là id IG 
-
-
+A -> Id này là id IG
 
 no-c: 63232326284
 have-c: 63232326284
 
-
+```json
 {
         "id":"tr_3540647487",
         "next_crawl_time":"2024-12-13T15:06:49.948Z",
@@ -485,9 +502,9 @@ have-c: 63232326284
         "post_updated_at":1734806571,
         "fullname":"m_cbi131",
         "created_date":"2024-12-13T14:51:49.709Z"}
+```
 
-Case này là bị case tương tự như anh tấn gửi 
-
+Case này là bị case tương tự như anh tấn gửi
 
 #### Những id cần đạt biệt chú ý
 đây em
@@ -499,6 +516,8 @@ https://www.threads.com/@boiboi7860
 - no cookie:  72513499082
 
 Thread post
+
+```json
 {
   "id": "62109929445",
   "retries": 0,
@@ -526,8 +545,9 @@ Thread post
   "platform": 10,
   "createdBy": "ThreadsSourcePostNoCookieCrawlingLoader"
 }
+```
 
-
+```json
 {
   "id": "72513499082",
   "retries": 0,
@@ -555,8 +575,11 @@ Thread post
   "platform": 10,
   "createdBy": "ThreadsSourcePostNoCookieCrawlingLoader"
 }
+```
 
 Thread reply
+
+```json
 {
   "id": "62109929445",
   "retries": 0,
@@ -584,9 +607,9 @@ Thread reply
   "platform": 10,
   "createdBy": "ThreadsSourceReplyNoCookieCrawlingLoader"
 }
+```
 
-
-
+```json
 {
   "id": "72513499082",
   "retries": 0,
@@ -614,9 +637,11 @@ Thread reply
   "platform": 10,
   "createdBy": "ThreadsSourceReplyNoCookieCrawlingLoader"
 }
+```
 
 Thread repost
 
+```json
 {
   "id": "tr_62109929445",
   "retries": 0,
@@ -644,8 +669,9 @@ Thread repost
   "id_social": "1296757110",
   "default_data_duration": "2025-04-16T08:05:23.098Z"
 }
+```
 
-
+```json
 {
   "id": "tr_72513499082",
   "retries": 0,
@@ -673,12 +699,13 @@ Thread repost
   "id_social": "1296757110",
   "default_data_duration": "2025-04-16T08:05:23.098Z"
 }
-
-
+```
 
 **Check thêm các case ngẫu nhiên nữa**
 
 Post
+
+```json
 {
   "id": "1331231990",
   "retries": 0,
@@ -706,8 +733,11 @@ Post
   "platform": 10,
   "createdBy": "ThreadsSourcePostNoCookieCrawlingLoader"
 }
+```
 
 Replies
+
+```json
 {
   "id": "1331231990",
   "retries": 0,
@@ -735,8 +765,11 @@ Replies
   "platform": 10,
   "createdBy": "ThreadsSourceReplyNoCookieCrawlingLoader"
 }
+```
 
 Repost
+
+```json
 {
   "id": "tr_1331231990",
   "retries": 0,
@@ -764,4 +797,4 @@ Repost
   "id_social": "1296757110",
   "default_data_duration": "2025-04-16T08:05:23.098Z"
 }
-
+```

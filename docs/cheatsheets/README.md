@@ -1,10 +1,9 @@
 # Cheatsheets
 
-Tập hợp các câu lệnh CLI, snippet cú pháp và mẹo xử lý nhanh hàng ngày dành cho QA / Automation Tester.
+Tập hợp câu lệnh CLI, câu truy vấn DB/Solr/Mongo và mẹo thao tác nhanh hàng ngày phục vụ QA/QC.
 
-## Nội dung cheatsheet
-- `k8s_cheatsheet.md`: Các câu lệnh `kubectl get pods`, `kubectl logs`, `kubectl exec`, `kubectl port-forward`.
-- `rabbitmq_cheatsheet.md`: Thao tác với `rabbitmqadmin`, purge queue, consume test message, bind routing keys.
-- `solr_cheatsheet.md`: Cú pháp URL query Solr, lọc theo timestamp, fq filter và facet.
-- `git_cheatsheet.md`: Quản lý branch, stash, rebase, cherry-pick an toàn trong repo kiểm thử.
+## Tài liệu hiện có
 
+- [eci-queries.md](eci-queries.md) — MySQL (Model/Brand/Manufacturer/Groups/Jobs), Solr JSON Facets tính Sold/GMV, Solr Atomic Updates, tạo shard `product_item_weekly`, MongoDB Compass & Brand Extraction, API metric Production.
+- [social-crawler-ops.md](social-crawler-ops.md) — `kubectl` & Teleport (`tsh`), copy bài viết Solr → Topic (`sl-testing`/`sl-staging`), quy trình test comment Instagram, SQL `monitor_keywords_v2`/`tokens`, Solr `fq` sentiment/noisy, `mongosh`, `redis-cli`, BigQuery CLI + Postman, Newman chạy song song, DNS `/etc/resolv.conf`, tài khoản test Social Suite.
+- [shard-lists.md](shard-lists.md) — Danh sách chuỗi `shards=` dựng sẵn (2024 – 2026) để copy nhanh khi query Solr.

@@ -7,7 +7,7 @@
 | Trạng thái | Draft để BA/Dev/QA review các `Need Confirm` ở mục 3.5 |
 | Task | [YNMPECA-9508](https://jira.younetco.com/browse/YNMPECA-9508), subtask [Testing 9524](https://jira.younetco.com/browse/YNMPECA-9524), [Testcases 9525](https://jira.younetco.com/browse/YNMPECA-9525) |
 | Nguồn kỹ thuật nền | [Luồng crawling-loader hiện có](</Users/tranthanhlam/Downloads/docs 2/eca/services/crawling-loader/flows/product-item-vouchers/03-data-flow.md>), [rule chọn PI](</Users/tranthanhlam/Downloads/docs 2/eca/services/crawling-loader/flows/product-item-vouchers/04-business-logic.md>), [luồng data-pusher](</Users/tranthanhlam/Downloads/docs 2/eca/services/data-pusher/flows/product-item-vouchers/03-data-flow.md>) |
-| Nguồn đối chiếu | [Test plan 9432](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_plans/TestPlan_08-F01_Mobile_Price_WS_MS.md) và kết quả test đã trao đổi về `PI_VOUCHER`/`PI_VARIATION`; chỉ dùng để đánh giá tác động, không dùng làm AC của 9508 |
+| Nguồn đối chiếu | [Test plan 9432](../eci_mobile_price_ws_ms/TestPlan_08-F01_Mobile_Price_WS_MS.md) và kết quả test đã trao đổi về `PI_VOUCHER`/`PI_VARIATION`; chỉ dùng để đánh giá tác động, không dùng làm AC của 9508 |
 
 **Quy ước:** PI = product item. `PI_VOUCHER` và `PI_VARIATION` là hai giá trị `crawler_type` trong nguồn PI của crawler; chúng là **hai luồng crawl**, không phải hai bảng MySQL riêng. “Queue suffix” là giá trị cấu hình loader; “queue thực” là tên RabbitMQ sau khi áp prefix. Các đường dẫn tài liệu service là mô tả luồng cũ, cần kiểm lại với build của task 9508.
 

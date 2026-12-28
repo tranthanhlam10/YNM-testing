@@ -5,7 +5,7 @@
 |---|---|
 | Jira chính | https://jira.younetco.com/browse/YNMPECA-9280 |
 | Test Plan | `docs/reference/test_plans/local/eci_clickhouse_product_item_histories/TestPlan_YNMPECA-9280_Setup_ClickHouseDB_ECI.md` |
-| Review tham chiếu | `docs/reference/templates/codex/review_testplan_YNMPECA-9280.md` |
+| Review tham chiếu | `qa/analysis/ynmpeca_9280/review_testplan_YNMPECA-9280.md` |
 | Ngày tạo | 06/07/2026 |
 | Phiên bản | v1.0 - Bổ sung theo review |
 | Ghi chú | Bộ test case này viết bằng tiếng Việt có dấu, ưu tiên P0 cho các sub-task đã `To be Tested`, và tách rõ các case đang phụ thuộc sub-task còn `Open`. |

@@ -1,5 +1,6 @@
 # Kiểm tra task của Huy
 
+```json
 {
   "article_urls": [
     {
@@ -139,11 +140,7 @@
     }
   ]
 }
-
-
-
-
-
+```
 
 [2025-11-28 10:22:58.912 +0000] INFO (cl-data-pusher-service): insert url [{"_id":"aedb71aa-959f-5c76-9f44-68f4cec7f69d","link":"https://kinhdoanhkhoinghiep.com/tai-chinh/tin-dung-ngan-hang/","created_date":"2025-11-28T10:22:58.911Z","title":"Tín dụng – Ngân hàng – Kinhdoanhkhoinghiep.com"},{"_id":"e76e010f-2a08-59f7-bd96-ea3e1ec1ab9f","link":"https://thoitrangthammy.com/msb-dong-hanh-cung-dem-nhac-hoang-van-cho-muon-doi-sau-tai-ha-noi/","created_date":"2025-11-28T10:22:58.912Z","title":"MSB đồng hành cùng đêm nhạc Hoàng Vân – Cho muôn đời sau tại ..."},{"_id":"c280b7da-97fe-5159-bdbd-61a2d6b5a267","link":"https://tindoanhnhan.com/tai-chinh/dich-vu-tai-chinh/","created_date":"2025-11-28T10:22:58.912Z","title":"Dịch vụ tài chính – Tindoanhnhan.com"},{"_id":"23127e37-d3bb-5912-ba97-d6ab087ac273","link":"https://doanhnhandautu.com/ngan-hang-2/","created_date":"2025-11-28T10:22:58.912Z","title":"Ngân hàng – Doanhnhandautu.com"},{"_id":"7d3bdeef-3bc7-5995-99db-492f8d74917a","link":"https://doanhnhanvn.com/tin-tuc/tai-chinh-ngan-hang/","created_date":"2025-11-28T10:22:58.912Z","title":"Tài chính/Ngân hàng – Doanhnhanvn.com"},{"_id":"2316a286-30db-5a73-9f53-bb95e915711a","link":"https://tintucdoanhnghiep.com/tai-chinh/","created_date":"2025-11-28T10:22:58.912Z","title":"Tài chính – Tintucdoanhnghiep.com"},{"_id":"53a161a6-bab9-510f-8207-e9681148ff60","link":"https://doanhnhannews.com/tai-chinh/","created_date":"2025-11-28T10:22:58.912Z","title":"Tài chính – Doanhnhannews.com"},{"_id":"79614da4-0deb-50c4-a652-fd337e8ba97d","link":"https://vnba.org.vn/vi/msb-ra-mat-goi-giai-phap-thue-toan-dien-cho-chu-ho-kinh-doanh-18392.htm","created_date":"2025-11-28T10:22:58.912Z","title":"MSB ra mắt gói giải pháp thuế toàn diện cho chủ hộ kinh doanh"},{"_id":"7b7b6325-98e7-5e51-8be9-6e60116d9664","link":"https://thanhtra.com.vn/thong-tin-doanh-nghiep-49F64E63D/msb-dong-hanh-lan-toa-tinh-than-dan-toc-qua-dem-nhac-hoang-van-023997d37.html","created_date":"2025-11-28T10:22:58.912Z","title":"MSB đồng hành lan tỏa tinh thần dân tộc qua đêm nhạc Hoàng Vân"}]
     context: "Article2MongoArticlePusher"

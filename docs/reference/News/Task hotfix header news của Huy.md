@@ -6,9 +6,7 @@ Mô tả:
 Giải pháp:
 + Viết 1 hàm để thực hiện việc clean invalid headers trước khi thực hiện send request.
 
-
 cl.news.article_post_from_ggmaps_crawling_sources|cl.news.article_post_from_ggmaps_crawling_requests|cl.news.article_post_from_ggmaps_crawled_sources|cl.mentions_2_solr_mentions_LamTT|cl.news.article_posts_finished_sources|cl.news.ggmaps_finished_sources
-
 
 cl-news-high-priority-article-url-service
 ynm-cl-article-post-ggmaps-service

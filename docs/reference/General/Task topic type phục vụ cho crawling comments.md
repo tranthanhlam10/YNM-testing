@@ -1,27 +1,22 @@
 # Task topic type
 
- facebook_posts, youtube_posts, youtube_comments, tiktok_post, threads_posts, threads_replies, instagram_posts 
+ facebook_posts, youtube_posts, youtube_comments, tiktok_post, threads_posts, threads_replies, instagram_posts
 
  schema của từng collection trong solr
 
-
 ## Vision
- Để giảm request vào topic collections, thêm trường thông tin ở facebook post, tiktok post, ... phục vụ cho việc xác định luồng, phân phối crawling comments và thay đổi query để loading crawl 
+ Để giảm request vào topic collections, thêm trường thông tin ở facebook post, tiktok post, ... phục vụ cho việc xác định luồng, phân phối crawling comments và thay đổi query để loading crawl
 
-
-
-- Ý nghĩa của các topic_types 
+- Ý nghĩa của các topic_types
 Internal	1
 Client	3
 Demo	4
 SocialTrend	5
 
-## Scope 
+## Scope
 - Thêm field topic_types trong schema cho facebook_posts, youtube_posts, youtube_comments, tiktok_post, threads_posts, threads_replies, instagram_posts trong Solr
 
 - Chỉnh lại điều kiện query để load data của các luồng comment
-
-
 
 ## Những thay đổi trong task
 
@@ -40,13 +35,13 @@ Thay đổi fomart load lên: Chỉ thêm field topic_type (topics type ở coll
 Thay đổi cập nhật thêm field topic_type vào collection youtube_comment/threads replies
 
 Ví dụ:
-Post nào thuộc topic_type nào thì khi lưu về collection comment thì lưu topic_type như vậy  
+Post nào thuộc topic_type nào thì khi lưu về collection comment thì lưu topic_type như vậy
 
-Load: Topic_type: 4 -> lưu comment: 4 
+Load: Topic_type: 4 -> lưu comment: 4
 
 Lưu ý:  Chổ cập nhât lại topic_type ở collection comment
 
-Hiện solr đang dùng  set để update lại value trên solr , đối với topic_type có nhiều giá trị thì phải dùng ad-distinct để lưu giá trị vào field 
+Hiện solr đang dùng  set để update lại value trên solr , đối với topic_type có nhiều giá trị thì phải dùng ad-distinct để lưu giá trị vào field
 
 Luồng crawl không thay đổi, Flow không thay đổi
 
@@ -100,8 +95,6 @@ shared_content
 topic_types
 country_code
 
-
-
 2. youtube_posts
 
 id
@@ -129,7 +122,6 @@ caption
 topic_types
 
 3. youtube_comments
-
 
 id
 id_social
@@ -187,7 +179,6 @@ post_type
 crawled_by
 topic_types
 
-
 5. threads_posts
 
 id
@@ -216,7 +207,6 @@ caption
 shared_content
 topic_types
 
-
 6. threads_replies
 
 id
@@ -238,7 +228,6 @@ error_message
 caption
 shared_content
 topic_types
-
 
 7. instagram_posts
 
@@ -266,36 +255,38 @@ _version_
 caption
 topic_types
 
-
-
 ## Câu lệnh chạy để test
 
 Deployment:
+
+```bash
 kubectl config use-context lamtt-k8s-local
+```
 
 Search deployment:
 ynmpdp-5679
 
-
-- Luồng cũ: 
-
+- Luồng cũ:
 
 ynmpdp-5679-old-testing-crawler-empty-container
+
+```bash
 kubectl get pods -n crawler-testing | grep ynmpdp-5679-old-testing-crawler-empty-container
 kubectl exec -it ynmpdp-5679-old-testing-crawler-empty-container-d66dcfd6f-c6n9h -n crawler-testing -- sh
+```
 
 - Luồng mới:
 ynmpdp-5679-topic-types-new-testing-ynm-crawler-empty
+
+```bash
 kubectl get pods -n crawler-testing | grep ynmpdp-5679-topic-types-new-testing-ynm-crawler-empty
 kubectl exec -it ynmpdp-5679-topic-types-new-testing-ynm-crawler-empty-6b85x8b7n -n crawler-testing -- sh
-
+```
 
 - Câu regex RabbitMQ
 comment_priority_|posts.*comment_crawl|youtube.post
 
 .posts.*comment_crawl|youtube.post|LamTT|tr_replies|tr_posts|yt_comment|comment_priority_
-
-
 
 + Những queue của luồng Threads
 
@@ -314,7 +305,6 @@ cl.tr.posts_sub_comment_priority_crawling_sources
 cl.tr.posts_sub_comment_priority_crawling_requests
 cl.tr.posts_sub_comment_priority_crawled_sources
 
-
 - Normal
 cl.tr.posts_comment_crawling_sources
 cl.tr.posts_comment_crawling_requests
@@ -330,33 +320,38 @@ cl.tr.posts_comment_priority_crawling_sources
 cl.tr.posts_comment_priority_crawling_requests
 cl.tr.posts_comment_priority_crawled_sources
 
-
 1. Youtube
 
-
 //Load Souce
-node scripts/youtubeV3/monitoring_priority_video.js
- 
-//Crawl Comment
-node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js
- 
- 
-//Crawl Replies
-node scripts/youtubeV2/get_latest_priority_comments_replies.js
 
+```bash
+node scripts/youtubeV3/monitoring_priority_video.js
+```
+
+//Crawl Comment
+
+```bash
+node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js
+```
+
+//Crawl Replies
+
+```bash
+node scripts/youtubeV2/get_latest_priority_comments_replies.js
+```
 
 2. Threads
 
-
 //Threads Comment
 
+```bash
 export HTTP_PORT=6010
 export GRPC_PORT=6011
 export RABBIT_HEARTBEAT=10
 export LOG_LEVEL=info
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
- 
+
 export MYSQL_DEFAULT_CONNECTION_PORT=3306
 export MYSQL_DEFAULT_CONNECTION_DATABASE=monitoring_master
 export MYSQL_DEFAULT_NEWS_PORT=3306
@@ -398,13 +393,11 @@ export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 
 yarn testing:tr-reply-crawler
-
-
+```
 
 //Threads Sub comment
 
-
-
+```bash
 export HTTP_PORT=6010
 export GRPC_PORT=6011
 export RABBIT_HEARTBEAT=10
@@ -434,16 +427,16 @@ export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.tr.posts_sub_comment_crawling_re
 export CRAWLER_CONFIG_CRAWLED_SOURCE_QUEUE=cl.tr.posts_sub_comment_crawled_sources
 export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.tr.resolved_source
 export CRAWLER_CONFIG_RESOLVED_SOURCE_ROUTING_KEY=cl.10.*.*.sub_comments.next_page
- 
+
 export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
 export CRAWLER_CONFIG_PAGING_ENABLE=true
 export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=TR_REPLY_CRAWLER
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=TR_UNAUTHORIZED_CRAWLER
 export CRAWLER_CONFIG_TYPE=replies
 export REDIS_HOST=192.168.1.103
-export REDIS_PORT=6390 
+export REDIS_PORT=6390
 export REDIS_DB=3
- 
+
 export BUILDER_ENABLE=true
 export BUILDER_MAX_MSG_IN_QUEUE=1000
 export BUILDER_BATCH_SIZE=1
@@ -458,14 +451,11 @@ export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 
 yarn testing:tr-reply-crawler
-
-
-
-
-
+```
 
 // Loader
 
+```bash
 export HTTP_PORT=9013
 export GRPC_PORT=9011
 
@@ -524,27 +514,23 @@ export REDIS_DB=1
 export REDIS_MAX_RETRIES_PER_REQUEST=null
 
 yarn testing:tr-loader
-
-
-
+```
 
 ## Những deployment liên quan đến các luồng comment của Threads
-
 
 // Sub comment
 ynm-cl-tr-reply-crisis-service-testing
 ynm-cl-tr-reply-priority-service-testing
 ynm-cl-tr-reply-service-testing
 
-
-
 // Comment
 ynm-cl-tr-comment-crisis-service-testing
 ynm-cl-tr-comment-priority-service-testing
 ynm-cl-tr-comment-service-testing
 
-
 // Câu query luồng ThreadsPriorityCommentSubCommentCrawlingLoader -> Fail (Fl không có topic_type)
+
+```json
 {
   "q": "*:*",
   "fl": "id, id_social, id_source, title, post_created_date, comment_last_date, comment_updated_at, priority, link, is_kol, level, created_date, caption, shared_content",
@@ -559,10 +545,11 @@ ynm-cl-tr-comment-service-testing
   "cursorMark": "*",
   "sort": "next_crawl_time asc, id asc"
 }
-
-
+```
 
 // Câu query luồng ThreadsPriorityPostCommentCrawlingLoader -> Hiện tại đã đúng với yêu cầu
+
+```json
 {
   "q": "*:*",
   "fl": "id, id_social, id_source, title, comment_last_date, comment_updated_at, priority, link, is_kol, created_date, caption, shared_content, topic_types",
@@ -577,9 +564,11 @@ ynm-cl-tr-comment-service-testing
   "cursorMark": "AoJ11r3E8ZoDPwVlZWZmNzZhYy1iZDk0LTU0ZDUtODZmZS03ODljNzM5ODYzYzA=",
   "sort": "next_crawl_time asc,id asc"
 }
+```
 
 // Câu query luồng ThreadsCrisisCommentSubCommentCrawlingLoader -> Fail (Fl không có topic_type)
 
+```json
 {
   "q": "*:*",
   "fl": "id, id_social, id_source, title, post_created_date, comment_last_date, comment_updated_at, priority, link, is_kol, level, created_date, caption, shared_content",
@@ -593,9 +582,11 @@ ynm-cl-tr-comment-service-testing
   "cursorMark": "*",
   "sort": "id asc"
 }
+```
 
 // Câu query luồng ThreadsCrisisPostCommentCrawlingLoader -> DONE
 
+```json
 {
   "q": "*:*",
   "fl": "id, id_social, id_source, title, comment_last_date, comment_updated_at, priority, link, is_kol, created_date, caption, shared_content, topic_types",
@@ -610,9 +601,11 @@ ynm-cl-tr-comment-service-testing
   "cursorMark": "*",
   "sort": "next_crawl_time asc, id asc"
 }
+```
 
 // Câu query luồng ThreadsCommentSubCommentCrawlingLoader -> Fail (Fl không có topic_type)
 
+```json
 {
   "q": "*:*",
   "fl": "id, id_social, id_source, title, post_created_date, comment_last_date, comment_updated_at, priority, link, is_kol, level, created_date, caption, shared_content",
@@ -627,11 +620,11 @@ ynm-cl-tr-comment-service-testing
   "cursorMark": "AoJx3u6l75oDPwUzZmRlZjQwYi0wMjQxLTUyYzUtOWM4MS0yNWY3Mzk5OWM0Mjc=",
   "sort": "next_crawl_time asc, id asc"
 }
+```
 
+## Message đem đi crawl
 
-## Message đem đi crawl 
-
-
+```json
 {
   "id": "072fc62c-93e7-58ed-afec-0cd3841578fd",
   "id_source": "tr_66377214627",
@@ -653,10 +646,9 @@ ynm-cl-tr-comment-service-testing
     1,3,5
   ]
 }
+```
 
-
-
-
+```json
 {
   "id": "a1c02cbb-678c-5681-a2af-e5f00b20ded3",
   "id_source": "tr_63085438826",
@@ -678,9 +670,9 @@ ynm-cl-tr-comment-service-testing
     1
   ]
 }
+```
 
-
-
+```json
 {
   "id": "d939d0d5-c714-5bda-8ee3-cd01710ec5ee",
   "id_source": "tr_76970480429",
@@ -702,10 +694,9 @@ ynm-cl-tr-comment-service-testing
     5
   ]
 }
+```
 
-
-
-
+```json
 {
   "id": "57b511cc-5c1a-5b51-90f9-c57a02c82b22",
   "id_source": "tr_63064799915",
@@ -727,7 +718,7 @@ ynm-cl-tr-comment-service-testing
     5
   ]
 }
-
+```
 
 <delete>
 <query>
@@ -735,16 +726,9 @@ id: (869c78fe-6b02-5109-9f4d-155a8d82c46e f569d593-f9dd-5a9b-8724-169baced014b 3
 </query>
 </delete>
 
-
-
-
-
-
-
 ## Những cases cần phải check lại ở testing
 
 .posts.*comment_crawl|youtube.post|LamTT|tr_replies|tr_posts|yt_comment|comment_priority_|post_finished|yt_repl
-
 
 1. Youtube -> Hiện tại đã có đẩy đủ ở topic_type ở các luồng comt
 
@@ -755,7 +739,6 @@ youtube-api-get-latest-priority-videos-comments-by-api -> Hiện tại đã ch�
 
 youtube-api-get-latest-priority-comments-replies -> DONE
 (Note: Luông này chỉ crawl reply mention của youtube_comment -> không lưu vào youtube comment ở solr )
-
 
 2. Threads
 
@@ -772,11 +755,7 @@ ynm-cl-tr-reply-service-testing
 ynm-cl-tr-reply-priority-service-testing
 ynm-cl-tr-reply-crisis-service-testing
 
-
 ## Những cases cần phải check lại ở  staging
-
-
-
 
 1. Youtube -> Hiện tại đã có đẩy đủ ở topic_type ở các luồng comt
 
@@ -785,18 +764,15 @@ youtube-api-get-latest-priority-videos-comments-by-api -> Hiện tại đã craw
 
 -> Queue nay moi la queue day vao youtube comment: testing.cl.posts_2_solr_yt_comments
 
-youtube-api-get-latest-priority-comments-replies 
-(Note: Luông này chỉ crawl reply mention của youtube_comment 
-
+youtube-api-get-latest-priority-comments-replies
+(Note: Luông này chỉ crawl reply mention của youtube_comment
 
 2. Threads
 
 Những luồng cần phải check
 
 tr-loader
-ynm-cl-tr-crawling-loader-service-staging -> Hiện tại đã load đúng yêu cầu 
-
-
+ynm-cl-tr-crawling-loader-service-staging -> Hiện tại đã load đúng yêu cầu
 
 // Hiện tại các luồng crawl comment và sub comment đã đúng yêu cầu
 1. Comment
@@ -809,8 +785,6 @@ ynm-cl-tr-comment-service-staging -> Chỉ cần chạy 1 luồng trên này là
 ynm-cl-tr-reply-service-staging -> Chỉ cần chạy 1 luồng trên này là được
 ynm-cl-tr-reply-priority-service-staging -> Chỉ cần chạy 1 luồng trên này là được
 ynm-cl-tr-reply-crisis-service-staging -> Chỉ cần chạy 1 luồng trên này là được
-
-
 
 ## Note
 Cách chạy của Threads Comment và Threads Sub Comment:

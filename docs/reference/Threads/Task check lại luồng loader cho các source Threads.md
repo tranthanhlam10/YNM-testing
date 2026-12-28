@@ -1,7 +1,5 @@
 # Task check lại luồng loader cho các source Threads của Huy
 
-
-
 ## Vấn đề: Trong hệ thống đang có 1 số identity có filed id và id_social không trùng khớp với nhau + luồng crawling loader đang sử dụng id_social làm id cho quá trình crawl. Dẫn tới tình trạng source updater báo lỗi "missing required field: domain".
 
 ## Hướng xử lý: Điều chỉnh luồng crawling loader sử dụng field id để làm id cho quá trình crawl (Không sử dụng field id social nữa)
@@ -10,22 +8,17 @@ Code commit:
 + https://git.younetmedia.com/ynm-dataplatform/ynm-crawler/-/merge_requests/1814 (Merged)
 + https://git.younetmedia.com/ynm-dataplatform/ynm-crawler/-/merge_requests/1852
 
-
-
-
 ## Cách chạy:
 Deployment: ynmpdp-5768-staging-ynm-crawler-empty
 
+```bash
 kubectl get pods -n crawler-staging | grep ynmpdp-5768-staging-ynm-crawler-empty
 kubectl exec -it shdiy-9045-parent-post-created-date-testing-ynm-crawler-em4btlp -n crawler-staging -- sh
 kubectl config use-context lamtt-k8s-ovh
-
-
+```
 
 ## Tài liệu
 Wiki: https://wiki.younetco.com/display/FB/%5BThreads%5D+Detect+Source
-
-
 
 ## Script chạy
 Scope:
@@ -40,10 +33,9 @@ Các loader gặp vấn đề như trên: (Hiện tại dev đang đưa thiếu 
 + THREADS_SOURCE_POST_NO_COOKIE_CRAWLING_LOADER (Queue: cl.tr.source_posts_no_cookie_crawling_sources)
 + THREADS_SOURCE_POST_AUTO_CRISIS_NO_COOKIE_CRAWLING_LOADER (Queue: cl.tr.source_posts_auto_crisis_no_cookie_crawling_sources)
 
-
-
 Script:
 
+```bash
 export LOG_LEVEL=debug
 
 export SOURCE_REPLY_NO_COOKIE_CRAWLING_LOADER_ENABLE=true
@@ -65,20 +57,16 @@ export REPOST_NO_COOKIE_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=5
 export THREADS_FOLLOWERS_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=5
 
 yarn start --scope=@ynm/cl-tr-crawling-loader-service
+```
 
 ## Danh sách các queue cần phải check
 
 cl.tr.source_replies_crawling_sources|cl.tr.source_replies_no_cookie_crawling_sources|cl.tr.source_posts_crawling_sources|cl.tr.source_posts_no_cookie_crawling_sources|cl.tr.reposts_crawling_sources|cl.tr.reposts_no_cookie_crawling_sources|cl.tr.followers_crawling_sources
 
-
-
-
 ## Danh sách các key trên Redis cần phải check
-
 
 ThreadsSourcePostCrawlingLoader
 ThreadsSourcePostNoCookieCrawlingLoader
-
 
 ThreadsSourceReplyCrawlingLoader
 ThreadsSourceReplyNoCookieCrawlingLoader
@@ -88,26 +76,21 @@ ThreadsRepostNoCookieCrawlingLoader
 
 ThreadsFollowersCrawlingLoader
 
-
 ## Danh sách các key ở crawling loader
 
 THREADS_SOURCE_POST_CRAWLING_LOADER
 THREADS_SOURCE_POST_NO_COOKIE_CRAWLING_LOADER
 
-
 THREADS_SOURCE_REPLY_CRAWLING_LOADER
 c
-
 
 THREADS_REPOST_CRAWLING_LOADER
 THREADS_REPOST_NO_COOKIE_CRAWLING_LOADER
 
 THREADS_FOLLOWERS_CRAWLING_LOADER
 
-
-
-
-SELECT * FROM `crawling_loaders` 
+```sql
+SELECT * FROM `crawling_loaders`
 WHERE id IN (
   'THREADS_SOURCE_POST_CRAWLING_LOADER',
   'THREADS_SOURCE_POST_NO_COOKIE_CRAWLING_LOADER',
@@ -116,11 +99,11 @@ WHERE id IN (
   'THREADS_REPOST_CRAWLING_LOADER',
   'THREADS_REPOST_NO_COOKIE_CRAWLING_LOADER',
   'THREADS_FOLLOWERS_CRAWLING_LOADER'
+```
+
 );
 
-
 ## Schema của của collection Identity
-
 
 id
 id_social
@@ -190,56 +173,51 @@ identity_join_date
 last_crisis_alert_date
 country_code
 
-
 ## Loader của từng services
 
 1. Source Post:
 
 {
-   "next_crawl_time": < next cycle if delay rule is configured,  
+   "next_crawl_time": < next cycle if delay rule is configured,
 
    "language": 1
    "platform": 10,
    "-last_status": 4
 
 }
- 
-// Sorter 
+
+// Sorter
 [
   "next_crawl_time": "asc",
   "id": "asc"
 ]
-
 
 - Câu query sau khi format:
 language:1 AND platform:10 AND -last_status:4
 
 sort: next_crawl_time asc, id asc
 
-
 2. Source Reply
 
 {
-   "next_crawl_time": < next cycle if delay rule is configured,  
+   "next_crawl_time": < next cycle if delay rule is configured,
 
    "language": 1
    "platform": 10,
    "-last_status": 4
 
 }
- 
-// Sorter 
+
+// Sorter
 [
   "next_crawl_time": "asc",
   "id": "asc"
 ]
 
-
-- Câu query sau khi format: 
+- Câu query sau khi format:
 language:1 AND platform:10 AND -last_status:4
 
 sort: next_crawl_time asc, id asc
-
 
 3. Source Repost
 
@@ -254,17 +232,16 @@ const query = this.solrTopic.createQuery()
     .cursorMark(<next_cursor> || '*')
     .rows(<limit>);
 
-
 {
-   "next_crawl_time": < next cycle if delay rule is configured,  
+   "next_crawl_time": < next cycle if delay rule is configured,
 
    "language": 1
    "platform": 10,
    "-last_status": 4
 
 }
- 
-// Sorter 
+
+// Sorter
 [
   "next_crawl_time": "asc",
   "id": "asc"
@@ -274,7 +251,6 @@ const query = this.solrTopic.createQuery()
 language:1 AND platform:10 AND -last_status:4 AND (repost_next_crawl_time:[* TO NOW] OR (*:* -repost_next_crawl_time:[* TO *]))
 
 sort: repost_next_crawl_time asc, id asc
-
 
 4. Threads follower
 
@@ -295,15 +271,10 @@ sort {
 
 }
 
-
 - Câu query sau khi format:
 platform:10 AND -last_status:4 AND (last_crawl_followers:[* TO NOW-1MONTHS] OR (*:* -last_crawl_followers:[* TO *]))
 
 sort: last_crawl_followers asc, id asc
-
-
-
-
 
 ## Những cases cần phải check
 
@@ -311,13 +282,11 @@ sort: last_crawl_followers asc, id asc
 - Kiểm tra lại Redis Cache (Coi có cache đúng id hay không)
 - Chạy full luồng (1-2 luồng) -> Để xem vấn đề đã được giải quyết hay chưa
 
-
-
 ## Data mẫu:
-
 
 Source Post:
 
+```json
 {
   "id": "tr_63045317667",
   "avatar": "https://instagram.fsgn5-10.fna.fbcdn.net/v/t51.2885-19/454534388_1686490095449311_1623104050293666241_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_ht=instagram.fsgn5-10.fna.fbcdn.net&_nc_cat=107&_nc_oc=Q6cZ2QHiT-kXUiGArjigNmcYPejMfCLX0WuiXiT76X16_S_7pecatwNZ5aXgScViCCnYY8_c6-28hSZrCEQH4dv9NQFW&_nc_ohc=tZVbbXd7JboQ7kNvwFmts6V&_nc_gid=RWNEsGD09X9EfEZbHqUtzQ&edm=AAZTMJEBAAAA&ccb=7-5&oh=00_AfETH0IbNuiKVRSKW_UFAKk_QxG0zeQ_UMp6cqlRoMHI8w&oe=680D3085&_nc_sid=49cb7f",
@@ -345,16 +314,11 @@ Source Post:
   "created_date": "2025-07-24T04:56:32.509Z",
   "repost_next_crawl_time": "2025-08-29T17:52:01.007Z"
 }
-
-
-
-
-
-
-
+```
 
 Soure Repost:
 
+```json
 {
     "id": "tr_62792271126",
     "retries": 0,
@@ -385,12 +349,11 @@ Soure Repost:
     "mapping_id": "tr_62792271126",
     "username": "ddaofthi"
   }
-
-
+```
 
 Source Reply:
 
-
+```json
 {
   "id": "66861343491",
   "retries": 0,
@@ -423,12 +386,11 @@ Source Reply:
   "mapping_id": "tr_66861343491",
   "username": "_dynduyn.1_"
 }
-
+```
 
 Follower
 
-
-
+```json
 {
   "id": "10003031071",
   "retries": 0,
@@ -437,3 +399,4 @@ Follower
   "platform": 10,
   "createdBy": "ThreadsFollowersCrawlingLoader"
 }
+```

@@ -1,67 +1,54 @@
 # Task thêm created_date vào parentPost
 
-
-
 ## Problem:
 
 Cần lọc comment của post có created_date trong 30 ngày để đánh topic_types
 
-
 ## Yêu cầu:
-
 
 ## Solution:
 
 Thêm field created_date khi truyền parent_post
 Phải lưu lại field post_created_date ở Threads_replies và Youtube_comments
 
-
-
 ## Cách chạy
-
 
 1. Câu regex ở RabbitMQ
 
-// Câu regex để st|tr.post|posts.comments.queuecualamttcheck posts 
+// Câu regex để st|tr.post|posts.comments.queuecualamttcheck posts
 yt|article_posts|tt_post|tt_com|fb_po
-
 
 yt|article_posts|tt_post|tt_com|fb_post|tr.post|posts.comments.queuecualamt|fb_comments|ynm.auto_parser|news.comment|review|thread
 cl.fb.page_posts|cl.fb.page_web_comments|mentions_LamTT|cl.tr.posts_comment_|cl.tr.posts_sub_comment_|cl.tt.tag_posts|cl.tr.reply_posts|tr_replies|youtube
 
-
-
 tt_post|tt_com|fb_post|tr.post|posts.comments.queuecualamt|fb_comments|ynm.auto_parser|news.comment|review|thread
 cl.fb.page_posts|cl.fb.page_web_comments|mentions_LamTT|cl.tr.posts_comment_|cl.tr.posts_sub_comment_|cl.tr.reply_posts|tr_replies|youtube|cl.tr.source_replies
-
-
 
 2. Câu lệnh chạy ở k8s
 
 Deployment source mới: https://k8s.ynm.local/#/deployment/crawler-testing/shdiy-9045-parent-post-created-date-testing-ynm-crawler-empty?namespace=crawler-testing
- 
-Deployment source cũ: https://k8s.ynm.local/#/deployment/crawler-testing/shdiy-9045-old-created-date-testing-crawler-empty-container?namespace=crawler-testing
 
+Deployment source cũ: https://k8s.ynm.local/#/deployment/crawler-testing/shdiy-9045-old-created-date-testing-crawler-empty-container?namespace=crawler-testing
 
 // Luồng mới
 
 Deployment: shdiy-9045-parent-post-created-date-testing-ynm-crawler-empty
 
+```bash
 kubectl get pods -n crawler-testing | grep shdiy-9045-
 kubectl exec -it shdiy-9045-parent-post-created-date-testing-ynm-crawler-em4btlp -n crawler-testing -- sh
 kubectl config use-context lamtt-k8s-local
-
-
+```
 
 // Luồng cũ
 
 Deployment: old-crawler-shdiy-8164-parent-post-testing-empty-container
 
-
+```bash
 kubectl get pods -n crawler-testing | grep shdiy-9045-
 kubectl exec -it shdiy-9045-old-created-date-testing-crawler-empty-contained2jnl -n crawler-testing -- sh
 kubectl config use-context lamtt-k8s-local
-
+```
 
 3. Schema
 
@@ -92,7 +79,6 @@ caption
 shared_content
 topic_types
 
-
 // youtube_posts
 
 id
@@ -119,11 +105,9 @@ views
 caption
 topic_types
 
-
 // youtube_comments
 
 id id_social title id_source comment_updated_at priority source_type crawled_date created_date comment_last_date cursor last_status error_message video_id _version_ is_kol engagement_updated_at next_crawl_time likes comments shares views caption topic_types post_created_date
-
 
 // threads_replies
 
@@ -181,16 +165,15 @@ closed_group
 is_kol
 language
 
-
 4. Shards ở mentions
 
 20250101,20250102,20250103,20250104,20250105,20250106,20250107,20250108,20250109,20250110,20250111,20250112,20250113,20250114,20250115,20250116,20250117,20250118,20250119,20250120,20250121,20250122,20250123,20250124,20250125,20250126,20250127,20250128,20250129,20250130,20250131,20250201,20250202,20250203,20250204,20250205,20250206,20250207,20250208,20250209,20250210,20250211,20250212,20250213,20250214,20250215,20250216,20250217,20250218,20250219,20250220,20250221,20250222,20250223,20250224,20250225,20250226,20250227,20250228,20250301,20250302,20250303,20250304,20250305,20250306,20250307,20250308,20250309,20250310,20250311,20250312,20250313,20250314,20250315,20250316,20250317,20250318,20250319,20250320,20250321,20250322,20250323,20250324,20250325,20250326,20250327,20250328,20250329,20250330,20250331,20250401,20250402,20250403,20250404,20250405,20250406,20250407,20250408,20250409,20250410,20250411,20250412,20250413,20250414,20250415,20250416,20250417,20250418,20250419,20250420,20250421,20250422,20250423,20250424,20250425,20250426,20250427,20250428,20250429,20250430,20250501,20250502,20250503,20250504,20250505,20250506,20250507,20250508,20250509,20250510,20250511,20250512,20250513,20250514,20250515,20250516,20250517,20250518,20250519,20250520,20250521,20250522,20250523,20250524,20250525,20250526,20250527,20250528,20250529,20250530,20250531,20250601,20250602,20250603,20250604,20250605,20250606,20250607,20250608,20250609,20250610,20250611,20250612,20250613,20250614,20250615,20250616,20250617,20250618,20250619,20250620,20250621,20250622,20250623,20250624,20250625,20250626,20250627,20250628,20250629,20250630,20250701,20250702,20250703,20250704,20250705,20250706,20250707,20250708,20250709,20250710,20250711,20250712,20250713,20250714,20250715,20250716,20250717,20250718,20250719,20250720,20250721,20250722,20250723,20250724,20250725,20250726,20250727,20250728,20250729,20250730,20250731,20250801,20250802,20250803,20250804,20250805,20250806,20250807,20250808,20250809,20250810,20250811,20250812,20250813,20250814,20250815,20250816,20250817,20250818,20250819,20250820,20250821,20250822,20250823,20250824,20250825,20250826,20250827,20250828,20250829,20250830,20250831,20250901,20250902,20250903,20250904,20250905,20250906,20250907,20250908,20250909,20250910,20250911,20250912,20250913,20250914,20250915,20250916,20250917,20250918,20250919,20250920,20250921,20250922,20250923,20250924,20250925,20250926,20250927,20250928,20250929,20250930,20251001,20251002,20251003,20251004,20251005,20251006,20251007,20251009,20251010,20251011,20251012,20251013,20251014,20251015,20251016,20251017,20251018,20251019,20251020,20251021,20251022,20251023,20251024,20251025,20251026,20251027,20251028,20251029,20251030,20251031,20251101,20251102,20251103,20251104,20251105,20251106,20251107,20251108,20251109,20251110,20251111,20251112,20251113,20251114,20251115,20251116,20251117,20251118,20251119,20251120,20251121,20251122,20251123,20251124,20251125,20251126,20251127,20251128,20251129,20251130,20251201,20251202,20251203,20251204,20251205,20251206,20251207,20251208,20251209,20251210,20251211,20251212,20251213,20251214,20251215,20251216,20251217,20251218,20251219,20251220,20251221,20251222,20251223,20251224,20251225
 
 ## Các luồng cần chạy
 
-
 1. Threads
 
+```bash
 export HTTP_PORT=9013
 export GRPC_PORT=9011
 
@@ -237,7 +220,6 @@ export THREADS_FOLLOWERS_CRAWLING_LOADER_ENABLE=false
 export THREADS_IDENTITY_CRAWLING_LOADER_ENABLE=false
 export THREADS_POTENTIAL_IDENTITY_CRAWLING_LOADER_ENABLE=false
 
-
 export MONGO_SOCIAL_HEAT_DATABASE=socialheat_testing
 export MONGO_SOCIAL_HEAT_USERNAME=ynm_socialheat
 export MONGO_SOCIAL_HEAT_REPLICA_SET=rs0
@@ -246,23 +228,22 @@ export MONGO_SOCIAL_HEAT_HOST=mongos-router.ynm.local
 export MONGO_SOCIAL_HEAT_AUTH_SOURCE=socialheat_testing
 export MONGO_SOCIAL_HEAT_PORT=27017
 
-
 export REDIS_DB=1
 export REDIS_MAX_RETRIES_PER_REQUEST=null
 
 yarn testing:tr-loader
-
-
+```
 
 - Threads comment -> Hiện tại threads comment đã có field created_date ở mention, và post_created_date ở replies (Loader cũng đã load post_created_date )
 
+```bash
 export HTTP_PORT=6010
 export GRPC_PORT=6011
 export RABBIT_HEARTBEAT=10
 export LOG_LEVEL=info
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
- 
+
 export MYSQL_DEFAULT_CONNECTION_PORT=3306
 export MYSQL_DEFAULT_CONNECTION_DATABASE=monitoring_master
 export MYSQL_DEFAULT_NEWS_PORT=3306
@@ -297,16 +278,18 @@ export BUILDER_CONCURRENCY=1
 
 export CRAWLER_ENABLE=true
 export CRAWLER_BATCH_SIZE=1
-export CRAWLER_CONCURRENCY=1e 
+export CRAWLER_CONCURRENCY=1e
 
 export RESOLVER_ENABLE=true
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 
 yarn testing:tr-reply-crawler
-
+```
 
 + Message sau khi crawl đc
+
+```json
 {
         "id": "1eea9160-f2fe-5cb0-81dc-9bedb65c96c2",
         "link": "threads.net/t/DRmw7tJCJqz",
@@ -321,10 +304,11 @@ yarn testing:tr-reply-crawler
         "createdBy": "ThreadsPostCommentCrawlingLoader",
         "caption": "Andrew Tate announced that he refuses to sleep with vaccinated women.\nIf you didn't believe vaccines work before, you should now."
       }
-
+```
 
 - Threads reply -> Hiện tại threads comment đã có field created_date ở mention, và post_created_date ở replies (Loader cũng đã load post_created_date )
 
+```bash
 export HTTP_PORT=6010
 export GRPC_PORT=6011
 export RABBIT_HEARTBEAT=10
@@ -354,16 +338,16 @@ export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.tr.posts_sub_comment_crawling_re
 export CRAWLER_CONFIG_CRAWLED_SOURCE_QUEUE=cl.tr.posts_sub_comment_crawled_sources
 export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.resolved_source
 export CRAWLER_CONFIG_RESOLVED_SOURCE_ROUTING_KEY=cl.10.*.*.sub_comments.next_page
- 
+
 export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
 export CRAWLER_CONFIG_PAGING_ENABLE=true
 export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=TR_HASHTAG_POST_CRAWLER
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=TR_UNAUTHORIZED_CRAWLER
 export CRAWLER_CONFIG_TYPE=replies
 export REDIS_HOST=192.168.1.103
-export REDIS_PORT=6390 
+export REDIS_PORT=6390
 export REDIS_DB=3
- 
+
 export BUILDER_ENABLE=true
 export BUILDER_MAX_MSG_IN_QUEUE=1000
 export BUILDER_BATCH_SIZE=1
@@ -378,14 +362,14 @@ export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 
 yarn testing:tr-reply-crawler
-
-
+```
 
 - Source reply -> Hiện tại threads source reply đã có field created_date ở mention, và post_created_date ở replies, chỉ có đều post_last_date và created_date ở reply lại đang có giá trị bằng nhau -> Đang nghi là sai post_created_date ở replies
 
+```bash
 export HTTP_PORT=9999
 export LOG_LEVEL=debug
- 
+
 export MYSQL_NEWS_CONNECTION_DATABASE=crawling
 
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.tr.source_replies_no_cookie_crawling_sources
@@ -397,19 +381,18 @@ export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.resolved_source
 export CRAWLER_CONFIG_RESOLVED_SOURCE_ROUTING_KEY=cl.10.*.*.source_replies_no_cookie.next_page
 export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
 export CRAWLER_CONFIG_CREATED_BY=ThreadsKeywordPostCrawlingLoader
- 
 
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=TR_UNAUTHORIZED_CRAWLER
 export CRAWLER_CONFIG_PAGING_ENABLE=false
- 
+
 export BUILDER_ENABLE=true
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
- 
+
 export CRAWLER_ENABLE=true
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
- 
+
 export RESOLVER_ENABLE=true
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
@@ -421,17 +404,19 @@ export REDIS_DB=3
 export REDIS_USERNAME=data_ynm_crawler_use_identity
 export REDIS_PASSWORD=TzdcdL6SCIyFdLM
 export REDIS_MAX_RETRIES_PER_REQUEST=null
-    
+
 export REDIS_POST_HOST=192.168.1.103
 export REDIS_POST_PORT=6390
 export REDIS_POST_USERNAME=data_crawler_use_cache_post
 export REDIS_POST_PASSWORD=RHTkP9M79at6
 export REDIS_POST_DB=12
- 
+
 yarn start --scope=@ynm/cl-tr-source-reply-crawler-service
+```
 
 - Reply Crawl Post -> Hiện tại threads reply crawl post đã có field created_date ở mention, và post_created_date ở replies, chỉ có đều post_last_date và created_date ở reply lại đang có giá trị bằng nhau -> Đang nghi là sai post_created_date ở replies
 
+```bash
 export HTTP_PORT=9030
 export GRPC_PORT=9031
 export RABBIT_HEARTBEAT=10
@@ -451,7 +436,7 @@ export TR_GRAPH_SERVICE_DELAY_TIMEOUT=3000
 export CRAWLER_CONFIG_CRAWLING_ROUTING_KEY=cl.10.*.*.reply-post-detail
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.tr.reply_posts_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.tr.reply_posts_crawling_requests
-export CRAWLER_CONFIG_CRAWLED_SOURCE_ROUTING_KEY=cl.10.*.*.reply_post 
+export CRAWLER_CONFIG_CRAWLED_SOURCE_ROUTING_KEY=cl.10.*.*.reply_post
 export CRAWLER_CONFIG_CRAWLED_SOURCE_EXCHANGE=cl.tr.crawled_source
 export CRAWLER_CONFIG_CRAWLED_SOURCE_QUEUE=cl.tr.reply_posts_crawled_sources
 export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.tr.resolved_source
@@ -483,28 +468,33 @@ export REDIS_DB=3
 export REDIS_USERNAME=data_ynm_crawler_use_identity
 export REDIS_PASSWORD=TzdcdL6SCIyFdLM
 export REDIS_MAX_RETRIES_PER_REQUEST=null
-    
+
 export REDIS_POST_HOST=192.168.1.103
 export REDIS_POST_PORT=6390
 export REDIS_POST_USERNAME=data_crawler_use_cache_post
 export REDIS_POST_PASSWORD=RHTkP9M79at6
 export REDIS_POST_DB=12
 
-
 yarn testing:tr-reply-post
-
+```
 
 2. Youtube
 
 - Get lastest comment reply -> Chỗ này có thêm load post_created_date lên
 
 //Load Souce
+
+```bash
 node scripts/youtubeV3/monitoring_priority_video.js
- 
+```
+
 //Crawl Comment -> Hiện tại đã đúng với yêu cầu
+
+```bash
 node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js
+```
 
-
+```json
 	{
         "id": "4973c464-5146-5c31-a36e-f807bf8236e5",
         "id_source": "UClYUCB6tyZl50_7OcbgUHCA",
@@ -524,22 +514,24 @@ node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js
         ],
         "post_created_date": "2025-12-17T10:02:56Z"
       }
- 
- 
+```
+
 //Crawl Replies -> Hiện tại đã chạy đúng yêu cầu
+
+```bash
 node scripts/youtubeV2/get_latest_priority_comments_replies.js
+```
 
 3. Facebook
 
-
+```bash
 export HTTP_PORT=9013
 export GRPC_PORT=9011
-   
+
 export LOG_LEVEL=info
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
-   
- 
+
 export MYSQL_APP_TOPIC_ENGAGEMENT_CONNECTION_PORT=6033
 export MYSQL_DEFAULT_CONNECTION_PORT=6033
 export PAGE_POST_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=1
@@ -547,62 +539,59 @@ export PAGE_POST_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=50000
 export PAGE_POST_CRAWLING_LOADER_LIMIT=1000
 export PAGE_POST_CRAWLING_LOADER_DEFAULT_DATA_DURATION=12months
 export PAGE_POST_CRAWLING_LOADER_ENABLE=false
-   
-
-
 
 export PAGE_WEB_COMMENT_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=1
 export PAGE_WEB_COMMENT_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=50000
 export PAGE_WEB_COMMENT_CRAWLING_LOADER_LIMIT=1000
 export PAGE_WEB_COMMENT_CRAWLING_LOADER_DEFAULT_DATA_DURATION=12months
 export PAGE_WEB_COMMENT_CRAWLING_LOADER_ENABLE=true
- 
-export REDIS_DB=1  
-   
-yarn testing:loader
 
+export REDIS_DB=1
+
+yarn testing:loader
+```
 
 - Facebook Comment
 
-
-
-
 - Facebook Web Comment ->  Hiện tại fb page web comment đã có field created_date ở mention -> Không cần check ở replies vì fb không lưu lại replies
 
+```bash
 export FB_GRAPH_SERVICE_ENDPOINT=https://www.facebook.com/api
-   
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=null
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=null
-    
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.fb.page_web_comments_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.fb.page_web_comments_crawling_requests
-    
+
 export CRAWLER_CONFIG_CRAWLED_SOURCE_ROUTING_KEY=cl.1.2.*.comments-web
 export CRAWLER_CONFIG_CRAWLED_SOURCE_EXCHANGE=cl.fb.crawled_source
 export CRAWLER_CONFIG_CRAWLED_SOURCE_QUEUE=cl.fb.page_web_comments_crawled_sources
-    
+
 export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.fb.resolved_source
 export CRAWLER_CONFIG_RESOLVED_SOURCE_ROUTING_KEY=cl.1.2.*.comments-web.next_page
-    
+
 export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
-   
+
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=FB_KEYWORD_POST_NON_CRISIS_CRAWLER
-    
+
 export BUILDER_ENABLE=true
 export BUILDER_CONCURRENCY=10
-     
+
 export CRAWLER_ENABLE=true
 export CRAWLER_CONCURRENCY=10
-     
+
 export RESOLVER_ENABLE=true
 export RESOLVER_CONCURRENCY=10
-    
-export HTTP_PORT=9014
-    
-yarn testing:web-comment
 
+export HTTP_PORT=9014
+
+yarn testing:web-comment
+```
 
 + Messsage khi crawl duoc
+
+```json
 {
   "mentions": [
     {
@@ -649,19 +638,23 @@ yarn testing:web-comment
     }
   }
 }
+```
 
 4. News
 
 Parse detail -> Hiện tại luồng nay có thể khong có comments
 
-
 5. Tiktok -> Hiện tại luồng này chưa chạy được -> Hiện tại đã đúng với yêu cầu
 
 - tiktok-get-latest-post-comments
 
+```bash
 node scripts/tiktok/get_latest_post_comments.js
+```
 
 // Message crawl duoc
+
+```json
 {
   "mentions": [
     {
@@ -748,20 +741,22 @@ node scripts/tiktok/get_latest_post_comments.js
     }
   }
 }
+```
 
 6. Instagram -> Hiện tại luồng instagram comment đã có field created_date ở mention -> Không cần check ở instagram vì fb không lưu lại replies
 
 - instagram-get-latest-post-comments
 
+```bash
 node scripts/instagram/get_latest_post_comments.js
-
+```
 
 IG_API_ENDPOINT=http://graph-instagram-api-testing.ynm.local/ node scripts/instagram/get_latest_post_comments.js
 
 7. Forum -> Hiện tại luồng này chưa chạy được -> Hiện tại bên Đồng đã chạy thành công
 
 // Câu query:
-q=*:* 
+q=*:*
 &fl=id,
     id_source,
     post_page,
@@ -782,15 +777,17 @@ q=*:*
 &rows=1000
 &sort=post_updated_at asc, id asc
 
-
-
-
 - forums-get-posts
+
+```bash
 node scripts/forumV3/get_posts.js
+```
 
 - forums-get-posts-prev
-node scripts/forumV3/get_posts_prev.js
 
+```bash
+node scripts/forumV3/get_posts_prev.js
+```
 
 {
   "mentions": [
@@ -1406,6 +1403,8 @@ node scripts/forumV3/get_posts_prev.js
       "createdBy": "OtosaigonGetPosts",
       "id_social": 23975276
     },
+
+```json
     {
       "id": "35bef686-7c26-5dcf-a1ac-585adac75dd1",
       "link": "https://www.otosaigon.com/threads/10-he-truyen-dong-o-to-tot-nhat-da-phan-la-xe-hybrid-ky-nguyen-dien-hoa-len-ngoi.10041993/post-23979473",
@@ -1442,6 +1441,8 @@ node scripts/forumV3/get_posts_prev.js
       "createdBy": "OtosaigonGetPosts",
       "id_social": 23979473
     }
+```
+
   ],
   "parent_posts": {
     "61e5e501-4354-5349-aea1-322baaec709b": {
@@ -1452,19 +1453,18 @@ node scripts/forumV3/get_posts_prev.js
   }
 }
 
-
-
 8. Reviews -> Hiện tại luồng này chưa chạy được
 
 - news-crawl-reviews
-export SOLR_MASTER_HOST=http://solrmaster-testing.ynm.local 
+
+```bash
+export SOLR_MASTER_HOST=http://solrmaster-testing.ynm.local
 node scripts/commentsV3/crawl_reviews.js -f ECOM
 
-
-
 export COMMON_API_ENDPOINT=http://ynm-cl-common-service-staging.crawler-staging:9010
+```
 
-q=*:* 
+q=*:*
 &fl=id,
     state,
     platform
@@ -1477,6 +1477,8 @@ q=*:*
 [
   {
     "mentions": [
+
+```json
       {
         "id": "b8145f27-a5e1-5511-a58e-1fe5ee7d509c",
         "link": "https://concung.com/khan-uot-kho-vai-kho/khan-uot-diu-nhe-animo-khong-mui-100-to-69186.html#84361c340a7c4edf",
@@ -1512,6 +1514,8 @@ q=*:*
         "shard": "20251222",
         "createdBy": "ConcungCrawlReviews"
       }
+```
+
     ],
     "parent_posts": {
       "6350a904-cc0d-5b97-9609-2fc01cdaca3d": {
@@ -2082,6 +2086,8 @@ q=*:*
         "shard": "20250820",
         "createdBy": "ConcungCrawlReviews"
       },
+
+```json
       {
         "id": "158e3d50-d1c7-5d80-9f08-f028472ec300",
         "link": "https://concung.com/dung-dich-ve-sinh-phu-nu/dung-dich-ve-sinh-phu-nu-lactacyd-fh-250ml-43041.html#dba45dd1575f90a4",
@@ -2117,6 +2123,8 @@ q=*:*
         "shard": "20250118",
         "createdBy": "ConcungCrawlReviews"
       }
+```
+
     ],
     "parent_posts": {
       "972f7e2b-4bad-52fe-a946-7326f8a37a00": {
@@ -2141,6 +2149,8 @@ q=*:*
       }
     }
   },
+
+```json
   {
     "mentions": [
       {
@@ -2221,13 +2231,15 @@ q=*:*
       }
     }
   }
+```
+
 ]
 
 - crawl comments
 
 // Query
 
-q=*:* 
+q=*:*
 &fl=id,
     title,
     link,
@@ -2294,11 +2306,9 @@ q=*:*
 &sort=next_time_crawl asc, id asc
 &cursorMark=AoJ19vaqtZsDPwVhYjMwMTU3Yi0wMzViLTUxNDAtOTA2Yy1mMTdlODg5ZmU4OGU=
 
-
-
+```bash
 node scripts/commentsV3/crawl_url_comments.js
-
-
+```
 
 [
   {
@@ -4788,6 +4798,8 @@ node scripts/commentsV3/crawl_url_comments.js
         "shard": "20250407",
         "createdBy": "ConcungCrawlUrlComments"
       },
+
+```json
       {
         "id": "ee5d89e3-15a8-5324-93aa-18b3fabb51d0",
         "link": "https://concung.com/sua-bot/enfagrow-aii-neuropro-3-1-6-tuoi-800g-59019.html#13a9786fc70c536a",
@@ -4823,6 +4835,8 @@ node scripts/commentsV3/crawl_url_comments.js
         "shard": "20250407",
         "createdBy": "ConcungCrawlUrlComments"
       }
+```
+
     ],
     "parent_posts": {
       "4c6dc483-a5a0-5261-85f7-9806bdac22f7": {
@@ -4848,18 +4862,16 @@ node scripts/commentsV3/crawl_url_comments.js
   }
 ]
 
-
-
 ## Những luồng cần chạy lại ở testing
 
-// Câu query ở các queue 
+// Câu query ở các queue
 tt_post|tt_com|fb_post|tr.post|posts.comments.queuecualamt|fb_comments|tr.source|cl.tr.source_replies|review|thread
 cl.fb.page_posts|cl.fb.page_web_comments|mentions_LamTT|cl.tr.posts_comment_|cl.tr.posts_sub_comment_|cl.tr.reply_posts|tr_replies|youtube
 
 1. Threads
 
 - Luồng comment -> DONE
-ynm-cl-tr-comment-service-testing 
+ynm-cl-tr-comment-service-testing
 - Luồng reply -> DONE
 ynm-cl-tr-reply-service-testing
 - Luồng reply crawl post -> DONE
@@ -4872,18 +4884,26 @@ ynm-cl-tr-source-reply-no-cookie-service-testing
 - Get lastest comment reply -> Chỗ này có thêm load post_created_date lên
 
 //Load Souce
+
+```bash
 node scripts/youtubeV3/monitoring_priority_video.js
+```
 
 crawler-testing-youtube-api-monitoring-priority-video
- 
+
 //Crawl Comment -> Hiện tại đã đúng với yêu cầu
+
+```bash
 node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js -> DONE
+```
 
 crawler-testing-youtube-api-get-latest-priority-videos-comments-by-api
 
-
 //Crawl Replies -> Hiện tại đã chạy đúng yêu cầu -> DONE
+
+```bash
 node scripts/youtubeV2/get_latest_priority_comments_replies.js
+```
 
 crawler-testing-youtube-api-get-latest-priority-comments-replies -> DONE
 
@@ -4906,16 +4926,19 @@ tiktok-get-latest-post-comments
 
 crawler-testing-tiktok-get-latest-post-comments
 
+```bash
 node scripts/tiktok/get_latest_post_comments.js
+```
 
-6. Instagram 
+6. Instagram
 
 - instagram-get-latest-post-comments -> DONE
 
 crawler-testing-instagram-get-latest-post-comments
 
+```bash
 node scripts/instagram/get_latest_post_comments.js
-
+```
 
 IG_API_ENDPOINT=http://graph-instagram-api-testing.ynm.local/ node scripts/instagram/get_latest_post_comments.js
 
@@ -4930,36 +4953,38 @@ crawler-testing-forums-get-posts-prev -> Chỗ này lên Staging chạy lại
 
 8. Reviews
 
-
 - news-crawl-reviews -> DONE
-export SOLR_MASTER_HOST=http://solrmaster-testing.ynm.local 
+
+```bash
+export SOLR_MASTER_HOST=http://solrmaster-testing.ynm.local
 node scripts/commentsV3/crawl_reviews.js -f ECOM
+```
 
 crawler-testing-news-crawl-reviews
 
 - url-comment -> Chỗ này lên Staging chạy lại
-node scripts/commentsV3/crawl_url_comments.js
-crawler-testing-news-crawl-url-comments
 
+```bash
+node scripts/commentsV3/crawl_url_comments.js
+```
+
+crawler-testing-news-crawl-url-comments
 
 // Câu regex RabbitMQ mới nhất
 
 cl.tr.posts_comment|cl.tr.posts_sub_comment|cl.tr.source_replies|reply_post|l.fb.page_web_comments|.posts.*comment_crawl|youtube.post|LamTT|tr_replies|tr_posts|yt_comment|comment_priority_
 
-
-
-
 ## Những luồng cần chạy lại ở staging
 
-// Câu query ở các queue 
+// Câu query ở các queue
 tt_post|tt_com|fb_post|tr.post|posts.comments.queuecualamt|fb_comments|tr.source|cl.tr.source_replies|review|thread
 cl.fb.page_posts|cl.fb.page_web_comments|mentions_LamTT|cl.tr.posts_comment_|cl.tr.posts_sub_comment_|cl.tr.reply_posts|tr_replies|youtube
 
 1. Threads -> DONE
 
-- Luồng comment 
+- Luồng comment
 ynm-cl-tr-comment-service
-- Luồng reply 
+- Luồng reply
 ynm-cl-tr-reply-service
 - Luồng reply crawl post
 ynm-cl-tr-reply-post-service
@@ -4971,18 +4996,26 @@ ynm-cl-tr-source-reply-no-cookie-service
 - Get lastest comment reply -> Chỗ này có thêm load post_created_date lên
 
 //Load Souce -> DONE
+
+```bash
 node scripts/youtubeV3/monitoring_priority_video.js
+```
 
 crawler-staging-youtube-api-monitoring-priority-video
- 
+
 //Crawl Comment -> Hiện tại đã đúng với yêu cầu -> DONE
+
+```bash
 node scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js -> DONE
+```
 
 crawler-staging-youtube-api-get-latest-priority-videos-comments-by-api
 
-
 //Crawl Replies -> Hiện tại đã chạy đúng yêu cầu -> DONE
+
+```bash
 node scripts/youtubeV2/get_latest_priority_comments_replies.js
+```
 
 crawler-staging-youtube-api-get-latest-priority-comments-replies -> DONE
 
@@ -5005,7 +5038,9 @@ tiktok-get-latest-post-comments
 
 crawler-staging-tiktok-get-latest-post-comments
 
+```bash
 node scripts/tiktok/get_latest_post_comments.js
+```
 
 6. Instagram -> DONE
 
@@ -5013,8 +5048,9 @@ node scripts/tiktok/get_latest_post_comments.js
 
 crawler-staging-instagram-get-latest-post-comments
 
+```bash
 node scripts/instagram/get_latest_post_comments.js
-
+```
 
 IG_API_ENDPOINT=http://graph-instagram-api-testing.ynm.local/ node scripts/instagram/get_latest_post_comments.js
 
@@ -5029,22 +5065,26 @@ crawler-testing-forums-get-posts-prev -> Chỗ này lên Staging chạy lại
 
 8. Reviews
 
-
 - news-crawl-reviews -> DONE
-export SOLR_MASTER_HOST=http://solrmaster-testing.ynm.local 
+
+```bash
+export SOLR_MASTER_HOST=http://solrmaster-testing.ynm.local
 node scripts/commentsV3/crawl_reviews.js -f ECOM
+```
 
 crawler-testing-news-crawl-reviews
 
 - url-comment -> Chỗ này lên Staging chạy lại
-node scripts/commentsV3/crawl_url_comments.js
-crawler-testing-news-crawl-url-comments
 
+```bash
+node scripts/commentsV3/crawl_url_comments.js
+```
+
+crawler-testing-news-crawl-url-comments
 
 // Câu regex RabbitMQ mới nhất
 
 cl.tr.posts_comment|cl.tr.posts_sub_comment|cl.tr.source_replies|reply_post|l.fb.page_web_comments|.posts.*comment_crawl|youtube.post|LamTT|tr_replies|tr_posts|yt_comment|comment_priority_
-
 
 // Câu lệnh query monitor_script_status cho luồng YT
 
@@ -5052,4 +5092,6 @@ cl.tr.posts_comment|cl.tr.posts_sub_comment|cl.tr.source_replies|reply_post|l.fb
 'scripts/youtubeV3/get_latest_priority_videos_comments_by_api.js' : 1036,
 'scripts/youtubeV2/get_latest_priority_comments_replies.js': 1031,
 
+```sql
 SELECT * FROM `monitor_script_status` WHERE script_code IN (1035, 1035, 1031);
+```

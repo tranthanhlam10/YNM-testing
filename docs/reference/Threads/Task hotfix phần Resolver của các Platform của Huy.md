@@ -1,26 +1,18 @@
 # Task hotfix phần Resolver của các Platform của Huy
 
-
-
 ## Thông tin deployment
 
 ynmpdp-6033-staging-ynm-crawler-empty
 
-
 - deployment đang lỗi ở Staging:
-
 
 ynm-cl-tr-repost-no-cookie-service-staging
 
-
-
 ## Danh sách các queue
-
-
-
 
 ## Câu lệnh chạy
 
+```bash
 export HTTP_PORT=9044
 export GRPC_PORT=9011
 
@@ -30,7 +22,6 @@ export LOG_LEVEL=info
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
-
 
 export PROXY_MANAGER_SERVICE_PORT=9011
 export PROXY_MANAGER_SERVICE_ACCESS_KEY=RpctiXNGzMXP7kza2QHV+A==
@@ -71,22 +62,15 @@ export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 
 export REDIS_MAX_RETRIES_PER_REQUEST=
-
+```
 
 cd services/threads/services/repost
+
+```bash
 NODE_ENV=staging node dist/main.js
-
-
-
-
-
-
-
-
 
 export HTTP_PORT=9995
 export LOG_LEVEL=debug
- 
 
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.tr.reposts_no_cookie_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.tr.reposts_no_cookie_crawling_requests
@@ -96,14 +80,14 @@ export CRAWLER_CONFIG_CRAWLED_SOURCE_ROUTING_KEY=cl.10.*.*.reposts_no_cookie
 export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.tr.resolved_source
 export CRAWLER_CONFIG_RESOLVED_SOURCE_ROUTING_KEY=cl.10.*.*.reposts_no_cookie.next_page
 export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
- 
+
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=LAMTT_TEST_TR
 export CRAWLER_CONFIG_PAGING_ENABLE=false
- 
+
 export BUILDER_ENABLE=true
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
- 
+
 export CRAWLER_ENABLE=true
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
@@ -112,17 +96,13 @@ export RESOLVER_ENABLE=true
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
- 
+
 yarn start --scope=@ynm/cl-tr-repost-crawler-service
-
-
-
-
+```
 
 ## Message dù để test
 
-
-
+```json
 {
   "id": "tr_63608336239",
   "retries": 0,
@@ -150,9 +130,9 @@ yarn start --scope=@ynm/cl-tr-repost-crawler-service
   "id_social": "63608336239",
   "default_data_duration": "2025-04-16T08:05:23.098Z"
 }
+```
 
-
-
+```json
 {
     "id": "tr_63608336239",
     "retries": 0,
@@ -183,14 +163,13 @@ yarn start --scope=@ynm/cl-tr-repost-crawler-service
     "mapping_id": "63608336239",
     "username": "lamminnhoo_"
   }
-
-
-
+```
 
 https://www.threads.com/@quynhanhshyn_/reposts
 
 lamminnhoo_
 
+```json
 {
   "delay_time_rules": [
     {
@@ -251,13 +230,9 @@ lamminnhoo_
     "username": "_sakura_yamayuki_"
   }
 }
+```
 
-
-
-
-
-
-
+```json
 {
     "id": "tr_63396643669",
     "retries": 0,
@@ -288,3 +263,4 @@ lamminnhoo_
     "mapping_id": "63396643669",
     "username": "_sakura_yamayuki_"
   }
+```

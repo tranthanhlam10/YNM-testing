@@ -1,6 +1,5 @@
 # Task crawl Unknown của Kim
 
-
 ## Scope
 
 - Check thêm phần user info (Task trước đã có check cho Page và Group)
@@ -8,7 +7,6 @@
 - Lấy đầy đủ các thông tin giống như crawl Page
 - Crawl Unknown user -> Thì sẽ crawl qua user/page/group -> Nếu không phải cả 3 entities trên thì đánh fail
 - Kiểm tra lại thay đổi của toàn bộ service (Do có apply với global và apply logic mới của resolver)
-
 
 ## Hướng giải quyết
 
@@ -21,18 +19,17 @@
 
 ynmpdp-5755-testing-ynm-crawler-empty
 
+```bash
 kubectl get pods -n crawler-testing | grep ynmpdp-5755-testing-ynm-crawler-empty
 kubectl exec -it lamtt-test-testing-ynm-crawler-empty-5c48d74f7f-rrlcz -n crawler-testing -- sh
 kubectl config use-context lamtt-k8s-local
-
+```
 
 lamtt-test-testing-ynm-crawler-empty-5c48d74f7f-rrlcz
 
 // Regex rabbitMQ
 
 identity_graph|cl.identities_finished_sources_LamTT|identities_2_solr_identities_LamTT|identities_2_redis_identities_LamTT
-
-
 
 identity_graph|cl.identities_finished_sources_LamTT|identities_2_solr_identities_LamTT|identities_2_redis_identities_LamTT|cl.identities_finished_sources
 
@@ -45,8 +42,6 @@ PageGraphQLProfileCrawlingLoader
 
 USER_GRAPH_QL_PROFILE_CRAWLING_LOADER_ENABLE
 UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER
-
-
 
 // Câu query ở mySQL
 
@@ -62,7 +57,6 @@ UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER
     }
 }
 
-
 - User graphQL info
 
 {
@@ -75,107 +69,108 @@ UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER
     }
 }
 
-
 // Identity schema
 
 id id_social mapping_id is_personal page_id platform link shard domain is_kol fullname first_name middle_name last_name gender fb_user_type category friend_count subscriber_count birthday_day birthday_month birthday_year id_city current_city fb_account hometown phone email address interested country zip_code relationship_status job_level education_level industry closed_group is_private language avatar post_updated_at post_last_date reply_updated_at reply_last_date repost_updated_at repost_last_date engagement_updated_at info_updated_at last_crawl_followers next_crawl_time reply_next_crawl_time repost_next_crawl_time priority created_date updated_at last_status error_message commercial_rate tt_user_id post_no_cookie_last_date  reply_no_cookie_last_date repost_no_cookie_last_date country_code
-
 
 // Câu lệnh chạy
 
 - Unknown loader:
 
+```bash
 export HTTP_PORT=9997
 export GRPC_PORT=9011
 export LOG_LEVEL=debug
-   
+
 export LOG_LEVEL=debug
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
-   
+
 export RABBIT_HEARTBEAT=10
- 
+
 export UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER_ENABLE=true
 export UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER_OUTPUT_QUEUE=cl.fb.identity_graphql_identities_crawling_sources
 export UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=5000
 export UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER_CYCLE="0 */12 * * *"
 export UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER_DATA_LOAD_BATCH_SIZE=100
 export UNKNOWN_GRAPH_QL_PROFILE_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=10
- 
-NODE_ENV=testing yarn start --scope=@ynm/cl-fb-crawling-loader-service
 
+NODE_ENV=testing yarn start --scope=@ynm/cl-fb-crawling-loader-service
+```
 
 - User Loader:
 
+```bash
 export HTTP_PORT=9997
 export GRPC_PORT=9011
 export LOG_LEVEL=debug
-   
+
 export LOG_LEVEL=debug
 export LOG_LOG_STASH_HOST=51.222.44.17
 export LOG_LOG_STASH_PORT=31658
 export LOG_LOG_STASH_ENABLE=false
-   
+
 export RABBIT_HEARTBEAT=10
- 
+
 export USER_GRAPH_QL_PROFILE_CRAWLING_LOADER_ENABLE=true
 export USER_GRAPH_QL_PROFILE_CRAWLING_LOADER_OUTPUT_QUEUE=cl.fb.identity_graphql_identities_crawling_sources
 export USER_GRAPH_QL_PROFILE_CRAWLING_LOADER_MAX_MSG_IN_QUEUE=5000
 export USER_GRAPH_QL_PROFILE_CRAWLING_LOADER_CYCLE="0 */12 * * *"
 export USER_GRAPH_QL_PROFILE_CRAWLING_LOADER_DATA_LOAD_BATCH_SIZE=100
 export USER_GRAPH_QL_PROFILE_CRAWLING_LOADER_MAX_WAITING_MESSAGE_IN_QUEUE_CHECK=10
- 
-NODE_ENV=testing yarn start --scope=@ynm/cl-fb-crawling-loader-service
 
+NODE_ENV=testing yarn start --scope=@ynm/cl-fb-crawling-loader-service
+```
 
 - Crawler:
 
-
+```bash
 export HTTP_PORT=9010
- 
+
 export LOG_LEVEL=debug
 
 export FB_GRAPH_SERVICE_ENDPOINT=https://www.facebook.com/api
 export FB_GRAPH_SERVICE_TIMEOUT=30000
 export FB_GRAPH_SERVICE_MAX_RETRIES=3
- 
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.fb.identity_graphql_identities_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_REQUEST_QUEUE=cl.fb.identity_graphql_identities_crawling_requests
- 
+
 export CRAWLER_CONFIG_CRAWLED_SOURCE_ROUTING_KEY=cl.1.*.*.identity_graphql
 export CRAWLER_CONFIG_CRAWLED_SOURCE_EXCHANGE=cl.fb.crawled_source
 export CRAWLER_CONFIG_CRAWLED_SOURCE_QUEUE=cl.fb.identity_graphql_identities_crawled_sources
- 
+
 export CRAWLER_CONFIG_RESOLVED_SOURCE_EXCHANGE=cl.resolved_source
 export CRAWLER_CONFIG_RESOLVED_SOURCE_ROUTING_KEY=cl.1.*.*.identity_graphql
- 
+
 export CRAWLER_CONFIG_RESOLVED_DATA_EXCHANGE=cl.resolved_data
- 
+
 export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=FB_USER_INFO_CRAWLER
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=FB_USER_INFO_CRAWLER
- 
+
 export CRAWLER_CONFIG_USE_TOKEN=false
- 
+
 export BUILDER_ENABLE=true
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
- 
+
 export CRAWLER_ENABLE=true
 export CRAWLER_CONCURRENCY=5
- 
+
 export RESOLVER_ENABLE=true
 export RESOLVER_CONCURRENCY=1
 
-
 NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
-
+```
 
 ## Data mẫu
 
 ### Data dùng để test luồng User
 
 // Người sáng tạo nội dung số
+
+```json
 {
   "id": "100000021051381",
   "retries": 0,
@@ -190,10 +185,13 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "mentions": [],
   "posts": []
 }
+```
 
 -> Data sau khi crawl được
 
 - Mapping identity
+
+```json
 {
   "identities": [
     {
@@ -210,9 +208,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     }
   ]
 }
+```
 
 - Updated identity
 
+```json
 {
   "id": "fb_100000021051381",
   "fullname": "Mischelle Chico Elumbaring",
@@ -233,9 +233,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "is_personal": true,
   "createdBy": "UserGraphQLProfileCrawlingLoader"
 }
-
+```
 
 // User hơi khác thường xíu (Chỗ này đang ghi user là game thủ)
+
+```json
 {
   "id": "100000021084466",
   "retries": 0,
@@ -250,8 +252,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "mentions": [],
   "posts": []
 }
+```
 
 - Mapping identity:
+
+```json
 {
   "identities": [
     {
@@ -268,9 +273,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     }
   ]
 }
+```
 
 - Updated identity
 
+```json
 {
   "id": "fb_100000021084466",
   "fullname": "Arie Chandrawinata",
@@ -291,11 +298,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "is_personal": true,
   "createdBy": "UserGraphQLProfileCrawlingLoader"
 }
-
-
+```
 
 // User bình bình (is_personal = false)
 
+```json
 {
   "id": "100000021098485",
   "retries": 0,
@@ -310,9 +317,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "mentions": [],
   "posts": []
 }
+```
 
 - Updated identity
 
+```json
 {
   "id": "fb_100000021098485",
   "fullname": "Supakave Suraj",
@@ -334,9 +343,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "is_personal": false,
   "createdBy": "UserGraphQLProfileCrawlingLoader"
 }
+```
 
 // User block profile
 
+```json
 {
   "id": "100000021054433",
   "retries": 0,
@@ -351,9 +362,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "mentions": [],
   "posts": []
 }
+```
 
 - Updated identity
 
+```json
 {
   "id": "fb_100000021054433",
   "fullname": "Poosuwi Yada",
@@ -373,11 +386,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "is_personal": false,
   "createdBy": "UserGraphQLProfileCrawlingLoader"
 }
-
-
+```
 
 // User không tồn tại (Hiện tại chỗ này cần tồn tại với Kim. chỗ Page thì đang để 1)
 
+```json
 {
   "id": "1000123021054433",
   "retries": 0,
@@ -392,10 +405,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "mentions": [],
   "posts": []
 }
-
+```
 
 - Updated identity
 
+```json
 {
   "id": "fb_1000123021054433",
   "type": 1,
@@ -403,24 +417,24 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "last_status": 4,
   "createdBy": "UserGraphQLProfileCrawlingLoader"
 }
+```
 
 -> Hiện tại page đang xử lý như vầy:
 
-
+```json
   {
     "id": "fb_143671058819880",
     "error_message": "IdentityUnavailableException",
     "last_status": 1,
     "createdBy": "PageGraphQLProfileCrawlingLoader"
   }
-
-
+```
 
 ### Data dùng để test luồng Unknow
 
 - Crawl identity là user -> DONE
 
-
+```json
  {
       "id": "100003936575518",
       "retries": 0,
@@ -433,10 +447,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
       "domain": "facebook.com",
       "created_date": "2026-01-09T04:40:52.972Z"
     }
-
+```
 
 - Crawl identity là page
 
+```json
 {
   "sources": [
     {
@@ -458,9 +473,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     }
   ]
 }
+```
 
-
-
+```json
 {
   "sources": [
     {
@@ -482,9 +497,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     }
   ]
 }
+```
 
-
-
+```json
 {
   "sources": [
     {
@@ -506,10 +521,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     }
   ]
 }
-
+```
 
 - Crawl identity là group
 
+```json
 {
   "sources": [
     {
@@ -531,8 +547,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     }
   ]
 }
+```
 
-
+```json
 {
   "sources": [
     {
@@ -554,11 +571,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     }
   ]
 }
-
+```
 
 - Crawl identity không tồn tại
 
-
+```json
   {
     "id": "fb_100003933319980",
     "type": 255,
@@ -566,8 +583,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
     "last_status": 4,
     "createdBy": "UnknownGraphQLProfileCrawlingLoader"
   }
+```
 
-
+```json
   {
       "id": "100003933319980",
       "retries": 0,
@@ -580,8 +598,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
       "domain": "facebook.com",
       "created_date": "2026-01-09T04:40:52.972Z"
     }
+```
 
-
+```json
    {
       "id": "100003933319980",
       "retries": 0,
@@ -594,8 +613,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
       "domain": "facebook.com",
       "created_date": "2026-01-09T04:40:52.972Z"
     }
+```
 
-
+```json
     {
       "id": "237302967982088200",
       "retries": 0,
@@ -608,7 +628,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
       "domain": "facebook.com",
       "created_date": "2026-01-09T04:40:52.972Z"
     }
+```
 
+```json
  {
       "id": "1084910258537458",
       "retries": 0,
@@ -621,11 +643,13 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
       "domain": "facebook.com",
       "created_date": "2026-01-09T04:40:52.972Z"
     }
+```
 
     1084910258537458
 
 - Crawl 1 user bị khóa
 
+```json
   {
       "id": "100003927669898",
       "retries": 0,
@@ -638,9 +662,11 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
       "domain": "facebook.com",
       "created_date": "2026-01-09T04:40:52.972Z"
   }
+```
 
 - Crawl 1 user được gọi là type event -> DONE
 
+```json
 {
       "id": "1433172075056690",
       "retries": 0,
@@ -653,7 +679,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
       "domain": "facebook.com",
       "created_date": "2026-01-09T04:40:52.972Z"
 }
+```
 
+```json
 {
   "id": "fb_1433172075056690",
   "fb_user_type": 4,
@@ -661,11 +689,13 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "last_status": 1,
   "createdBy": "UnknownGraphQLProfileCrawlingLoader"
 }
+```
 
 -> Tất nhiên nếu là type event thì sẽ không detect được
 
 - Message detect unknown chuẩn
 
+```json
 {
   "id": "100000044781471",
   "retries": 0,
@@ -682,8 +712,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "mentions": [],
   "posts": []
 }
+```
 
-
+```json
 {
   "id": "fb_100000044781471",
   "fullname": "Nathan Travis",
@@ -706,11 +737,9 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
   "is_personal": false,
   "createdBy": "UnknownGraphQLProfileCrawlingLoader"
 }
-
+```
 
 -> Kết quả
-
-
 
 ## Note
 
@@ -718,5 +747,3 @@ NODE_ENV=testing yarn start --scope=@ynm/cl-fb-identity-graphql-crawler-service
 - Hiện sẽ không cần detect field language cho identity nữa -> Do đã có field country_code
 - *Nếu như crawl user -> mapping identity sẽ là page, nếu như crawl page -> mapping identity sẽ là user*
 - Hiện tại chỉ đi qua Page/Group/User, nếu identity khác những entity trên thì sẽ không thể detect được
-
-

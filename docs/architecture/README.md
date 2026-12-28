@@ -1,10 +1,12 @@
-# Architecture & Data Flow Documentation
+# Architecture & Schema Documentation
 
-Thư mục lưu trữ các tài liệu kiến trúc, sơ đồ luồng dữ liệu, lifecycle của message và các dịch vụ trong pipeline crawler.
+Thư mục lưu trữ tài liệu kiến trúc luồng dữ liệu và danh sách schema của các collection/core chính trong hệ thống.
 
-## Các tài liệu chính
-- `crawler_pipeline_overview.md`: Luồng tổng thể từ Solr -> Loader Service -> RabbitMQ -> Builder Service -> Crawler Worker -> Pusher Service.
-- `loader_specifications.md`: Cơ chế query nguồn từ Solr, batch chunk, deduplication Redis Set và publish message.
-- `builder_specifications.md`: Cơ chế consume message từ Loader queue, chuẩn bị request payload và dispatch cho Crawler.
-- `pusher_specifications.md`: Cơ chế thu thập dữ liệu crawl, chuẩn hóa định dạng, enrich language/metric và đẩy tiếp vào storage.
+## Tài liệu hiện có
 
+- [schemas.md](schemas.md) — Danh sách đầy đủ các field của 7 collection/core chính: `mentions`, `topic` (Solr), `identity`, `instagram_post`, `youtube_posts`, `article_post`, `product_items` (ECI).
+
+## Đề xuất bổ sung thêm sau này
+
+- `crawler_pipeline_overview.md`: Sơ đồ luồng tổng thể Solr → Loader → RabbitMQ → Builder → Crawler → Pusher.
+- `loader_specifications.md` / `builder_specifications.md` / `pusher_specifications.md`: Đặc tả chi tiết từng tầng dịch vụ.

@@ -1,103 +1,74 @@
 # Logic của task sync
 
-
 ## Những deployment cần phải check ở staging
-
 
 Chạy trên ECI
 eca-k8s-job-trigger-service
-
-
 
 // Loader lên
 
 cronjob-eca-loader-job-
 
-
-
 // Tính toán
 
 eca-load-data-by
 
-
-
 ## Những deployment liên qua cần phải check
-
-
-
-
 
 eca-k8s-job-trigger-service
 Loader lên:
 
-
 cronjob-eca-loader-job-testing
-
 
 Tính toán:
 
 eca-load-data-by
 
-
 lazada_1181200858
 
 lazada_382066653
 
-
 app.eci.trigger.report_synchronization|cl.eca.loader_industry_1|cl.eca.product_item_weekly|cl.eca.loader_industry|cl.eca.load_data_message_queue_industry|cl.eca.product_item_monthly
 
 app.eci.trigger.report_synchronization|cl.eca.loader_industry_1|cl.eca.product_item_weekly|cl.eca.loader_industry|cl.eca.load_data_message_queue_industry|cl.eca.product_item_monthly
-
 
 # Luồng sync chiều ngược lại
 
-
 module.exports = {
   //only change config here
-  collection: 'product_item_monthly',    
-  fields: ['id','product_item_id','industry_id','standard_category_id','brand_id','shard'],   
-  filters: 'industry_id: (1 2)',    
-  outputQueue: [{              
+  collection: 'product_item_monthly',
+  fields: ['id','product_item_id','industry_id','standard_category_id','brand_id','shard'],
+  filters: 'industry_id: (1 2)',
+  outputQueue: [{
     name: 'cl.eca.loader_industry_1',
     queueType: 'quorum',
     deadLetterExchange: 'cl.eca.product_items',
     deadLetterRoutingKey: 'cl.eca.product_item_weekly.errors'  }],
   exchange:'cl.eca.loader',
-  outputFormat: {      
+  outputFormat: {
     id: 'id',
 product_item_id:'product_item_id',
 industry_id:'industry_id',
 standard_category_id:'standard_category_id',
-brand_id:(item) => item.brand_id|| null, 
+brand_id:(item) => item.brand_id|| null,
 shard:'shard'
   },
-  resultOptions: {      
+  resultOptions: {
     data: true,
-filters:  (docs) => "id: ( " + docs.map(doc => doc.product_item_id).join(" ") + " )"  
+filters:  (docs) => "id: ( " + docs.map(doc => doc.product_item_id).join(" ") + " )"
   },
   useRedis: true,
   options: {
-    limit: 1000,    
-    shards: 202509  
+    limit: 1000,
+    shards: 202509
   },
 }
 
-
-
-
 ------------------
-
-
-
-
-
-
 
 app.eci.trigger.report_synchronization|cl.eca.loader_industry_1|cl.eca.product_item_weekly|cl.eca.loader_industry
 
 isLockIndustries: true,
-
-
 
 Những pi cần chạy:
 
@@ -106,9 +77,7 @@ M012024_lazada_2070132747
 M012024_shopee_22547682595
 M012024_shopee_845736771
 
-
-
-
+```json
 {
   "lookupFilters": [
     "-industry_id: (1 2 15 16 19)"
@@ -133,7 +102,7 @@ M012024_shopee_845736771
     }
   ]
 }
-
+```
 
 File config trong job
 
@@ -232,10 +201,6 @@ default.config.js: |
      },
     }
 
-
-
-
-
  module.exports = {
       //only change config here
       collection: 'product_item_monthly',
@@ -270,9 +235,7 @@ default.config.js: |
       },
     }
 
-
 File config của chị Thư
-
 
 {
     "MAPPER_PATH": "/config/default.config.js",
@@ -280,13 +243,13 @@ File config của chị Thư
   collection: 'product_item_weekly',
   fields: ['id','product_item_id','industry_id','standard_category_id','brand_id','shard'],
   filters: 'industry_id:(1 OR 2)',
-  outputQueue: [{  
+  outputQueue: [{
     name: 'cl.eca.loader_industry_1',
     queueType: 'quorum',
     deadLetterExchange: 'cl.eca.product_items',
     deadLetterRoutingKey: 'cl.eca.product_item_weekly.errors'  }],
   exchange:'cl.eca.loader',
-  outputFormat: {     
+  outputFormat: {
     id: 'id',
 product_item_id:'product_item_id',
 industry_id:'industry_id',
@@ -294,16 +257,15 @@ standard_category_id:'standard_category_id',
 brand_id:(item) => item.brand_id|| null,
 shard:'shard'
   },
-  resultOptions: {     
+  resultOptions: {
     data: true,
-filters:  (docs) => "id: ( " + docs.map(doc => doc.product_item_id).join(" ") + " )" 
+filters:  (docs) => "id: ( " + docs.map(doc => doc.product_item_id).join(" ") + " )"
   },
   useRedis: true,
   options: {
-    limit: 1000,    
+    limit: 1000,
     shards: 202604
   },
         }
         "
-} 
-
+}

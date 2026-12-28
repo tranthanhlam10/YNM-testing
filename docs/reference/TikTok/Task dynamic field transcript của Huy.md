@@ -1,22 +1,20 @@
 # Task dynamic của Huy
 
-
 ynmshgysg-5996-testing-ynm-crawler-empty
 
+```bash
 kubectl get pods -n crawler-testing | grep ynmshgysg-5996-testing-ynm-crawler-empty
 kubectl exec -it ynmshgysg-5996-testing-ynm-crawler-empty-dcfd4c45c-jmpq6  -n crawler-testing -- sh
 kubectl config use-context lamtt-k8s-local
-
-
+```
 
 ## Danh sách các queue cần check
 
-
 rnd.socialheat.llm.summary_input|rnd.socialheat.llm.summary_output|cl.summary_mentions_finished_sources|cl.tt.post_transcripts_crawling_sources
-
 
 ## Câu lệnh chạy
 
+```bash
 export HTTP_PORT=9999
 
 export COMMON_CONFIG_CRAWLING_SOURCE_QUEUE="cl.tt.post_transcripts_crawling_sources"
@@ -32,9 +30,11 @@ export CRAWLER_ENABLE=true
 export LOG_LEVEL=debug
 
 yarn start --scope=@ynm/cl-tt-post-transcript-crawler-service
+```
 
 ## Message mẫu
 
+```json
 {
   "id_classification_request": "1",
   "mentions": [
@@ -53,11 +53,9 @@ yarn start --scope=@ynm/cl-tt-post-transcript-crawler-service
     }
   ]
 }
+```
 
-
-
-
-
+```json
 {
   "id_classification_request": "1",
   "transcriptTrackingId": "1",
@@ -80,3 +78,4 @@ yarn start --scope=@ynm/cl-tt-post-transcript-crawler-service
     }
   ]
 }
+```

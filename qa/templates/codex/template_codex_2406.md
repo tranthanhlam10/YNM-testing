@@ -34,7 +34,7 @@ Luôn lấy proxy với location là VN -> a Thạch luôn add token có proxy_l
 3. [TEST PLAN / STRATEGY]:
 (Dán tóm tắt mục tiêu, scope, risk từ Test Plan vào đây để định hướng focus)
 
-/Users/tranthanhlam/YNM-testing/qa/test_plans/local/TestPlan_YNMPDP-6024_Refactor_Token_Management.md
+/Users/tranthanhlam/YNM-testing/qa/test_plans/local/ynmpdp_6024_refactor_token_management/TestPlan_YNMPDP-6024_Refactor_Token_Management.md
 
 
 ---

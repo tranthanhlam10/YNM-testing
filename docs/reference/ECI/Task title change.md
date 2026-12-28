@@ -2,37 +2,25 @@
 
 1. Luồng chạy của data
 
-
 Thông tin deployment:
 
 cl-team-timescaledb-ynm-cl-eca-data-pusher-service
-
-
 
 Redis:
 
 http://redisinsight.ynm.local/instance/3d32c5a4-6489-4d34-ab4e-e84caf9fe81f/browser/?db=1&key=tiki_211295196_1&search=%2A
 
-
 2. Tính năng test bên app
 
 Thông tin deployment:
 
-
 eca-detect-title-changes-testing
-
-
-
-
-
 
 app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
 
-
-
 3. Message dùng để test
 
-
+```json
 [
   {
     "social_id": 25254600016,
@@ -85,10 +73,9 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "country_id": 1
   }
 ]
+```
 
-
-
-
+```json
 [
   {
     "social_id": 25254600018,
@@ -141,10 +128,9 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "country_id": 1
   }
 ]
+```
 
-
-
-
+```json
 [{
     "social_id": 11460625027,
     "title": "Sản phẩm đến từ trung hoa dân quốc - hẹ hẹ",
@@ -195,14 +181,9 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "city_id": 11,
     "country_id": 1
   }]
+```
 
-
-
-
-
-
-
-
+```json
   [{
     "social_id": 9818054441,
     "title": "(Date 2026) Vitamin C Healthy Care 500 viên Của Úc",
@@ -253,13 +234,11 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "city_id": 11,
     "country_id": 1
   }]
-
-
-
+```
 
   ## Message ở title changed
 
-
+```json
   [
   {
     "product_item_id": "shopee_3260581694",
@@ -286,10 +265,9 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "title_hash": "cd2d4d5e6b81118f"
   }
 ]
+```
 
-
-
-
+```json
 [
   {
     "product_item_id": "tiki_279278386_30787",
@@ -316,10 +294,9 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "title_hash": "cd2d4d5e6b81118f"
   }
 ]
+```
 
-
-
-
+```json
 [
   {
     "product_item_id": "tiki_1640153_1",
@@ -346,9 +323,9 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "title_hash": "a646074c33d8046b"
   }
 ]
+```
 
-
-
+```json
 [
   {
     "product_item_id": "tiki_1640153_1111",
@@ -375,16 +352,15 @@ app.eci.sync_title_changed|app.eci.sync_title_miss|eca.product_item_histories
     "title_hash": "a646074c33d8046b"
   }
 ]
+```
 
 ## Những case cần check lại ở Staging
 
-1. Data 
+1. Data
 cl-team-timescaledb-ynm-cl-eca-data-pusher-service
-
 
 2. App
 eca-detect-title-changes
-
 
 3. Note
 Bật loader luồng crawl của tiki
@@ -392,4 +368,3 @@ Bật loader luồng crawl của tiki
 tiki-ynm-cl-eca-crawling-loader-service
 
 Vào statefulset để kím các pod của tiki eci
-

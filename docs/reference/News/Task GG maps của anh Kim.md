@@ -1,17 +1,13 @@
 # Task GG maps của anh Kim
 
-
 ## Mục tiêu
 
-
 Luồng crawl comment của domain maps.google.com đang gặp tình trạng bị block nên cần cập nhật lại luồng để có thể lấy cookie đi crawl vượt qua block
-
 
 ## Scope
 
 - Thêm Cookie cho request để vượt qua blocking của Google Maps ( Cookie được lấy từ luồng tự động, đẩy lên token manager theo crawler_type)
 - Sau mỗi request ggmaps sẽ trả set-cookie chứa NID và sử dụng để đi crawl sẽ thành công nhưng cách này thì request đầu sẽ phải retry lại do lần đầu tiên chưa có cookie từ set-cookie trả về
-
 
 ## Crawling Flow (Tóm tắt)
 
@@ -55,10 +51,7 @@ Luồng crawl comment của domain maps.google.com đang gặp tình trạng b�
 Tổng quan
 **Load source → queue → crawl API → xử lý → lưu DB → lặp nếu còn page → cập nhật trạng thái**
 
-
-
 ## Câu lệnh loader
-
 
     next_time_crawl:[* TO NOW]
     "id_social:[* TO *]",
@@ -66,41 +59,35 @@ Tổng quan
     "id_source:(maps.google.com)",
     "-id_source:(youtube.com)"
 
-
 Crawling Loader: GoogleMapsReviewsCrawlingLoader
 
-
-## Rabbit 
+## Rabbit
 cl.news.ggmaps_crawling_sources|cl.news.ggmaps_crawling_sources_next_pages|cl.news.ggmaps_crawling_requests|cl.news.ggmaps_crawled_sources|cl.mentions_2_solr_mentions_LamTT|cl.news.article_posts_finished_sources
 
-
  cl.news.article_post_from_ggmaps_crawling_sources|cl.news.article_post_from_ggmaps_crawling_requests|cl.news.article_post_from_ggmaps_crawled_sources|cl.mentions_2_solr_mentions_LamTT|cl.news.article_posts_finished_sources|cl.news.ggmaps_finished_sources
-
 
 ## Câu lệnh chạy
 
 ynmpdp-5841-ggmaps-reviews-testing-ynm-crawler-empty
 
-
+```bash
 kubectl get pods -n crawler-testing | grep ynmpdp-5841-ggmaps-reviews-testing-ynm-crawler-empty
 kubectl exec -it ynmpdp-5841-ggmaps-reviews-testing-ynm-crawler-empty-84c98hdz2j -n crawler-testing -- sh
 
 kubectl config use-context lamtt-k8s-local
-
-
-
-
+```
 
 1. Loader
 
+```bash
 export HTTP_PORT=6789
 export NODE_ENV=testing
 yarn start --scope @ynm/cl-crawling-loader-service
-
-
+```
 
 2. Crawling
 
+```bash
 export HTTP_PORT=7689
 export NODE_ENV=testing
 export BUILDER_ENABLE=true
@@ -113,33 +100,33 @@ export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=LAMTT_FAIL_TOKEN
 export CRAWLER_CONFIG_MAX_CRAWLED_DAY=3
 export CRAWLER_CONFIG_NEXT_TIME_CRAWL=1
 yarn start --scope @ynm/cl-news-article-post-from-ggmaps-crawler-service
-
-
+```
 
 TR_UNAUTHORIZED_CRAWLER
 LAMTT_FAIL_PROXY
 LAMTT_FAIL_TOKEN
 
-
+```bash
 export CRAWLER_CONFIG_PROXY_CRAWLER_TYPE=TR_UNAUTHORIZED_CRAWLER
 export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=LAMTT_FAIL_TOKEN
-
+```
 
 3. Data pusher
 
-
+```bash
 export NODE_ENV=testing
 export MENTION_2_SOLR_MENTION_ENABLE=true
 yarn start --scope @ynm/cl-data-pusher-service
+```
 
+4. Updater
 
-4. Updater 
-
+```bash
 export HTTP_PORT=8769
 export NODE_ENV=testing
 export ARTICLE_POSTS_UPDATER_ENABLE=true
 yarn start --scope @ynm/cl-source-updater-service
-
+```
 
 ## Những cases cần phải check
 
@@ -151,21 +138,17 @@ yarn start --scope @ynm/cl-source-updater-service
 - Kiểm tra xem có load lên đúng queue crawling_loader hay không -> Load đúng lên queue crawling loader
 - Kiểm tra format message -> DONE
 
-
-
 2. Builder
 
 - Kiểm tra message có được consume từ queue crawling_sources hay không -> DONE
 - Kiểm tra message có được push vào queue crawling_request hay không -> DONE
 - Kiểm tra format message -> DONE
 
-
 3. Proxy/Token
 
 - Kiểm tra xem proxy và token có được lấy đúng config hay không -> Hiện tại đã lấy đúng config
 - Kiểm tra xem proxy có bị blocked/broken nếu có vấn đề hay không -> Hiện tại chưa có cơ chế blocked cho proxy
 - Kiểm tra xem token có bị blocked/broken nếu có vấn đề hay không
-
 
 4. Crawler
 
@@ -180,7 +163,6 @@ yarn start --scope @ynm/cl-source-updater-service
 - Nếu crawl bài theo nhiều pages thì như thế nào
 - Nếu crawl 1 review có ảnh thì như nào -> Hiện đang nhờ BA confirm
 - Nếu crawl 1 reply của review có ảnh thì như thế nào
-
 
 5. Resolver
 
@@ -200,89 +182,61 @@ yarn start --scope @ynm/cl-source-updater-service
 | 7 | status     | article_post.status    | trạng thái của source                     |
 | 8 | next_cursor| ""                     | next page cursor                          |
 
-
 Danh sách fields cần check
 
-- id -> 
-
+- id ->
 
 - link -> Hiện tại đã đúng với yêu cầu
 
-
 - platform -> Hiện đã đúng với yêu cầu
-
 
 - domain -> Hiện tại đã đúng với yêu cầu
 
-
 - shard -> Ảnh hưởng bởi created_date
-
 
 - country_code Khi insert xuống sẽ auto map country code = VN
 
-
 - id_social -> Không có id_social
-
 
 - id_source -> Hiện đã đúng với yêu cầu
 
-
 - id_reference -> Hiện đã đúng với yêu cầu
-
 
 - id_parent_comment -> Đang không lấy được của reply
 
-
 - identity -> Hiện tại đang không đúng format
-
 
 - identity_name -> Hiện đã đúng với yêu cầu
 
-
 - mention_type -> Hiện đã đúng với yêu cầu
-
 
 - mention_type_details -> Cần confirm lại
 
-
 - source_type -> Hiện tại đang lấy null
-
 
 - source_category -> Hiện tại đang không lấy field này
 
-
 - likes -> Confirm với anh Thạch
-
 
 - rating_score -> Hiện tại đã đúng yêu cầu
 
-
 - engagement_total -> Nếu lấy likes thì thằng này phải count luôn
-
-
 
 - title -> Hiện đang lấy đúng với tên quán
 
-
 - search_text -> Hiện tại đã lấy đúng yêu cầu
-
 
 - attachment -> Confirm lại với anh Thạch
 
-
 - created_date -> Hiện tại không lấy ngày crawl mà lấy ngày tạo của post
-
 
 - updated_at -> Hiện tại đã đúng yêu cầu
 
-
 - language
-
 
 6. Data pusher
 
 - Không thay đổi -> Không cần test
-
 
 7. Updater
 
@@ -290,8 +244,6 @@ Danh sách fields cần check
 - Kiểm tra format message -> Hiện tại đã đúng với yêu cầu
 - Cập nhật giá trị next_time_crawl + 1 ngày -> Đang bị lỗi chỗ updated_date -> BUG
 - Remove Redis -> Hiện tại đã hoạt động đúng yêu cầu
-
-
 
 ## Note
 
@@ -305,20 +257,11 @@ id_social: đang không lấy
 
 mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu cầu
 
-
-
-
-
 ## Data test
-
-
-
-
 
 - Data test crawl bình thường -> Crawl được mentions
 
-
-
+```json
 {
     "id": "9e38cc40-496a-552c-b41d-5914d95dc83f",
     "title": "Jollibee Nguyễn Sinh Sắc",
@@ -336,11 +279,11 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
     "isFullPage": true,
     "end_page": 1
   }
-
+```
 
 - Data test crawl 1 link sai -> Không crawl được bài nào -> Throw ra finished_post luôn
 
-
+```json
 {
     "id": "9e38cc40-496a-552c-b41d-5914d95dc83f",
     "title": "Jollibee Thanh Lâm",
@@ -358,13 +301,11 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
     "isFullPage": true,
     "end_page": 1
   }
-
-
-
+```
 
 - Data test crawl 1 địa điểm không có bài thì như nào -> Không crawl được bài nào -> Throw ra finished_post luôn
 
-
+```json
 {
     "id": "9e38cc40-496a-552c-b41d-5914d95dc83f",
     "title": "Hồ Chí Minh Đại học Bách Khoa",
@@ -382,16 +323,13 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
     "isFullPage": true,
     "end_page": 1
 }
-
+```
 
 - Data test crawk 1 địa điểm có quá nhiều cmt thì như nào
 
-
-
-
-
 - Nếu crawl bài theo 1 page thì như thế nào
 
+```json
 {
   "id": "b3c7d912-84fa-4e02-a93c-6d17f28eb541",
   "title": "Highlands Coffee Lotte Lê Đại Hành",
@@ -409,9 +347,9 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
   "isFullPage": true,
   "end_page": 1
 }
+```
 
-
-
+```json
 {
     "id": "5135eef6-417e-5590-9621-194044968f04",
     "title": "PNJ Co.op Tuy Lý Vương · 45 Tuy Lý Vương, P.13, Quận 8, Thành phố Hồ Chí Minh 700000",
@@ -429,10 +367,11 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
     "isFullPage": false,
     "end_page": 1
   }
-
+```
 
 - Nếu crawl bài theo nhiều pages thì như thế nào
 
+```json
 {
   "id": "a1f4e820-7c3b-4d91-b87e-2f063a1dc950",
   "title": "KATINAT Cao Thắng",
@@ -450,9 +389,9 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
   "isFullPage": true,
   "end_page": 1
 }
+```
 
-
-
+```json
 {
     "id": "ChIJT9Pk5PsudTER3sQCMS5UC_0",
     "title": "Baoz Dimsum",
@@ -470,9 +409,9 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
     "isFullPage": true,
     "end_page": 1
 }
+```
 
-
-
+```json
 {
     "id": "f8a4b2c1-9d3e-4f67-8b1a-2e5d9c3b1a40",
     "title": "Hội An Quán",
@@ -490,30 +429,23 @@ mention_type_detail: đang lấy bằng 2 -> Hiện tại đã lấy đúng yêu
     "isFullPage": true,
     "end_page": 1
 }
-
+```
 
 ## Những cases cần check lại ở testing
 
-
 ynm-cl-news-crawling-loader-service-testing -> DONE
 
-ynm-cl-article-post-ggmaps-service-testing -> DONE 
+ynm-cl-article-post-ggmaps-service-testing -> DONE
 
 source-updater -> DONE
 
-
-
-
 ## Những cases cần check lại ở staging
-
 
 ynm-cl-news-crawling-loader-service-staging -> DONE
 
 ynm-cl-article-post-ggmaps-service-staging -> DONE
 
 source-updater -> DONE
-
-
 
 ## Fix lại case token bị block quá nhiều
 
@@ -523,15 +455,15 @@ Mỗi request sẽ gọi 1 token lần lượt, nếu token nào bị block thì
 
 ggmaps-fake-block-staging-ynm-crawler-empty
 
-
 NEWS_ARTICLE_POST_GOOGLE_MAPS_REVIEWS_CRAWLER
 
-
+```sql
 SELECT * FROM `tokens` WHERE crawler_type = "NEWS_ARTICLE_POST_GOOGLE_MAPS_REVIEWS_CRAWLER" AND status = "ACTIVE" ORDER BY `tokens`.`last_used` ASC
+```
 
+Câu lệnh chạy:
 
-Câu lệnh chạy: 
-
+```bash
 export HTTP_PORT=7689
 export BUILDER_ENABLE=true
 export CRAWLING_ENABLE=true
@@ -543,15 +475,9 @@ export CRAWLER_CONFIG_TOKEN_CRAWLER_TYPE=NEWS_ARTICLE_POST_GOOGLE_MAPS_REVIEWS_C
 export CRAWLER_CONFIG_MAX_CRAWLED_DAY=3
 export CRAWLER_CONFIG_NEXT_TIME_CRAWL=1
 yarn start --scope @ynm/cl-news-article-post-from-ggmaps-crawler-service
+```
 
-
-
-
-
-
-
-
-
+```json
 {
   "id": "b3c7d912-84fa-4e02-a93c-6d17f28eb541",
   "title": "Highlands Coffee Lotte Lê Đại Hành",
@@ -569,6 +495,6 @@ yarn start --scope @ynm/cl-news-article-post-from-ggmaps-crawler-service
   "isFullPage": true,
   "end_page": 1
 }
-
+```
 
 ggmaps|cl.mentions_2_solr_mentions_LamTT|cl.news.article_posts_finished_sources|cl.news.ggmaps_finished_sources

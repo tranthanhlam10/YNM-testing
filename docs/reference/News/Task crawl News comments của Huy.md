@@ -1,12 +1,10 @@
 # Task crawl News comments của Huy
 
-
 ## Scope
 
 Chỉ thêm country cho luồng chạy
 Các luồng chạy cho global phải chạy theo config country
 Ngoài ra về logic luồng crawl thì không thay đổi gì nhiều
-
 
 ## Chiến lược test
 
@@ -16,57 +14,56 @@ Ngoài ra về logic luồng crawl thì không thay đổi gì nhiều
 - Kiểm tra resolver (Đẩy được đúng mentions xuống routing_keys <country>)
 - Kiểm tra pusher (Có mapping đúng country khi insert xuống solr)
 
-
 ## Câu lệnh chạy
 
 1. RabbitMQ
 
 (dev|testing|staging|production).cl.(mentions_2_solr_mentions_LamTT|news.news_comments|identities_2_solr_identities_LamTT|identities_2_redis_identities_LamTT)$
 
-
 (dev|testing|staging|production).cl.(mentions_2_solr_mentions|news.news_comments|identities_2_solr_identities|identities_2_redis_identities)$
-
 
 2. K8s
 
+```bash
 kubectl get pods -n crawler-testing | grep ynmshgysg-353-testing-crawler-empty-container
 kubectl exec -it ynmshgysg-353-testing-crawler-empty-container-56497486f8-4rzjn -n crawler-testing -- sh
 
 kubectl config use-context lamtt-k8s-local
-
+```
 
 3. SQL
 
-
+```sql
 SELECT `id`, `domain`, `pattern`, `max_connection`, `country`
 FROM `monitor_sources`
 WHERE state = 1
   AND domain NOT IN ('youtube.com')
   AND type & 4
   AND country = <COUNTRY>;
+```
 
-
+```sql
 SELECT `id`, `domain`, `pattern`, `max_connection`, `country`
 FROM `monitor_sources`
 WHERE state = 1
   AND domain NOT IN ('youtube.com')
   AND type & 16
   AND country = <COUNTRY>;
+```
 
-
+```sql
 SELECT `id`, `domain`, `pattern`, `max_connection`, `country`
 FROM `monitor_sources`
 WHERE state = 1
   AND domain NOT IN ('youtube.com')
   AND type & 32
   AND country = <COUNTRY>;
-
+```
 
 4. Solr
 
-
 - News
-q=*:* 
+q=*:*
 &fq=next_time_crawl:[* TO NOW]
 &fq=state:2
 &fq=id_social:[* TO *]
@@ -77,10 +74,9 @@ q=*:*
 &sort=next_time_crawl asc, id asc
 &fl=id,title,link,platform,id_source,id_social,status,state,count_failed,end_page,options,shard,last_have_data_date,next_time_crawl,id_channel,caption,published_date,country_code
 
-
 - Reviews
 
-q=*:* 
+q=*:*
 &fq=next_time_crawl:[* TO NOW]
 &fq=state:2
 &fq=id_social:[* TO *]
@@ -89,11 +85,9 @@ q=*:*
 &sort=next_time_crawl asc, id asc
 &fl=id,title,link,platform,id_source,id_social,status,state,count_failed,end_page,options,shard,last_have_data_date,next_time_crawl,id_channel,caption,published_date,country_code
 
-
-
 - Ecom
 
-q=*:* 
+q=*:*
 &fq=next_time_crawl:[* TO NOW]
 &fq=state:2
 &fq=id_social:[* TO *]
@@ -103,70 +97,80 @@ q=*:*
 &sort=next_time_crawl asc, id asc
 &fl=id,title,link,platform,id_source,id_social,status,state,count_failed,end_page,options,shard,last_have_data_date,next_time_crawl,id_channel,caption,published_date,country_code
 
-
-
-
 5. Câu lệnh chạy
-
 
 - Luồng comment
 
-
+```bash
 export PUBLISHED_LIMIT=3650
 export MIN_TIME_TO_COMMIT_WHEN_END_PAGE=5000
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js"
 
-
-
+```bash
 export PUBLISHED_LIMIT=3650
 export MIN_TIME_TO_COMMIT_WHEN_END_PAGE=5000
 export COUNTRY=TH
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js"
- 
- 
+
+```bash
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js -f ECOM -e thegioididong.com,fptshop.com.vn,shopee.vn,lazada.vn"
- 
- 
+
+```bash
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js -f REVIEWS"
- 
- 
+
+```bash
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js -f ECOM -s thegioididong.com"
- 
- 
+
+```bash
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js -f ECOM -s shopee.vn"
- 
- 
+
+```bash
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js -f ECOM -s lazada.vn"
- 
- 
+
+```bash
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js -f ECOM -s fptshop.com.vn"
- 
- 
+
+```bash
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_url_comments.js -f REVIEWS -s maps.google.com"
-
-
 
 - Luồng reviews
 
+```bash
 export PUBLISHED_LIMIT=3650
 export COUNTRY=VN
+```
+
 concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 services.js" "node scripts/commentsV3/crawl_reviews.js -f ECOM"
-
-
 
 ## Data test
 
-
-
-
+```json
 {
   "id":"144153dd-4d40-592f-8b0d-5b31670a3fb9",
   "id_category":"358350",
@@ -186,9 +190,9 @@ concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 ser
   "status":1,
   "next_time_crawl":"2025-02-11T10:03:54.844Z"
 }
+```
 
-
-
+```json
 {
         "id":"668fec81-d55b-50ab-b99e-7e9a6d943e5e",
         "id_category":"0",
@@ -209,8 +213,9 @@ concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 ser
         "end_page":1,
         "count_failed":0,
         "next_time_crawl":"2025-04-01T14:29:58.484Z"}
+```
 
-
+```json
 {
         "id":"0aeb1f4f-328b-554b-9b94-ef55cff8b0e8",
         "id_category":"335524",
@@ -229,9 +234,7 @@ concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 ser
         "state":2,
         "status":1,
         "next_time_crawl":"2025-08-20T10:46:49.400Z"}
-
-
-
+```
 
 {
         "id":"199d6fd8-1434-5657-9b12-304e74c2f3e8",
@@ -255,8 +258,7 @@ concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 ser
         "next_time_crawl":"2026-04-03T00:00:00Z",
         "country_code": {"set": "TH"}
 
-
-
+```json
 {
         "id":"4b75350a-7f78-5050-90b0-7bce8908f428",
         "id_category":"0",
@@ -278,8 +280,9 @@ concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 ser
         "options":"",
         "country_code": {"set":"VN"},
         "next_time_crawl":"2026-01-06T04:08:41.723Z"}
+```
 
-
+```json
 {
         "id":"0abf4af6-8a2b-5b7b-9636-446b237b1b30",
         "id_category":"187971",
@@ -300,16 +303,13 @@ concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 ser
         "count_failed":0,
         "country_code": {"set":"VN"}
       }
-
-
+```
 
 ## Data sau khi test
 
-
-
 1. Queue mentions
 
-
+```json
 {
         "id": "d40b56c6-4d2f-51b0-a92d-bc5bbd07b79e",
         "link": "https://vnexpress.net/ba-rac-roi-cua-ham-chung-cu-khi-xe-may-dien-tang-nhanh-5060089.html#5ceb3125d80b6eb5",
@@ -346,31 +346,18 @@ concurrently --kill-others "node --max_old_space_size=8000 --stack-size=1500 ser
         "createdBy": "VnexpressCrawlUrlComments",
         "country_code": "VN"
       }
-
-
+```
 
 2. Queue comment
 
-
-
-
-
-
 https://www.lazada.vn/products/pdp-i3192239679-s15194179105.html?c=&channelLpJumpArgs=&clickTrackInfo=query%253Aloa%252Bdi%252B%2525C4%252591%2525E1%2525BB%252599ng%252B%252Bloa%252Bth%2525C3%2525B9ng%252Bboombox%253Bnid%253A3192239679%253Bsrc%253ALazadaMainSrp%253Brn%253A2c3971d1c9d6218aa9fe224205695678%253Bregion%253Avn%253Bsku%253A3192239679_VNAMZ%253Bprice%253A660000%253Bclient%253Adesktop%253Bsupplier_id%253A200976336053%253Bsession_id%253A%253Bbiz_source%253Ahp_categories%253Bslot%253A21%253Butlog_bucket_id%253A470687%253Basc_category_id%253A10100399%253Bitem_id%253A3192239679%253Bsku_id%253A15194179105%253Bshop_id%253A5018489%253BtemplateInfo%253A107883_E%2523-1_A3_C%2523&freeshipping=1&fs_ab=2&fuse_fs=&lang=vi&location=H%E1%BB%93%20Ch%C3%AD%20Minh&price=6.6E%205&priceCompare=skuId%3A15194179105%3Bsource%3Alazada-search-voucher%3Bsn%3A2c3971d1c9d6218aa9fe224205695678%3BoriginPrice%3A660000%3BdisplayPrice%3A660000%3BsinglePromotionId%3A-1%3BsingleToolCode%3AmockedSalePrice%3BvoucherPricePlugin%3A0%3Btimestamp%3A1775529790972&qSellingPoint=p--th%C3%B9ng___p--di%20%C4%91%E1%BB%99ng___p--boombox&ratingscore=4.0&request_id=2c3971d1c9d6218aa9fe224205695678&review=4&sale=11&search=1&source=search&spm=a2o4n.searchlist.list.21&stock=1
-
-
 
 ## Những case cần test lại ở Testing
 
 + crawler-testing-news-crawl-reviews
 + crawler-testing-news-crawl-url-comments
 
-
 ## Những case cần test lại ở Staging
 
 + crawler-staging-news-crawl-reviews
 + crawler-staging-news-crawl-url-comments
-
-
-
-

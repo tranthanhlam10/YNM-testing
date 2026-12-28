@@ -1,25 +1,33 @@
 # YNM Testing Workspace
 
-Workspace này tập hợp script hỗ trợ QA, tài liệu nghiệp vụ, test artifact và các tool dùng trong quy trình kiểm thử.
+Workspace tổng hợp toàn bộ kiến thức nghiệp vụ, tài liệu kiểm thử, cheatsheet vận hành, QA artifacts và script hỗ trợ công việc QC/QA tại công ty.
 
-## Cấu trúc
+## Cấu trúc thư mục
 
-| Thư mục | Nội dung |
-| --- | --- |
-| `qa/` | Test plan, test case, test reports, checklists, môi trường, analysis, template và skill phục vụ QA |
-| `docs/` | Tài liệu kiến trúc pipeline, troubleshooting, cheatsheet, tham khảo platform và hướng dẫn dùng chung |
-| `scripts/` | Script vận hành theo nhóm RabbitMQ, verification, helper, utility, Solr, clickhouse, redis, k8s và generators |
-| `tests/` | Test tự động có thể chạy độc lập |
-| `tools/` | Tool/skill độc lập có source code và test riêng (Jira logger, review bugs, AI skills) |
-| `fixtures/` | Dữ liệu mẫu nhỏ được quản lý bằng Git |
-| `reports/` | Output kết quả sinh ra từ các script verification / audit |
-| `logs/` | File log tạm thời sinh ra trong quá trình chạy script local (đã gitignore) |
-| `config/` | Cấu hình mẫu đã được loại bỏ thông tin nhạy cảm |
-| `playground/` | Code học tập hoặc thử nghiệm, không thuộc luồng vận hành |
+| Thư mục | Nội dung chính | Mục lục |
+| --- | --- | --- |
+| `docs/` | Cheatsheets vận hành (ECI, K8s, Redis, Mongo, Solr, BigQuery, Newman), Schema, Guides, Postman và ghi chú theo 11 platform/domain | [docs/README.md](docs/README.md) |
+| `qa/` | Toàn bộ Test Plan, Test Case, Test Data (seed SQL), Analysis/Review, Prompt Templates (`codex`, `gemini`, `mapping`, `sdet`) và QA Skills | [qa/README.md](qa/README.md) |
+| `scripts/` | Script vận hành Node.js/Python: RabbitMQ (get/filter/push/purge), verification JSON, helpers (proxy/token/shard/URL), utilities & Solr | [scripts/README.md](scripts/README.md) |
+| `tools/` | Tool & skill độc lập có source code và unit test riêng (Jira bug generator/reviewer, skill log bug) | [tools/README.md](tools/README.md) |
+| `tests/` | Unit test tự động có thể chạy độc lập (`npm test`) | — |
+| `fixtures/` | Dữ liệu mẫu nhỏ được quản lý bằng Git | — |
+| `config/` | Kubeconfig mẫu đã loại bỏ thông tin nhạy cảm | — |
+| `playground/` | Code luyện tập thuật toán / thử nghiệm cá nhân | — |
+| `reports/` & `logs/` | Output kết quả và log chạy script local (gitignored) | — |
 
-Hai thư mục `TestData/` và `Data_get_from_rabbitMQ_by_scripts/` chứa dữ liệu cục bộ hoặc output dung lượng lớn nên không được đưa vào Git.
+> **Thư mục dữ liệu cục bộ (không đưa vào Git & giữ nguyên):** `Data_get_from_rabbitMQ_by_scripts/` và `TestData/`.
 
-## Bắt đầu nhanh
+## Tra cứu nhanh thường dùng
+
+- **Query ECI (MySQL / Solr Facets / Mongo / Atomic Update):** [docs/cheatsheets/eci-queries.md](docs/cheatsheets/eci-queries.md)
+- **Lệnh K8s, Teleport (`tsh`), Copy Data Solr→Topic, Redis, Mongo, Newman:** [docs/cheatsheets/social-crawler-ops.md](docs/cheatsheets/social-crawler-ops.md)
+- **Chuỗi Shard Solr mẫu:** [docs/cheatsheets/shard-lists.md](docs/cheatsheets/shard-lists.md)
+- **Schema các collection/core (`mentions`, `topic`, `identity`, `product_items`, ...):** [docs/architecture/schemas.md](docs/architecture/schemas.md)
+- **Template Log Bug & Timeline:** [docs/guides/template-log-bug.md](docs/guides/template-log-bug.md) | [Luồng Log Bug Jira V2](docs/guides/TONG-QUAN-LUONG-LOG-BUG-JIRA-V2.md)
+- **Mục lục toàn bộ ghi chú theo Platform/Domain:** [docs/reference/README.md](docs/reference/README.md)
+
+## Lệnh kiểm tra nhanh
 
 ```bash
 npm install
@@ -27,12 +35,10 @@ npm test
 npm run typecheck
 ```
 
-Các script vận hành thường chứa tham số môi trường hoặc đường dẫn input ngay trong file. Hãy kiểm tra cấu hình ở đầu script trước khi chạy, đặc biệt với các thao tác RabbitMQ có thể push hoặc purge message.
+## Quy ước thêm nội dung mới
 
-## Quy ước thêm nội dung
-
-- Script mới được đặt theo hệ thống mà nó thao tác, không đặt trực tiếp ở root.
-- Dữ liệu mẫu ổn định và nhỏ đặt trong `fixtures/`; dữ liệu chạy thực tế đặt trong thư mục đã được ignore.
-- Test plan/test case mới đặt dưới `qa/` theo feature hoặc ticket.
-- Tài liệu nghiệp vụ đặt dưới `docs/reference/<platform>/`.
-- Không commit credential, service account, log, cache hay output sinh ra khi chạy script.
+- Ghi chú task mới theo platform/domain → đặt vào `docs/reference/<Domain>/`.
+- Câu lệnh / query dùng lặp lại nhiều lần → bổ sung vào `docs/cheatsheets/`.
+- Test plan / test case / analysis mới → đặt theo thư mục feature trong `qa/test_plans/`, `qa/test_cases/`, hoặc `qa/analysis/`.
+- Script mới → đặt đúng nhóm trong `scripts/<system>/`; kiểm tra kỹ constant cấu hình đầu file trước khi chạy (nhất là thao tác push/purge RabbitMQ).
+- Không commit credential thật, JWT token còn hạn, service account hay dữ liệu get dung lượng lớn.

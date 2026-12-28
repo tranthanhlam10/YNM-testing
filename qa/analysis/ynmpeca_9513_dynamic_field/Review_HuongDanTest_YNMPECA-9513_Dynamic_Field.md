@@ -400,17 +400,17 @@ Hiện các điều kiện trên chưa được chứng minh bằng thực thi. 
 
 ### 9.1 Bảng sản phẩm và Column picker
 
-![Product Management ở Edit Mode với bốn cột Segmentation](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/01-list-edit-mode.png)
+![Product Management ở Edit Mode với bốn cột Segmentation](../../../docs/reference/ECI/dynamic-field/_assets/01-list-edit-mode.png)
 
 **Nhìn ở đâu:** bốn cột Pack Size, Base Size, Bundle, Pack Type nằm sau Label, trước AI Standard Category; ô trống hiện Not set. Trên toolbar có Set Segmentation, Clear Segmentation và Progress. Đây là value hiện tại của **PI**, chưa nói record tuần/tháng đã đổi.
 
-![Column picker với nhóm Segmentation và nút Apply, Cancel](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/02-column-picker.png)
+![Column picker với nhóm Segmentation và nút Apply, Cancel](../../../docs/reference/ECI/dynamic-field/_assets/02-column-picker.png)
 
 **Làm thử:** bấm Column → mở Segmentation → tick Pack Size/Pack Type → Apply. Kiểm cột hiện đúng thứ tự; mở lại, thay lựa chọn rồi Cancel thì giữ cấu hình đã Apply. Reload để kiểm lưu cấu hình. Danh sách cột lấy từ **definition MySQL**, còn value từng ô lấy từ **PI Solr**; hai nguồn này có thể lỗi độc lập. Case PM_001, FD_001, DF_001.
 
 ### 9.2 Filter By → Segmentation
 
-![Panel Filter By với Number min max, Text Contains và checkbox Only items without a value](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/03-filter-segmentation.png)
+![Panel Filter By với Number min max, Text Contains và checkbox Only items without a value](../../../docs/reference/ECI/dynamic-field/_assets/03-filter-segmentation.png)
 
 **Làm thử:** nhập max=1.555 cho Pack Size → Apply. PI=1.55 được trả về, PI=1.56 bị loại. Tick Only items without a value để kiểm value trống, không được trả PI=0. Pack Type dùng Contains; “hộp” khớp “Hộp giấy”, không khớp “Hop giay”.
 
@@ -418,41 +418,41 @@ Hiện các điều kiện trên chưa được chứng minh bằng thực thi. 
 
 ### 9.3 Sửa một ô và lỗi validation
 
-![Inline edit Pack Size báo lỗi dấu phẩy khi nhập 1,5](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/08-inline-error.png)
+![Inline edit Pack Size báo lỗi dấu phẩy khi nhập 1,5](../../../docs/reference/ECI/dynamic-field/_assets/08-inline-error.png)
 
 **Làm thử:** Edit Mode → bấm Pack Size → nhập `1,5` → Enter. Ô phải giữ trạng thái sửa, có viền và thông báo lỗi; value lưu chưa đổi. Sửa thành `1.5` rồi Enter để kiểm hết lỗi, lưu và đọc lại. **Ô value không nhận dấu phẩy; filter Number có thể nhận dấu phẩy phân cách hàng nghìn theo chốt A3.** Case ED_001–007; luồng xử lý ở 5.3.
 
 ### 9.4 Popup Set và Clear
 
-![Popup Set Segmentation: Apply to, field, New value và cảnh báo overwrite](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/04-bulk-assign.png)
+![Popup Set Segmentation: Apply to, field, New value và cảnh báo overwrite](../../../docs/reference/ECI/dynamic-field/_assets/04-bulk-assign.png)
 
 **Đọc ảnh:** Apply to=12 là phạm vi; cảnh báo 6/12 là số PI hiện có value ở Pack Size. New value=24 chỉ ghi vào Pack Size sau khi bấm Assign to all. Với phạm vi dưới 1.000 PI, API ghi ngay; value của Pack Type không được đổi theo. Đếm preview phải so với dữ liệu thật, không dùng số minh họa trên ảnh làm expected. Case BK_001/002/004/007.
 
-![Popup Clear Segmentation chọn Pack Size và Base Size](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/05-bulk-clear.png)
+![Popup Clear Segmentation chọn Pack Size và Base Size](../../../docs/reference/ECI/dynamic-field/_assets/05-bulk-clear.png)
 
 **Đọc ảnh:** hai field được chọn nhưng số đỏ “6 product items” đếm **PI**, không đếm tổng số value sẽ mất. Clear value gỡ value khỏi các field chọn; không gán 0 và không xóa definition. Nếu tất cả PI đã trống ở các field chọn thì affected=0, nút xác nhận bị khóa. Case BK_003/004; ví dụ đếm ở 5.4.
 
 ### 9.5 Chi tiết PI: Current values và Action history
 
-![Segmentation detail: giá trị hiện tại phía trên, lịch sử Set và Cleared phía dưới](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/06-detail.png)
+![Segmentation detail: giá trị hiện tại phía trên, lịch sử Set và Cleared phía dưới](../../../docs/reference/ECI/dynamic-field/_assets/06-detail.png)
 
 **Hai khối là hai nguồn dữ liệu:** Current values đọc PI Solr; Action history đọc audit Mongo. “Cleared” hiện value `—`, không phải 0. History mới nhất trước, tối đa 200 dòng. Ghi qua API có thể hiện value trước khi audit worker xử lý xong; cần poll theo cửa sổ đã chốt để phân biệt trễ với thiếu dòng. Case PM_002, HI_001/002.
 
 ### 9.6 Tạo Sync Request và xem danh sách
 
-![Create Sync Request với ba mode và tooltip danh sách field của Only Segmentation](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/10-sync-create.png)
+![Create Sync Request với ba mode và tooltip danh sách field của Only Segmentation](../../../docs/reference/ECI/dynamic-field/_assets/10-sync-create.png)
 
 **Làm thử:** nhập Title dễ nhận diện run QA → chọn kỳ tuần/tháng → chọn Only Segmentation → nhập ID → Sync. Tooltip chỉ liệt kê những field mode sẽ cập nhật. Form này không chọn riêng Pack Size: mode Only Segmentation gửi **mọi field Segmentation đang mở** trong danh sách của request. Trần ID là 5.000 cho user thường, 10.000 cho super system admin; ngưỡng 1.000 của bulk PI là luồng khác.
 
 **Kiểm dữ liệu:** đọc PI làm nguồn; đọc PIW/PIM trong đúng kỳ làm đích. Ngoài Segmentation, mapping/labels/số kỳ phải giữ nguyên ở mode này. Có ghi chú Apply Restricted Industries nên phải dựng cả record đủ điều kiện và record bị lock. Case RS_001–003, SY_001/004/007.
 
-![Danh sách Report Synchronization có cột Sync Mode](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/09-sync-list.png)
+![Danh sách Report Synchronization có cột Sync Mode](../../../docs/reference/ECI/dynamic-field/_assets/09-sync-list.png)
 
 **Chú thích khác biệt:** ảnh prototype có một request `Failed`. Theo chốt hiện tại, Report Sync không bổ sung trạng thái Failed; không lấy ảnh này để yêu cầu timeout/retry phải chuyển Failed. Cột mode/tag và cách chọn request vẫn dùng để tham khảo. Trong nhánh giao lại message, Synced cũng chưa đủ chứng minh tất cả record cuối đã đúng. Case RS_004, SY_009.
 
 ### 9.7 Progress của job nền
 
-![Popover Progress hiển thị job Segmentation và thanh tiến độ](/Users/tranthanhlam/YNM-testing/Ai_Agents/test_cases/assets/YNMPECA-9513/12-progress-jobs.png)
+![Popover Progress hiển thị job Segmentation và thanh tiến độ](../../../docs/reference/ECI/dynamic-field/_assets/12-progress-jobs.png)
 
 **Làm thử:** chọn từ 1.000 PI, Set/Clear → mở Progress. Màn hình đọc tracker để hiện số job và tiến độ; job vẫn chạy khi bạn đổi màn hình. Không có Cancel job.
 

@@ -4,10 +4,10 @@
 
 Luồng crawl keyword News trên PROD không crawl đủ bài, số lượng bài crawl được thấp hơn kỳ vọng so với thực tế Google Search.
 
-## Mục tiêu 
+## Mục tiêu
 
 Xác nhận cải tiến luồng crawl khắc phục được tình trạng thiếu bài
-Đảm bảo crawl hoạt động ổn định 
+Đảm bảo crawl hoạt động ổn định
 Không phát sinh regression nghiêm trọng cho luồng crawl keyword News hiện tại
 Scope chính (In scope)
 
@@ -44,8 +44,6 @@ Không bị block / captcha bất thường
 Crawl không fail hàng loạt
 p/s: test logic sử dụng token như những luồng crawl khác và chuyển qua mode all, monitor chạy thử nghiệm để đánh giá độ ổn định, số lượng bài crawl được và tỉ lệ block token
 
-
-
 ## Chiến lược test
 
 - Kiểm tra có crawl được thành công hay không -> Hiện tại đã crawl được thành công
@@ -55,39 +53,27 @@ p/s: test logic sử dụng token như những luồng crawl khác và chuyển 
 - Kiểm tra crawl có đủ bài hay không
 - Kiểm tra data trả về (Số lượng đã ổn định lại chưa, verify sơ qua format - do data trả về sẽ không thay đổi so với lúc trước) -> DONE
 
-
-
-
-
 ## Cách chạy
-
 
 // Câu lệnh chạy pod
 
 ynmpdp-5776-testing-ynm-crawler-empty
 
+```bash
 kubectl get pods -n crawler-testing | grep ynmpdp-5776-testing-ynm-crawler-empty
 kubectl exec -it ynmpdp-5776-testing-ynm-crawler-empty-7d4cd5c77f-swd52 -n crawler-testing -- sh
 kubectl config use-context lamtt-k8s-local
+```
 
 // Regex rabbitMQ
 
-
 parsed_detail_output|(testing|staging|production).cl.mentions_2_solr_mentions$|(testing|staging|production).cl.news.(article_urls_from_crisis_keyword|article_posts$|article_crawled_reviews$|article_urls$|monitor_sources$)|cl.news.(http.|browser.)?posts_from_keyword_url|testing.cl.news.article_urls_LamTT
-
-
-
 
 + Keyword: parsed_detail_output|(testing|staging|production).cl.mentions_2_solr_mentions$|(testing|staging|production).cl.news.(article_urls_from_crisis_keyword|article_posts$|article_crawled_reviews$||article_urls$|monitor_sources$)|cl.news.(http.|browser.)?posts_from_keyword_url
 
 + Hashtag: parsed_detail_output|(testing|staging|production).cl.mentions_2_solr_mentions$|(testing|staging|production).cl.news.(article_urls_from_crisis_hashtag|article_posts$|article_crawled_reviews$|article_urls$|monitor_sources$)|cl.news.(http.|browser.)?posts_from_keyword_url
 
-
-
-
-
 // Proxy và token type
-
 
 NEWS_ARTICLE_URL_FROM_CRISIS_KEYWORD_CRAWLER
 
@@ -101,14 +87,15 @@ NEWS_ARTICLE_URL_FROM_KEYWORD_CRAWLER
 
 1. Hashtag
 
+```bash
 export NODE_ENV=testing
-    
+
 export HTTP_PORT=9991
 export GRPC_PORT=9011
-  
+
 export GOT_SCRAPING_SERVICE_TIMEOUT=45000
 export GOT_SCRAPING_SERVICE_MAX_RETRIES=3
-  
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=keyword.crawl.dispatch
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.news.article_urls_from_crisis_hashtag_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=km.3_hashtag.crawler-crisis
@@ -126,43 +113,42 @@ export CRAWLER_CONFIG_CREATED_BY=NewsArticleUrlFromCrisisHashtagCrawlingLoader
 export CRAWLER_CONFIG_DEFAULT_DATA_DURATION=3days
 export CRAWLER_CONFIG_MAX_CRAWLED_PAGES=2
 export CRAWLER_CONFIG_PRIORITY_LIMIT=3
-  
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-      
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-     
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 export RESOLVER_ENABLE=true
-  
+
 export LOG_LEVEL=debug
-  
+
 export RABBIT_HEARTBEAT=10
-  
+
 export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
 
 export GOOGLE_SEARCH_CONFIG_ROWS=10
-  
+
 yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
-
-
+```
 
 2. Keyword
 
-
+```bash
 export NODE_ENV=testing
-    
+
 export HTTP_PORT=9990
 export GRPC_PORT=9011
-  
+
 export GOT_SCRAPING_SERVICE_TIMEOUT=45000
 export GOT_SCRAPING_SERVICE_MAX_RETRIES=3
-  
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=keyword.crawl.dispatch
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.news.article_urls_from_crisis_keyword_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=km.3_keyword.crawler-crisis
@@ -180,44 +166,44 @@ export CRAWLER_CONFIG_CREATED_BY=NewsArticleUrlFromCrisisKeywordCrawlingLoader
 export CRAWLER_CONFIG_DEFAULT_DATA_DURATION=3days
 export CRAWLER_CONFIG_MAX_CRAWLED_PAGES=2
 export CRAWLER_CONFIG_PRIORITY_LIMIT=3
-  
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-      
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-     
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 export RESOLVER_ENABLE=true
-  
+
 export LOG_LEVEL=debug
-  
+
 export RABBIT_HEARTBEAT=10
-  
+
 export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
 
 export GOOGLE_SEARCH_CONFIG_ROWS=10
-  
-yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
 
+yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
+```
 
 + Critical
 
 1. Hashtag
 
-
+```bash
 export NODE_ENV=testing
-    
+
 export HTTP_PORT=9993
 export GRPC_PORT=9011
-  
+
 export GOT_SCRAPING_SERVICE_TIMEOUT=45000
 export GOT_SCRAPING_SERVICE_MAX_RETRIES=3
-  
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=keyword.crawl.dispatch
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.news.article_urls_from_critical_hashtag_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=km.3_hashtag.crawler-crisis-critical
@@ -235,39 +221,40 @@ export CRAWLER_CONFIG_CREATED_BY=NewsArticleUrlFromCriticalHashtagCrawlingLoader
 export CRAWLER_CONFIG_DEFAULT_DATA_DURATION=3days
 export CRAWLER_CONFIG_MAX_CRAWLED_PAGES=1
 export CRAWLER_CONFIG_PRIORITY_LIMIT=3
-  
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-      
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-     
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 export RESOLVER_ENABLE=true
-  
-export LOG_LEVEL=debug
-  
-export RABBIT_HEARTBEAT=10
-  
-export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
-  
-yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
 
+export LOG_LEVEL=debug
+
+export RABBIT_HEARTBEAT=10
+
+export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
+
+yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
+```
 
 2. Keyword
 
+```bash
 export NODE_ENV=testing
-    
+
 export HTTP_PORT=9992
 export GRPC_PORT=9011
-  
+
 export GOT_SCRAPING_SERVICE_TIMEOUT=45000
 export GOT_SCRAPING_SERVICE_MAX_RETRIES=3
-  
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=keyword.crawl.dispatch
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.news.article_urls_from_critical_keyword_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=km.3_keyword.crawler-crisis-critical
@@ -285,42 +272,42 @@ export CRAWLER_CONFIG_CREATED_BY=NewsArticleUrlFromCriticalKeywordCrawlingLoader
 export CRAWLER_CONFIG_DEFAULT_DATA_DURATION=3days
 export CRAWLER_CONFIG_MAX_CRAWLED_PAGES=1
 export CRAWLER_CONFIG_PRIORITY_LIMIT=3
-  
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-      
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-     
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 export RESOLVER_ENABLE=true
-  
+
 export LOG_LEVEL=debug
-  
+
 export RABBIT_HEARTBEAT=10
-  
+
 export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
-  
+
 yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
-
-
+```
 
 + Non-crisis
 
 1. Hashtag
 
+```bash
 export NODE_ENV=testing
-    
+
 export HTTP_PORT=9989
 export GRPC_PORT=9011
-  
+
 export GOT_SCRAPING_SERVICE_TIMEOUT=45000
 export GOT_SCRAPING_SERVICE_MAX_RETRIES=3
-  
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=keyword.crawl.dispatch
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.news.article_urls_from_hashtag_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=km.3_hashtag.crawler
@@ -338,40 +325,40 @@ export CRAWLER_CONFIG_CREATED_BY=NewsArticleUrlFromHashtagCrawlingLoader
 export CRAWLER_CONFIG_DEFAULT_DATA_DURATION=12months
 export CRAWLER_CONFIG_MAX_CRAWLED_PAGES=1
 export CRAWLER_CONFIG_PRIORITY_LIMIT=3
-  
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=true
-      
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-     
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 export RESOLVER_ENABLE=true
-  
-export LOG_LEVEL=debug
-  
-export RABBIT_HEARTBEAT=10
-  
-export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
-  
-yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
 
+export LOG_LEVEL=debug
+
+export RABBIT_HEARTBEAT=10
+
+export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
+
+yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
+```
 
 2. Keyword
 
-
+```bash
 export NODE_ENV=testing
-    
+
 export HTTP_PORT=9988
 export GRPC_PORT=9011
-  
+
 export GOT_SCRAPING_SERVICE_TIMEOUT=45000
 export GOT_SCRAPING_SERVICE_MAX_RETRIES=3
-  
+
 export CRAWLER_CONFIG_CRAWLING_SOURCE_EXCHANGE=keyword.crawl.dispatch
 export CRAWLER_CONFIG_CRAWLING_SOURCE_QUEUE=cl.news.article_urls_from_keyword_crawling_sources
 export CRAWLER_CONFIG_CRAWLING_SOURCE_ROUTING_KEY=km.3_keyword.crawler
@@ -389,32 +376,32 @@ export CRAWLER_CONFIG_CREATED_BY=NewsArticleUrlFromKeywordCrawlingLoader
 export CRAWLER_CONFIG_DEFAULT_DATA_DURATION=12months
 export CRAWLER_CONFIG_MAX_CRAWLED_PAGES=1
 export CRAWLER_CONFIG_PRIORITY_LIMIT=3
-  
+
 export BUILDER_BATCH_SIZE=1
 export BUILDER_CONCURRENCY=1
 export BUILDER_ENABLE=false
-      
+
 export CRAWLER_BATCH_SIZE=1
 export CRAWLER_CONCURRENCY=1
 export CRAWLER_ENABLE=true
-     
+
 export RESOLVER_BATCH_SIZE=1
 export RESOLVER_CONCURRENCY=1
 export RESOLVER_MAX_RETRIES=3
 export RESOLVER_ENABLE=true
-  
+
 export LOG_LEVEL=debug
-  
+
 export RABBIT_HEARTBEAT=10
-  
+
 export GOOGLE_SEARCH_CONFIG_TYPE_OF_SEARCH=all
-  
+
 yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
-
-
+```
 
 ## Data mẫu
 
+```json
   {
     "sources": [
       {
@@ -444,10 +431,9 @@ yarn start --scope=@ynm/cl-news-article-url-from-keyword-crawler-service
       "headers": {}
     }
   }
-
+```
 
 ## Những deployment cần check lại ở testing
-
 
 - Hashtag
 ynm-cl-news-crisis-hashtag-service-testing
@@ -460,13 +446,11 @@ ynm-cl-news-crisis-keyword-service-testing
 ynm-cl-news-critical-keyword-service-testing
 ynm-cl-news-keyword-service-testing
 
-
 -> Hiện tại cần check lại vấn đề performance -> Hiện tại vấn đề performance đã giải quyết được 1 chút
 
 Hướng giải quyết: Huy chỉ blocked lại proxy (Nhưng 5p nhả ra), còn token thì luôn để active
 
 ## Những deployment cần check lại ở testing
-
 
 - Hashtag
 ynm-cl-news-crisis-hashtag-service-staging
@@ -490,13 +474,15 @@ Proxy: 300
 
 - Câu query Proxy/Token ở mySQL
 
-
+```sql
 SELECT * FROM `proxies` WHERE crawler_type = "NEWS_ARTICLE_URL_FROM_CRISIS_KEYWORD_CRAWLER"
 SELECT * FROM `proxies` WHERE crawler_type = "NEWS_ARTICLE_URL_FROM_CRISIS_KEYWORD_CRAWLER" AND status = "ACTIVE"
+```
 
+```sql
 SELECT * FROM `tokens` WHERE crawler_type = "NEWS_ARTICLE_URL_FROM_CRISIS_KEYWORD_CRAWLER"
 SELECT * FROM `tokens` WHERE crawler_type = "NEWS_ARTICLE_URL_FROM_CRISIS_KEYWORD_CRAWLER" AND status = "ACTIVE"
-
+```
 
 Cảm giác như chạy 25 concurrency không đám ứng được yêu cầu :) web trả không kịp response
 

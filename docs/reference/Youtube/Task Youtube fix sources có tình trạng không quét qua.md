@@ -11,22 +11,20 @@
 
    + Thêm vào đó pod bị restart nên lúc này source sẽ bị trả về queue Rabbit (bị trả ở queue Rabbit làm cho thời gian xử lý lâu hơn nữa), dẫn tới tình trạng source sẽ bị xử lý lại từ trang đầu.
 
-## Giải pháp 
+## Giải pháp
 
    + Điều chỉnh lại số lượng message được consume từ queue thành 100.
 
    + Nếu source có nextPageToken thì sẽ publish source đó đến next page queue, để đảm bảo thứ tự ưu tiên crawl của source không bị sai khi pod bị restart.
 
-## Những cases cần phải check 
+## Những cases cần phải check
 
-
-Kiểm tra khi load lên đi crawl thì có đầy đủ các sources theo điều kiện filter hay không 
+Kiểm tra khi load lên đi crawl thì có đầy đủ các sources theo điều kiện filter hay không
 Kiểm tra format các queue có đúng hay không
 Kiểm tra crawl có đủ bài không
 Kiểm tra nếu như tắt script thì queue next page nó có lưu đủ đủ message có next_page token hay không
-Kiểm tra field from date (Cũng giống như Threads) -> Xem thử 
-Kiểm tra xem khi bật updater, pusher thì có update xuống Solr/redis 
-
+Kiểm tra field from date (Cũng giống như Threads) -> Xem thử
+Kiểm tra xem khi bật updater, pusher thì có update xuống Solr/redis
 
 ## Cách chạy
 
@@ -39,13 +37,13 @@ Deployment: news-ynmpdp-5130-staging-crawler-empty-container
 
 2) Crawler: node scripts/youtubeV3/get_latest_priority_channels_videos_by_api.js
 
-
+```bash
 kubectl config use-context lamtt-k8s-ovh
 
 kubectl get pods -n crawler-staging | grep news-ynmpdp-5130-staging-crawler-empty-container
 
 kubectl exec -it news-ynmpdp-5130-staging-crawler-empty-container-686db8855xf7lc -n crawler-staging -- sh
-
+```
 
 Những queue cần phải check trong luồng này:
 
@@ -56,13 +54,10 @@ youtube.error_source
 youtube.identity.crawled_source
 youtube.identity.crawling_source_next_page
 
-
 => Câu regex để tìm kiếm queue
 ^(youtube\.(identity\.(crawling_source|crawled_source|crawling_source_next_page)|error_source)|mentions_(ssd|hdd))$
 
-
 minDateToPull
-
 
 ## Những thông tin thêm của task
 
@@ -85,37 +80,21 @@ https://www.youtube.com/watch?v=BRwGqpu23Ss
 
 - CHỉ cần nối id source sau link này là biết được channel đó là channel nào
 
-
-
 - Nghiên cứu thử có thể nhờ Huy log ra thêm số lượng video của identity sau khi crawl xong được không
 
 ## Data mock test
 ["UCONR8gVTHkR4XPo8TS-j1rg","UCOM_BvWUjEDBcWFXaoupM1g","UCOKXEvHQ34LfLe9x6AhsR9w","UCODwNu4vf2jCfyWKAJnS3fA","UCOClvgLYa7g75eIaTdwj_vg","UCO9j-3SUr0n49HurSlo5ZcA","UCO48NbnjA0K_rNqxbPSf8WQ","UCO3khyqAnMnoYGBFKKYKp2A","UCO0LTObumTVHkKCo6haijAA","UCNp4o0E85qPqI1M3l7pqQOg","UCNnZuxoFS2zhK28edWuiOeQ","UCNiCxeDE_Q_qUCRSYVqbWug","UCNgpy3tynCC0RoBzmnVcqsg","UCNb-TUl-uFCMLtQnoPOAiOA","UCN_Q0hhE4fYuj8qyHnYVQpA","UCNZGQYPE8Ko5a0XndaxAESQ","UCNY2v_IPk-NLl0Ay4TDKo_w","UCNTNcylIUkohkcuW1JY_bQA","UCNMLkKsg4kmr1aCbyBw46VA","UCNL-zePockoPvTmKRMhMuGw","UCNKs2BaB2NLsCZLPzGjnKjA","UCNGklNUWf-T_qw-KYyGZdPw","UCNEhPo5Sc1504equBbaysHA","UCND7FEwtpJE8EUvCwBvhmNw","UCNCc6_MVp9rGNodSO9t1TyQ","UCN3X80F7JFmCNvuw8l8aGeA","UCN2Chp7dLm4D30jURJcZZiQ","UCN-qeEJ7F6dLtVHVQXKbEEg","UCMzvUpVcOSNlkNN6zEz1llQ","UCMww7BNKLMhF_Q2ZV6MQ8-A","UCMtewSBH1cyHMexosDh3iHg","UCMmlfIR8Yx9VyqRery5yPHQ","UCMl8iQStsUKzuvDbwPoAS7w","UCMkXRGCpE8Nf-0W2ugW1G8Q","UCMhd2FTaceRy630dzgVGIRA","UCMdC5nZIC6xq_IRmZbz2bCQ","UCMV3TI62euRT6zDCHEjAI4A","UCMRmcr3PC91Ws1S3-sf-LHQ","UCMQLcMoy-iZuNwSJj_7RI_g","UCMPwuTt4rIbYP4t8oVMX7Kg","UCMNaw9zRIUhbOiDLtCJw7VQ","UCMJoVBZ8ObwiE2g7GtY1EQw","UCMJXJFHIxleVlHJY57tip1w","UCMFmrcGuFNu_59L0pHcR0OA","UCMBYn2K-Xu84cZi7VSrzWIg","UCM9KAzvYTZXBxmFy9Tn02nA","UCM8Jg9evs6yZ3AdgW7Xpmsg","UCM63sswkkmAbIsTYjcfHQTw","UCM-Lmyedd5_cyu6V2pLL2AQ","UCLzHABExYRTHE8N--d5Ld-Q","UCLyjUKFBZr4nkawzjb3SCAA","UCLxcIE3QQjJNkNbmYz1Rdcg","UCLv4Zs0LQCn4ZnYSYx34NEw","UCLsijCSUA84Ws-M1BfAGI2A","UCLsB5RYg39F4z4I2GoBgB0A","UCLpX6enC2u793iKxoCR24IQ","UCLfuXprbEt0hJhBymLhEUrg","UCLd1SC2E34-jYv3D4bY0ZJg","UCLbMLRyPw1F9zl6trlUx7KQ","UCLRweyTG4KFw0boTCqybxWw","UCLMKKUoqe1sMj65mtHcyV7Q","UCLJDVvo_bmfVzuL4J1BzJgw","UCLEUT_GGEH7lc2ArlNCuOhQ","UCLD17ATq3AHv8uSTrTbipYQ","UCLAc_3ddZ6zgi1BmCFEMkEA","UCL6W9MdhLa1KW4ECQqgGNuA","UCL6JmiMXKoXS6bpP1D3bk8g","UCL23twMwhAvAe5pbAd20tOg","UCL1GRxJDASVHlIgSz0zGjkQ","UCL0A98i8CmjCcQS4N2O6FQw","UCKyLbJ_tSMmAnsjOnQ1iuRg","UCKth_Uuk1SDq5Ut-IWDL6dQ","UCKs7l8CT6VRv8fETpqbAWwg","UCKqTFjcD6RWIePdvsmMq4Bg","UCKqK5uJlvhKib3aG5k0aXJQ","UCKpYfgAs7U5wJPN6ZYgBuJg","UCKkNz2HR1zYx_czWys3xa-w","UCKiuyx8vH-m0Hx6l78vR0DA","UCKi-hu2q5seeSlj6LRgD88g","UCKgfDxcfPNEVMVSLPyr1azQ","UCKd7ZIe0mEZvSWXXHU3n7Tg","UCKaa2QZUH2QJ6bptsNl1Uww","UCK_FJlcU2ci-9bwq2YDSifQ","UCKZ-iBEnb4sgWe9IBEoNlPA","UCKTOPl8CDr1Bft_NQ3huCjw","UCKPtcDayYb_g5dNVXOcEmyg","UCKM0KS87-G1ntnfrY3SOnhg","UCKLmH9ESiAx7BsXZplqW_kg","UCKK7QzQ84iR7XFDCCR39zmQ","UCKI2iB92YfXffHG0BoQ--ag","UCKHtdUMeplQFJSUtgrNEY7w","UCKHo82HPFsSxg_DfxHDLXzw","UCKGzUItJ-oG5XvhGS2hOfYQ","UCKGvwCP9sa4j4_fQWNK7P7Q","UCKGFhKMSEtu49w36Xsy9xTQ","UCKEEMu9ceYwEWGgveeRT7NQ","UCKDWdCk8gJdXaJ_r7GaK5tg","UCKDNvVpI8oUUuC8d-_du3tQ","UCKDIyW4hIvcEezarwHYxE4w","UCKCIbVh683I-ivQzpCj_uhw"]
 
-
-
-
-
-
 Khi finished sources thi log ra cac id sau:
 List finished sources: ["UCBQXXcDnNzY8dpedigS1pBg","UCUoPhZz_h5Tg7JdzxjICXwQ","UC1eas1CmjmWt20yF1fy_xaA","UCxAskhAU6pgb3BhzyElgbOw","UCd-per14rTi8ffr2u779mRA","UCnuxHB0IgjTsnHVrhLcTiaQ","UCgV6iVN6IdBvGXD3tqoUmKA","UC1_IU38-ma17SLn-nVBZ8xw","UC0v-tlzsn0QZwJnkiaUSJVQ","UCEN0ntwhWckcyLxfTHd3POA","UCA5J3LxPvIwPS6L-WN2MBig","UCNMLkKsg4kmr1aCbyBw46VA","UCXWFUGLGTz79JxeEWZMS_Kg","UCE0Tqcwq9fh6lWSf7xruKoQ","UC5hnxbraFmMPxv63U4hCwTQ","UCMPwuTt4rIbYP4t8oVMX7Kg","UCwrOzs_R_1zmb5HZr3DDilg","UCplRbqTu9zmoKuBvTN8VWLw","UC9HN5j6Oq6jpnKZb_BP3wfw","UCqr_xxiCUdqkDS1e4IIb0KA","UC4TROvPdtiWb0I7GF8YyYfA","UCMmQif1iBzktWBELDfS5YMw","UC9dw1NsKzvP7tZ_9F6F0QBg","UCTl3wuuttif54OX2_77hiaw","UC4x83WF8zq7yWpDrBNqQ_DA","UCIaT-n9zE44QLTIwFq1xldQ","UCCaj7Tso1pfWvz5PvORpVfg","UCqP_4W9XQw-vKDzLa4K6OZg","UCdIvXaSYATYbfFne8i8Up5g","UCTrPaygs5pLPPfqNQ8yZ4VQ","UC5eek9uAAFL2w5N4T-4776g","UCk6Lg-M-IJzYaxNqZbiCO0g","UCvhRP4raLQ1EoGOG4G87Drw","UC5CkGZuzbB5xiKkiBT5WeMA","UC0FkFTa8Mx9d7gUocgK78qQ","UCn30vpvj-XgUAsFO8uXj-BQ","UCBSVw6f8KBFLn7r1cQsFhLw","UCONR8gVTHkR4XPo8TS-j1rg","UC7dKAmJ8TmWU92EGG4Y_1DQ","UCOPKtLRnKiuSwdHVQmoSkTg","UCYh5Gc7fK3IrDMnfD91aOcg","UC9kzCQ0Pm2h6Ja-fXq5XYdw","UCulW-YtRawfBRjfblyaGQmA","UCW-s3mnmEG1jaXzA8Wv1hSA","UCtAB29yXQEDtmDzF4QbZl-Q","UCqDDZ8zKTA-x_PJjHaFbL-A","UC3uBLln77PE2glOnm-3_34Q","UCOZC8yXiCC9MgUASPpjHwoQ","UCCg5vwRFZ0Aai1R23YsjbAQ","UC8YW6FO4bJzh8IKJl3PtZqw","UCODwNu4vf2jCfyWKAJnS3fA","UCaDj4XUU1CSh07pfUwlyFMA","UC5-u9VSyUj44pfGYBhqX7sA","UCbNOk_wOA7UMvYrF7K0iBvQ","UCFdJh-bnFJRYW8qcRlebQ9A","UCGN9JsnkvK05v2lnTI_-uGA","UCD263pWK2qseUhsmOsmf2ZA","UCJ7zNfSPWv4GY8THKbxc36Q","UC7WAFYdmShPQh_0KBfBQz0w","UC37PFGlxWgx4tU6SlhPCdCw","UCXmjrlX2n9M3uD1yNn3UKRQ","UCTrrv2q78WOiZJdLYvlEtOA","UCegupkj_50rgva-Oc9YFUXw","UCJbYm1mangwsByBKR1slP3g","UC7V1XCF9tDNQYOAfP0XjynA","UCDAfo-IAC6c-w2dgoHDscAg","UC2G8EGAWm7qrrA9HMQ445HQ","UC2RVJbFCFdbWL14S6D24qMQ","UCTGgHFOsCrp_-EnXq3saPcQ","UCNnZuxoFS2zhK28edWuiOeQ","UClgqj4IgHD5zb3EcDkkhERw","UC_UJs-m9XMJrg7zg3xsNuDQ","UCTS7MlbzQF6lDr1o-hwOgbg","UCNaTljLhNOY91ntutlsg6gg","UCY_MlXCJ3BK7tTZWzPY-Qaw","UCZ5Pa0H3ziNxkCSjQXAtMFA","UCs_gcVRMHEx5mVXfQ7icQTg","UCywnufuovsaWPCL-udBbHng","UC1SGvwdyQ0kfaqq04WGUgTw","UCFXD8GPjvUe8TSkqPTH3NNg","UCWZwOmkvm69Qj1cjkX52udw","UC0RMCVVfeZiZOROfhLl9S6g","UC3R_n6Yc1_2-WpF6baJ2j7w","UCE7i71coCXWYdOSgCXNi9jQ","UCynJoxT28CF2-DzzZPJFHxg","UCKZ-iBEnb4sgWe9IBEoNlPA","UC_pdgGV0XBUaF--L7g-dgAQ","UCKDWdCk8gJdXaJ_r7GaK5tg","UCv0PSd7Bx0O3fT0TV0BOJdA","UCluPPa2FoTzks_JupmO4KkA","UCQ_GJjpeTSltu3ZZm93P5Qg","UCCv5d0EHCET4Nj8OGTzu0OA","UC8XztUclX1Patc7P3uWBcGg","UC1-SpAdINV5H_iSmfNO8mzg","UCtK-qIBtTlaEoIcoREYyb6A","UCOvcadbaModaFU7VwbpPvHQ","UCYne8mjLeSCqBL6P0vPSOkQ","UCC1p77YoxrTnb7huxFoIYQw","UCi85eBVo13zs4-fXIxzxypg","UCBWgT48azZkWSpw-iKMlBRw","UC69xKaPRbApfqzAulgmWDeg"]
-
-
-
-
 
 UPDATE `google_token`
 SET state = 'WEAKLY'
 WHERE state = 'HEALTHY';
 
-
-
 // Finished source của những identity đã được crawl xong
 
 [2025-07-24 03:53:11.632] [INFO] youtube-priority-channels-videos - List finished sources: ["UCtSfjfx62fH0NSYhTrA1shw","UCtiN59xmPNJgaXA3lEyIUyw","UCtXpQp5gDrJ4ukjsEenVbMw","UCtPqijDPj-Nc9Rq1ReCG7cw","UCtkiF3IbK7dl7-GHA0Zkgng","UCtcxF6E3y4t4oEDlk7Q4lYA","UCtHiTJSwU2tJyRB_nPfuKSA","UCtOUrN0g5Ch3wBobW-NdHRA","UCtLLQx2X-25IzlqdNEEQuqw","UCtYeukRvuzPP0xKjZoB6tbA","UCtfGLmp6xMwvPoYpI-A5Kdg","UCtQkxwZkrruYdy2bVNNW-Rw","UCtHWb4BuSpLwNC94lsqYL_A","UCup4xX9m8LLVKVvIJU_B6UQ","UCtK-LPr8RV9rUxhWpm0iM5Q","UCtEX8TBJp3yFWS0sBIFNH2w","UCtLTQj-aLL3ov7AYEE2SofA","UCtCiP2LPY2FPllx9cB3x-6A","UCti7eJzOwnbtIhBnJYSVlfA","UCtAUSeLuHTxUXZnITTnnWqA","UCtA3aCiB-uET-m_a8nXz03Q","UCt3xw5odBLephaPoFRrqXZg","UCt88B2SaNsAYcseDQcaG_sw","UCtbmj594d5MewCnGJnAfgbQ","UCtG8tkXbSiwBTLzW55FaCsw","UCt-zw0uu5Z5rSdd54nS3OjQ","UCt0LCYd0AjWMj80gWQIgDPA","UCt8-m5g8hKcHa0tdlL_Jr0g","UCtA1AMIe9nPtwNeDBBJku8Q","UCt22yHw0yC2pHWqglgAyvzA","UCsyUwQomcJh6wtru7ouKB7w","UCsy36umiinEix2GFCM-oFkQ","UCCL_8986mQNfIlKNGhSwOgg","UCCI4P5N-tqO6rBQ0BRYbjNw","UCCKEOndmuGV25QBowAlr0Fw","UCCDQ0Tn_9bTFDdNV_Fdkeaw","UCCFqzSlPR2nFv8PIF8racLg","UCCEPGGtZqdbpnFj4-j5dDsQ","UCCJSWbAN0QhoDwzQ-G7ROxQ","UCCGGZ2xVy_0d72tWVzzjNHg","UCCBLCtBB6bmUqYIpYzk-ydQ","UCC5R1OolprmOYY-uzbUfqRA","UCC9mTwEhK4CyeRpxPEFtl1A","UCws0K3Ukz0YjzvaXu_npfLQ","UCC3gU_-8XYKo68tX3hVVemA","UCCBKeoyaIVaA3xYhVW4FxqQ","UCC9Rv75alILPNrUPx1P0UmA","UCC2pHqiB15iqG58kTRK4THQ","UCC4_vzJjYg6lrbqFzcQTXkA","UCC-KWyfz9Z9bDQOhOo8LEQA","UCBrGnaFKMUjbd6eOCAw2pZg","UCBwX3ijmL6-RqlJvMc3-LIw","UCBqaizZvLaVNbBBbM7jKIqQ","UCBpmpzQWZPrYRWcQSRWXf-g","UCtOZWTeikIsraKMcxYrxbFA","UCBfMeSGQk_psN4pm2GtAg2g","UCBoL6X1JUetgOoxT_OSS4NA","UCBliqRWYN0g9Tj6TGSkKs_w","UCBe4DAuUrrpuoMxOfQXKxNQ","UCu9JwDKLTSu2bFu1qexY9UA","UCC7_ljfvsQ8VY81ofysrPxQ","UCvqxFycLYGLE4hrJ19m0Pkw","UCBlqdy6WJXMskuBMTb5wKfA","UCBepWoxn8E1TQTdxsPgLX7Q","UCCBpBtSTPRMPd54fmqYQYYA","UCBj1pkg-0KI8vtnePLDj96A","UCB_f-rIc8xNxh3KJO1jWlKg","UCBWYF4pjal3nKoaLKzCcU2g"]
-
-
-
 
 UPDATE `google_token`
 SET     last_status` = 'SUCCESS'
@@ -123,35 +102,23 @@ SET     last_status` = 'SUCCESS'
 WHERE last_status` = 'FAILED',
     `state` = 'WEAKLY'
 
-
 {"id":"UC8usXX-TbHqoGVFq6wZMcVg","post_updated_at":1750324190,"domain":"youtube.com","post_last_date":"2025-06-18T06:17:11Z","link":"youtube.com/channel/UC8usXX-TbHqoGVFq6wZMcVg","fullname":"Sanusipol official","priority":1,"id_social":"UC8usXX-TbHqoGVFq6wZMcVg","platform":7,"minDateToPull":"2025-06-18T06:17:11Z","maxDateToPull":"2025-07-25T08:01:50.482Z","iPullItems":0,"iPullItemsFromSourceErr":0}
 
-
-
-
 {"id":"UC8usXX-TbHqoGVFq6wZMcVg","post_updated_at":1750324190,"domain":"youtube.com","post_last_date":"2025-06-18T06:17:11Z","link":"youtube.com/channel/UC8usXX-TbHqoGVFq6wZMcVg","fullname":"Sanusipol official","priority":1,"id_social":"UC8usXX-TbHqoGVFq6wZMcVg","platform":7,"minDateToPull":"2025-06-18T06:17:11Z","maxDateToPull":"2025-07-25T08:01:50.482Z","iPullItems":0,"iPullItemsFromSourceErr":0}
-
-
 
 channel_id=UCpnQwjzvDm1MOMtZV2zkVpA
 
-
-
 List finished sources: ["UCazmqGhFs9Gh2_8ewwu9iKw","UCahOhSF2_ZOlCDkQCOTQJlw","UCapMJToHXJiAq1gyKcjjLvQ","UCav-gLXcCn3boJivuT4F9JA","UCaotYg693Wlu09bwtPWGmcQ","UCaaG8VqOmbiw0uRWsKehdTw","UCanMqe801sL81HgkuUJlRPw","UCac_EmyIxgVXEnlgDR9UE-g","UCacmiA6LtiFq-mqvjyC80iA","UCaXLKHstZs17-SLShR2jwvg","UCaVEhWd8gBwt21yh314mHWw","UCaUQtcoNOKMkDLlZVXukkMw","UCaQoizvgYF4uj_ThrInvWSg","UCamZ3O5ZAay4xCkv8EAKK_w","UCaIwc_8knl2bSF96-xIMxMg","UCamXPGje8dl625bEqhuuYKQ","UCaV7S80pty94uE1_Y9uruFg","UCaHQidWcY3tAYUPi4r-C2lg","UCaGVyaBd7qQoiaIIuQqEHSg","UCaD5rxXDGxbC_PQyDGTKCNA","UCaFN3CXBhRBboqNOrTYAcyw","UCaHPp2KAz5-EQElRxmRrT6w","UCa6FupvOO0ZPx_aL10cxxIA","UCa77pxg8UqAPo7CtcUAMLRA","UCaYhkkPfLkG3MzfkuX2S29Q","UC_zg87buUXKEV1fpRZI10rA","UC_y-i9-yNv_PDqsE6Y8lEBw","UCajQfMO9htOjGMqpLxkvteA","UC_ySxqq5rAC8XN6yOWYnbwg","UC_vfTXaR5xFqvMTg5Y7lBRQ","UCaDHvGrYFSnNB6lPbDxdLqg","UC_wUoCdwCbQYq21l0_yb2-A","UC_sYaEzEPRJyT4o2ZKk2Q0A","UC_sMHRtTjAE0pOdIJ0YRBUQ","UC_laX4Z7Eq8Mx5c8avRg0Vg","UC_l0GuOAKg4Jw2iB7A3-IkA","UC_jhIEeAyn2mCLeCioWziYQ","UC_nIJzNfJkWP_hD3yvoeAkw","UC_hH2biOP0uVHQqyZFE5kMw","UC_YsnzGC-7OeyYvYFLTGGhg","UC_ego-OZ2D25PqSU7CdecXQ","UC__doImW20cYYPraoEpiOKg","UC_hQstkAD7urhnM4gdyy3IA","UC_Ue-ODxFa3VVtC4S-ArYSA","UC_Y7DxS7sjZbnYH_QeCk21A","UC_W1W42E6TGUw0k7FkCiJqw","UC_E6GI7-3qJ7f63iwW7w1Vw","UC_cEXjah_Yua5QJ92sLDYEQ","UC_YD0IdA4VWLg5FNeQw7c8w","UC_FwmuJSHNhXY3qr7GkUwQw","UCZwXss59mdGn4OnCLTOSApg","UC_jdXaYhnlGNG7yjaABiZJw","UC_8Mb-kAOCzsNOgKVf1oi_g","UCZtSQzcyMWAt7hOQnRO8ACA","UCZofludG47mFbX0Yojv5dKQ","UCaulUvRz6sRlw7_nLrOvM_w","UCZr6SqKknfUxgBeUxh51QmQ","UC_tkUA1Jk6W-1xJOeDCuXsQ","UCZrLuWSKI-DTkU3ROefKhZQ","UC_BbA_usxNwql1GvSl-df5A","UCZi-9ntW405hiKykHPGTd6g","UCZaGOB-JuT3eiYT1GA0bSLw","UCZkkMAAakAWNZXMtHOzq9gw","UCZa6b5qxLPKGE3S3sPw9DNg","UC_7I4hsIUy5n9C7gYAv2ynw","UCZUfIEcbGHSBSipkT__8bLw","UCZW5ajVTg9YeYngSlYyuTFA","UCZQrQbH3jbQnEFgTJ4EHSCQ","UCZKhQVDR-lQGCVdwwO_ggLQ","UCZNoZ-dH9GVbgPpBJNNKwYw","UCZQ2uM3dTLCEFH4gWIswLvQ"]
-
-
 
 updated_at: [2025-07-28T14:55:00.00Z TO *]
 
-
-
 shards=20250101,20250102,20250103,20250104,20250105,20250106,20250107,20250108,20250109,20250110,20250111,20250112,20250113,20250114,20250115,20250116,20250117,20250118,20250119,20250120,20250121,20250122,20250123,20250124,20250125,20250126,20250127,20250128,20250129,20250130,20250131,20250201,20250202,20250203,20250204,20250205,20250206,20250207,20250208,20250209,20250210,20250211,20250212,20250213,20250214,20250215,20250216,20250217,20250218,20250219,20250220,20250221,20250222,20250223,20250224,20250225,20250226,20250227,20250228,20250301,20250302,20250303,20250304,20250305,20250306,20250307,20250308,20250309,20250310,20250311,20250312,20250313,20250314,20250315,20250316,20250317,20250318,20250319,20250320,20250321,20250322,20250323,20250324,20250325,20250326,20250327,20250328,20250329,20250330,20250331,20250401,20250402,20250403,20250404,20250405,20250406,20250407,20250408,20250409,20250410,20250411,20250412,20250413,20250414,20250415,20250416,20250417,20250418,20250419,20250420,20250421,20250422,20250423,20250424,20250425,20250426,20250427,20250428,20250429,20250430,20250501,20250502,20250503,20250504,20250505,20250506,20250507,20250508,20250509,20250510,20250511,20250512,20250513,20250514,20250515,20250516,20250517,20250518,20250519,20250520,20250521,20250522,20250523,20250524,20250525,20250526,20250527,20250528,20250529,20250530,20250531,20250601,20250602,20250603,20250604,20250605,20250606,20250607,20250608,20250609,20250610,20250611,20250612,20250613,20250614,20250615,20250616,20250617,20250618,20250619,20250620,20250621,20250622,20250623,20250624,20250625,20250626,20250627,20250628,20250629,20250630,20250701,20250702,20250703,20250704,20250705,20250706,20250707,20250708,20250709,20250710,20250711,20250712,20250713,20250714,20250715,20250716,20250717,20250718,20250719,20250720,20250721,20250722,20250723,20250724,20250725,20250726,20250727,20250728
-
 
 ### Message mẫu dùng để check
 
-
 // Kênh liên quân mobile
+
+```json
 {
   "id": "UCpnQwjzvDm1MOMtZV2zkVpA",
   "post_updated_at": 1721904140,
@@ -167,17 +134,15 @@ shards=20250101,20250102,20250103,20250104,20250105,20250106,20250107,20250108,2
   "iPullItems": 0,
   "iPullItemsFromSourceErr": 0
 }
+```
 
 // Kênh tin tức
 
-
 - Cách để lấy được id youtube: F12 vào tab elements, tìm kiếm từ khóa channelID -> Nhớ xóa cache của trình duyệt trước mỗi lần lấy
-
-
-
 
 UCUmRGR3a-g13O6pG927KQmg
 
+```json
 {
   "id": "UCUmRGR3a-g13O6pG927KQmg",
   "post_updated_at": 1721904140,
@@ -193,15 +158,7 @@ UCUmRGR3a-g13O6pG927KQmg
   "iPullItems": 0,
   "iPullItemsFromSourceErr": 0
 }
-
-
-
-
-
-
-
-
-
+```
 
 =====================================================================================================================================================================================================================
 
@@ -1921,6 +1878,8 @@ UCUmRGR3a-g13O6pG927KQmg
         "shard": "20241228",
         "id_social": "Y45ibX-jmyg"
       },
+
+```json
       {
         "id": "5507a62c-78a0-5e35-a315-afb1e7da8620",
         "link": "youtube.com/watch?v=VNEuJHx0cM8",
@@ -1956,4 +1915,6 @@ UCUmRGR3a-g13O6pG927KQmg
         "shard": "20241228",
         "id_social": "VNEuJHx0cM8"
       }
+```
+
     ]
